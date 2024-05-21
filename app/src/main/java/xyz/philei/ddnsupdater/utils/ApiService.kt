@@ -13,6 +13,7 @@ private val logging = HttpLoggingInterceptor { message -> Log.d("Retrofit", mess
 
 private val httpClient = OkHttpClient.Builder().addInterceptor(logging)
 
+
 private val retrofit = Retrofit.Builder()
     .baseUrl("https://www.duckdns.org/")
     .addConverterFactory(ScalarsConverterFactory.create())

@@ -1,7 +1,5 @@
 package xyz.philei.ddnsupdater.ui.providers
 
-import android.R
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,14 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
 fun SettingsScreen(navController: NavController) {
+
     DDNSUpdaterTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -47,6 +44,7 @@ fun SettingsScreen(navController: NavController) {
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(vertical = 20.dp)
                 )
+
             }
         }
     }
