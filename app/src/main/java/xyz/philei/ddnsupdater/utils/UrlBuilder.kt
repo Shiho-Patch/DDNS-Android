@@ -2,6 +2,7 @@ package xyz.philei.ddnsupdater.utils
 
 import xyz.philei.ddnsupdater.data.model.ProviderSettings
 
+
 fun buildUrl(provider: ProviderSettings): String {
     var url=""
 

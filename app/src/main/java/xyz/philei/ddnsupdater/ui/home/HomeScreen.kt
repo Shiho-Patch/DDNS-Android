@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,8 +30,10 @@ fun HomeScreen(navController: NavController) {
     val overviewViewModel: OverviewViewModel = viewModel()
     val viewState by overviewViewModel.mainState
 
+    val providers by remember { mutableStateOf(ProviderSettingsDao().getProviders()) }
+
     DDNSUpdaterTheme {
-        val providers by remember { mutableStateOf(ProviderSettingsDao().getProviders()) }
+
 
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -51,6 +54,7 @@ fun HomeScreen(navController: NavController) {
                         .padding(16.dp)
                 ) {
                     items(providers) { provider ->
+
                         ProviderListItem(provider = provider,
                             onEditClick = {
                                 // finding out which item we are editing and setting isEditing to true
@@ -59,7 +63,7 @@ fun HomeScreen(navController: NavController) {
                         )
                         Button(
                             onClick = {
-                                overviewViewModel.updateIp(buildUrl(provider = provider))
+                               overviewViewModel.updateIp(buildUrl(provider = provider))
                             }
                         )
                         {
