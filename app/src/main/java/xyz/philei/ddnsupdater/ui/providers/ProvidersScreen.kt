@@ -1,21 +1,11 @@
 package xyz.philei.ddnsupdater.ui.providers
 
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -23,13 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import xyz.philei.ddnsupdater.data.model.ProviderSettings
 import xyz.philei.ddnsupdater.data.repository.ProviderSettingsDao
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
@@ -59,7 +46,7 @@ fun ProvidersScreen(navController: NavController) {
                         .fillMaxSize()
                         .padding(16.dp)
                 ) {
-                    items(providers) { provider ->
+                    /* items(providers) { provider ->
                         ProviderListItem(provider = provider,
                             onEditClick = {
                                 // finding out which item we are editing and setting isEditing to true
@@ -68,6 +55,8 @@ fun ProvidersScreen(navController: NavController) {
                         )
                     }
 
+                     */
+
                 }
 
             }
@@ -75,30 +64,7 @@ fun ProvidersScreen(navController: NavController) {
     }
 }
 
-@Composable
-fun ProviderListItem(
-    provider: ProviderSettings,
-    onEditClick: () -> Unit
-) {
-    Row(modifier = Modifier
-        .padding(8.dp)
-        .fillMaxWidth()
-        .border(
-            border = BorderStroke(1.dp, Color.DarkGray),
-            shape = RoundedCornerShape(20)
-        ),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(text = provider.name,
-            modifier = Modifier.padding(8.dp))
 
-        Row(modifier = Modifier.padding(8.dp)) {
-            IconButton(onClick = onEditClick) {
-                Icon(imageVector = Icons.Default.Edit, contentDescription = "Edit")
-            }
-        }
-    }
-}
 
 /*
 @Composable

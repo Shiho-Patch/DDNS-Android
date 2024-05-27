@@ -13,3 +13,14 @@ fun buildUrl(provider: ProviderSettings): String {
     }
     return url
 }
+
+fun getBaseUrl(provider: ProviderSettings): String {
+    var baseUrl=""
+
+    if (provider.name == "duckdns") {
+        baseUrl = "https://duckdns.org/"
+    } else if (provider.name == "nsupdate") {
+        baseUrl = "https://${provider.domain}:${provider.secret}@ipv4.nsupdate.info"
+    }
+    return baseUrl
+}

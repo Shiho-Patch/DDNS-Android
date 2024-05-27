@@ -6,22 +6,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
-import xyz.philei.ddnsupdater.utils.updateService
+import xyz.philei.ddnsupdater.data.model.ProviderSettings
+import xyz.philei.ddnsupdater.utils.RetrofitClient
+import xyz.philei.ddnsupdater.utils.buildUrl
 
 
 class OverviewViewModel : ViewModel() {
     private val _mainState = mutableStateOf(MainState())
     val mainState: State<MainState> = _mainState
-    fun updateIp(url:String) {
+    fun updateIp(provider: ProviderSettings) {
         viewModelScope.launch {
             _mainState.value = _mainState.value.copy(
                 loading = true
             )
             try {
-                val actualUrl = "https://www.duckdns.org/$url"
-                Log.d("Retrofit", "URL: $actualUrl");
+                val reply = RetrofitClient.create(provider).updateIp(buildUrl(provider))
+                provider.status.response = reply
+                Log.d("updateIp", reply)
+                Log.d("updateIp", provider.status.response)
 
-                val reply = updateService.updateIp(url)
                 _mainState.value = _mainState.value.copy(
                     loading = false,
                     error = null,
@@ -36,11 +39,18 @@ class OverviewViewModel : ViewModel() {
         }
     }
 
-    fun back() {
-        _mainState.value = _mainState.value.copy(
-            loading = false,
-            error = null
-        )
+    fun getCurrentIp(provider: ProviderSettings) {
+        viewModelScope.launch {
+            try {
+                val reply = RetrofitClient.create(provider).getIp(buildUrl(provider))
+
+            } catch (e: Exception) {
+                _mainState.value = _mainState.value.copy(
+                    loading = false,
+                    error = "${e.message}"
+                )
+            }
+        }
     }
 
 }
