@@ -1,4 +1,4 @@
-package xyz.philei.ddnsupdater.ui.providers
+package xyz.philei.ddnsupdater.ui.hosts
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +30,6 @@ fun SettingsScreen(navController: NavController) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(15.dp)
             ) {
-
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
                         "Settings",
@@ -53,8 +52,6 @@ fun SettingsScreen(navController: NavController) {
                         }
                     )
                 }
-
-
             }
         }
     }

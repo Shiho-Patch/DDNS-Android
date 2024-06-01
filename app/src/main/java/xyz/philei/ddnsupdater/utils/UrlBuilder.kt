@@ -1,10 +1,9 @@
 package xyz.philei.ddnsupdater.utils
 
-import xyz.philei.ddnsupdater.data.model.ProviderSettings
+import xyz.philei.ddnsupdater.data.model.HostSettings
 
-
-fun buildUrl(provider: ProviderSettings): String {
-    var url=""
+fun buildUrl(provider: HostSettings): String {
+    var url = ""
 
     if (provider.name == "duckdns") {
         url = "https://duckdns.org/update?domains=${provider.domain}&token=${provider.secret}&verbose=true&ip="
@@ -14,8 +13,8 @@ fun buildUrl(provider: ProviderSettings): String {
     return url
 }
 
-fun getBaseUrl(provider: ProviderSettings): String {
-    var baseUrl=""
+fun getBaseUrl(provider: HostSettings): String {
+    var baseUrl = ""
 
     if (provider.name == "duckdns") {
         baseUrl = "https://duckdns.org/"

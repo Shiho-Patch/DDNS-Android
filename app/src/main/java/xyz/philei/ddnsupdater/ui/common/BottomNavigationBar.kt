@@ -21,31 +21,32 @@ import androidx.navigation.compose.rememberNavController
 import xyz.philei.ddnsupdater.navigation.BottomNavigationItem
 import xyz.philei.ddnsupdater.navigation.Screens
 import xyz.philei.ddnsupdater.ui.home.HomeScreen
-import xyz.philei.ddnsupdater.ui.providers.ProvidersScreen
-import xyz.philei.ddnsupdater.ui.providers.SettingsScreen
+import xyz.philei.ddnsupdater.ui.hosts.ProvidersScreen
+import xyz.philei.ddnsupdater.ui.hosts.SettingsScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomNavigationBar() {
-//initializing the default selected item
+// initializing the default selected item
     var navigationSelectedItem by remember {
         mutableStateOf(0)
     }
+
     /**
      * by using the rememberNavController()
      * we can get the instance of the navController
      */
     val navController = rememberNavController()
 
-//scaffold to hold our bottom navigation Bar
+// scaffold to hold our bottom navigation Bar
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
             NavigationBar {
-                //getting the list of bottom navigation items for our data class
+                // getting the list of bottom navigation items for our data class
                 BottomNavigationItem().bottomNavigationItems().forEachIndexed { index, navigationItem ->
 
-                    //iterating all items with their respective indexes
+                    // iterating all items with their respective indexes
                     NavigationBarItem(
                         selected = index == navigationSelectedItem,
                         label = {
@@ -75,7 +76,8 @@ fun BottomNavigationBar() {
         NavHost(
             navController = navController,
             startDestination = Screens.Home.route,
-            modifier = Modifier.padding(paddingValues = paddingValues)) {
+            modifier = Modifier.padding(paddingValues = paddingValues)
+        ) {
             composable(Screens.Home.route) {
                 HomeScreen(navController = navController)
             }

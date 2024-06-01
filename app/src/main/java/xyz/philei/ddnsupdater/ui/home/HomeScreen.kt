@@ -19,17 +19,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import xyz.philei.ddnsupdater.data.model.ProviderSettings
-import xyz.philei.ddnsupdater.data.repository.ProviderSettingsDao
+import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.providersMap
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
@@ -38,17 +36,16 @@ fun HomeScreen(navController: NavController) {
     val overviewViewModel: OverviewViewModel = viewModel()
     val viewState by overviewViewModel.mainState
 
-    val providers by remember { mutableStateOf(ProviderSettingsDao().getProviders()) }
-
     DDNSUpdaterTheme {
-
-
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            Column {
+            val hostList =
+                overviewViewModel.getAllHosts
+                    .collectAsState(initial = listOf())
 
+            Column {
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
                         "Dynamic DNS Updater",
@@ -57,13 +54,14 @@ fun HomeScreen(navController: NavController) {
                     )
                 }
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp)
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(16.dp)
                 ) {
-                    items(providers) { provider ->
-
-                        ProviderListItem(overviewViewModel = overviewViewModel,
+                    items(hostList.value, key = { it.id }) { provider ->
+                        ProviderListItem(
+                            overviewViewModel = overviewViewModel,
                             provider = provider,
                             onEditClick = {
                                 // finding out which item we are editing and setting isEditing to true
@@ -71,12 +69,9 @@ fun HomeScreen(navController: NavController) {
                             }
                         )
                     }
-
                 }
                 Text("LAST REPSONSE: ${viewState.response}")
-
             }
-
         }
     }
 }
@@ -84,34 +79,36 @@ fun HomeScreen(navController: NavController) {
 @Composable
 fun ProviderListItem(
     overviewViewModel: OverviewViewModel,
-    provider: ProviderSettings,
-    onEditClick: () -> Unit
+    provider: HostSettings,
+    onEditClick: () -> Unit,
 ) {
-    Row(modifier = Modifier
-        .padding(8.dp)
-        .border(
-            border = BorderStroke(1.dp, Color.DarkGray),
-            shape = RoundedCornerShape(20).copy()
-        )
-        .fillMaxWidth(),
+    Row(
+        modifier =
+            Modifier
+                .padding(8.dp)
+                .border(
+                    border = BorderStroke(1.dp, Color.DarkGray),
+                    shape = RoundedCornerShape(20).copy()
+                )
+                .fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Column(modifier = Modifier
-            .padding(8.dp)
+        Column(
+            modifier =
+                Modifier
+                    .padding(8.dp)
         ) {
-
             Row(modifier = Modifier.padding(8.dp)) {
                 Text(text = providersMap.getValue(provider.name))
-
             }
             Row(modifier = Modifier.padding(8.dp)) {
                 Text(
-                    text = "Status: ${provider.status.response}"
+                    text = "Status: ${provider.status}"
                 )
             }
             Row(modifier = Modifier.padding(8.dp)) {
                 Text(
-                    text = "Current IP: ${provider.status.currentIp}"
+                    text = "Current IP: "
                 )
             }
         }
@@ -119,12 +116,10 @@ fun ProviderListItem(
             Row(verticalAlignment = Alignment.Bottom) {
                 IconButton(onClick = {
                     overviewViewModel.updateIp(provider = provider)
-                })
-                {
+                }) {
                     Icon(imageVector = Icons.Default.Refresh, contentDescription = "Update IP")
                 }
             }
         }
-
     }
 }

@@ -1,6 +1,6 @@
 package xyz.philei.ddnsupdater.data.model
 
-data class ProviderStatus(
+data class HostStatus(
     var response: String,
-    var currentIp: String
+    var currentIp: String,
 )

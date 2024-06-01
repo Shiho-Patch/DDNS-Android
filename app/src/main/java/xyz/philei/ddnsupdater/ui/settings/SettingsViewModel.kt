@@ -6,8 +6,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 
 class SettingsViewModel : ViewModel() {
-    // ...
-
     var darkMode by mutableStateOf(DarkMode.SYSTEM)
         private set
     fun updateDarkMode(darkMode: DarkMode) {
