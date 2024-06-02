@@ -21,13 +21,13 @@ data class BottomNavigationItem(
             BottomNavigationItem(
                 label = "Providers",
                 icon = Icons.Default.Edit,
-                route = Screens.Providers.route
+                route = Screens.Hosts.route
             ),
             BottomNavigationItem(
                 label = "Settings",
                 icon = Icons.Default.Settings,
                 route = Screens.Settings.route
-            ),
+            )
         )
     }
 }

@@ -1,6 +1,5 @@
 package xyz.philei.ddnsupdater.ui.home
 
-import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -13,7 +12,7 @@ import xyz.philei.ddnsupdater.data.repository.HostSettingsRepository
 import xyz.philei.ddnsupdater.utils.RetrofitClient
 import xyz.philei.ddnsupdater.utils.buildUrl
 
-class OverviewViewModel(
+class MainViewModel(
     private val hostSettingsRepository: HostSettingsRepository = Graph.hostSettingsRepository,
 ) : ViewModel() {
     private val _mainState = mutableStateOf(MainState())
@@ -76,8 +75,6 @@ class OverviewViewModel(
             try {
                 val reply = RetrofitClient.create(provider).updateIp(buildUrl(provider))
                 updateHost(provider.copy(status = reply))
-                Log.d("updateIp", reply)
-                Log.d("updateIp", provider.status)
 
                 _mainState.value =
                     _mainState.value.copy(

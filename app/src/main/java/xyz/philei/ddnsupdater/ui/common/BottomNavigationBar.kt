@@ -2,7 +2,6 @@ package xyz.philei.ddnsupdater.ui.common
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -14,17 +13,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import xyz.philei.ddnsupdater.navigation.BottomNavigationItem
 import xyz.philei.ddnsupdater.navigation.Screens
 import xyz.philei.ddnsupdater.ui.home.HomeScreen
-import xyz.philei.ddnsupdater.ui.hosts.ProvidersScreen
+import xyz.philei.ddnsupdater.ui.home.MainViewModel
+import xyz.philei.ddnsupdater.ui.hosts.AddEditHostScreen
+import xyz.philei.ddnsupdater.ui.hosts.HostsScreen
 import xyz.philei.ddnsupdater.ui.hosts.SettingsScreen
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomNavigationBar() {
 // initializing the default selected item
@@ -37,6 +40,7 @@ fun BottomNavigationBar() {
      * we can get the instance of the navController
      */
     val navController = rememberNavController()
+    val mainViewModel: MainViewModel = viewModel()
 
 // scaffold to hold our bottom navigation Bar
     Scaffold(
@@ -79,13 +83,27 @@ fun BottomNavigationBar() {
             modifier = Modifier.padding(paddingValues = paddingValues)
         ) {
             composable(Screens.Home.route) {
-                HomeScreen(navController = navController)
+                HomeScreen(navController = navController, mainViewModel = mainViewModel)
             }
-            composable(Screens.Providers.route) {
-                ProvidersScreen(navController = navController)
+            composable(Screens.Hosts.route) {
+                HostsScreen(navController = navController)
             }
             composable(Screens.Settings.route) {
                 SettingsScreen(navController = navController)
+            }
+            composable(
+                Screens.AddHost.route + "/{id}",
+                arguments =
+                    listOf(
+                        navArgument("id") {
+                            type = NavType.LongType
+                            defaultValue = 0L
+                            nullable = false
+                        }
+                    )
+            ) { entry ->
+                val id = if (entry.arguments != null) entry.arguments!!.getLong("id") else 0L
+                AddEditHostScreen(id = id, navController = navController)
             }
         }
     }

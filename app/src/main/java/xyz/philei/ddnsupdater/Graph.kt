@@ -15,6 +15,7 @@ object Graph {
     fun provide(context: Context) {
         database =
             Room.databaseBuilder(context, HostDatabase::class.java, "hosts.db")
+                .fallbackToDestructiveMigration()
                 .build()
     }
 }

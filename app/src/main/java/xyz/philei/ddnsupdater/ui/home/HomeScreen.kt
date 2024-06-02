@@ -25,16 +25,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.providersMap
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
-fun HomeScreen(navController: NavController) {
-    val overviewViewModel: OverviewViewModel = viewModel()
-    val viewState by overviewViewModel.mainState
+fun HomeScreen(
+    navController: NavController,
+    mainViewModel: MainViewModel,
+) {
+    // val mainViewModel: MainViewModel = viewModel()
+    val viewState by mainViewModel.mainState
 
     DDNSUpdaterTheme {
         Surface(
@@ -42,7 +44,7 @@ fun HomeScreen(navController: NavController) {
             color = MaterialTheme.colorScheme.background
         ) {
             val hostList =
-                overviewViewModel.getAllHosts
+                mainViewModel.getAllHosts
                     .collectAsState(initial = listOf())
 
             Column {
@@ -61,7 +63,7 @@ fun HomeScreen(navController: NavController) {
                 ) {
                     items(hostList.value, key = { it.id }) { provider ->
                         ProviderListItem(
-                            overviewViewModel = overviewViewModel,
+                            mainViewModel = mainViewModel,
                             provider = provider,
                             onEditClick = {
                                 // finding out which item we are editing and setting isEditing to true
@@ -78,7 +80,7 @@ fun HomeScreen(navController: NavController) {
 
 @Composable
 fun ProviderListItem(
-    overviewViewModel: OverviewViewModel,
+    mainViewModel: MainViewModel,
     provider: HostSettings,
     onEditClick: () -> Unit,
 ) {
@@ -99,7 +101,14 @@ fun ProviderListItem(
                     .padding(8.dp)
         ) {
             Row(modifier = Modifier.padding(8.dp)) {
-                Text(text = providersMap.getValue(provider.name))
+                Text(
+                    text =
+                        if (providersMap.contains(provider.name)) {
+                            providersMap.getValue(provider.name)
+                        } else {
+                            provider.name
+                        }
+                )
             }
             Row(modifier = Modifier.padding(8.dp)) {
                 Text(
@@ -115,7 +124,7 @@ fun ProviderListItem(
         Column {
             Row(verticalAlignment = Alignment.Bottom) {
                 IconButton(onClick = {
-                    overviewViewModel.updateIp(provider = provider)
+                    mainViewModel.updateIp(provider = provider)
                 }) {
                     Icon(imageVector = Icons.Default.Refresh, contentDescription = "Update IP")
                 }

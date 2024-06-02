@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">DDNS Updater</string>
+    <string name="update_host">Update Host</string>
+    <string name="add_host">Add Host</string>
 </resources>
