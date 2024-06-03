@@ -1,31 +1,30 @@
 package xyz.philei.ddnsupdater.ui.hosts
 
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -33,6 +32,7 @@ import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.navigation.Screens
 import xyz.philei.ddnsupdater.providersMap
+import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
@@ -48,6 +48,12 @@ fun HostsScreen(
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+            topBar = {
+                AppBarView(
+                    title = "Configure Hosts",
+                    onBackNavClicked = { navController.popBackStack() }
+                )
+            },
             floatingActionButton = {
                 FloatingActionButton(
                     modifier = Modifier.padding(all = 20.dp),
@@ -69,11 +75,6 @@ fun HostsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(
-                    "Providers Screen",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(vertical = 20.dp)
-                )
                 LazyColumn(
                     modifier =
                         Modifier
@@ -104,16 +105,11 @@ fun HostListItem(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
-    Row(
+    OutlinedCard(
         modifier =
             Modifier
                 .padding(8.dp)
-                .border(
-                    border = BorderStroke(1.dp, Color.DarkGray),
-                    shape = RoundedCornerShape(20).copy()
-                )
-                .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+                .fillMaxWidth()
     ) {
         Column(
             modifier =
@@ -132,16 +128,24 @@ fun HostListItem(
                             provider.name
                         }
                 )
+                Spacer(modifier = Modifier.weight(1f))
+                Icon(
+                    imageVector = Icons.Outlined.Edit,
+                    contentDescription = "Edit Icon",
+                    Modifier
+                        .clickable {
+                            onEditClick()
+                        }
+                )
+                Icon(
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = "Delete Icon",
+                    Modifier
+                        .clickable {
+                            onDeleteClick()
+                        }
+                )
             }
         }
-        Icon(
-            imageVector = Icons.Outlined.Delete,
-            contentDescription = "Delete Icon",
-            Modifier
-                .align(Alignment.CenterVertically)
-                .clickable {
-                    onDeleteClick()
-                }
-        )
     }
 }

@@ -17,7 +17,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,6 +29,7 @@ import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.providersMap
+import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
@@ -40,24 +41,22 @@ fun HomeScreen(
     val viewState by mainViewModel.mainState
 
     DDNSUpdaterTheme {
-        Surface(
+        Scaffold(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            topBar = {
+                AppBarView(
+                    title = "Dynamic DNS Updater",
+                    onBackNavClicked = { navController.popBackStack() }
+                )
+            }
         ) {
             val hostList =
                 mainViewModel.getAllHosts
                     .collectAsState(initial = listOf())
 
-            Column {
-                Row(verticalAlignment = Alignment.Top) {
-                    Text(
-                        "Dynamic DNS Updater",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(20.dp)
-                    )
-                }
+            Column(Modifier.padding(it)) {
                 ElevatedCard(
-                    onClick = { /*TODO*/ },
+                    onClick = { mainViewModel.getCurrentDeviceIp() },
                     modifier =
                         Modifier
                             .padding(20.dp)
@@ -65,7 +64,11 @@ fun HomeScreen(
                 ) {
                     Row {
                         Text(
-                            "Current IP: ${viewState.ip}",
+                            if (viewState.ip != null) {
+                                "Current IP: ${viewState.ip}"
+                            } else {
+                                "Tap to get current IP"
+                            },
                             modifier = Modifier.padding(20.dp),
                             style = MaterialTheme.typography.titleMedium
                         )
@@ -162,7 +165,9 @@ fun ProviderListItem(
             }
             Row(modifier = Modifier.padding(8.dp)) {
                 Text(
-                    text = "Current IP: "
+                    text = "Current IP: ",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }

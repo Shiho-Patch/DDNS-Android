@@ -9,18 +9,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.OutlinedTextField
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
-import androidx.compose.material.TextFieldDefaults
-import androidx.compose.material.rememberScaffoldState
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
@@ -40,7 +39,6 @@ fun AddEditHostScreen(
     navController: NavController,
 ) {
     val scope = rememberCoroutineScope()
-    val scaffoldState = rememberScaffoldState()
 
     if (id != 0L) {
         val host =
@@ -57,7 +55,6 @@ fun AddEditHostScreen(
     }
 
     Scaffold(
-        scaffoldState = scaffoldState,
         topBar = {
             AppBarView(
                 title =
@@ -65,10 +62,12 @@ fun AddEditHostScreen(
                         "Update Host"
                     } else {
                         "Add Host"
-                    }
+                    },
+                onBackNavClicked = { navController.popBackStack() }
             )
         },
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        contentColor = MaterialTheme.colorScheme.background
     ) {
         Column(
             modifier =
@@ -153,17 +152,9 @@ fun HostTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChanged,
-        label = { Text(text = label, color = Color.Black) },
+        label = { Text(text = label, color = MaterialTheme.colorScheme.onSurface) },
         modifier = Modifier.fillMaxWidth().padding(all = 8.dp),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-        colors =
-            TextFieldDefaults.outlinedTextFieldColors(
-                textColor = Color.Black,
-                focusedBorderColor = Color.Black,
-                unfocusedBorderColor = Color.Black,
-                cursorColor = Color.Black,
-                focusedLabelColor = Color.Black,
-                unfocusedLabelColor = Color.Black
-            )
+        colors = OutlinedTextFieldDefaults.colors()
     )
 }

@@ -26,7 +26,7 @@ import xyz.philei.ddnsupdater.ui.home.HomeScreen
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.ui.hosts.AddEditHostScreen
 import xyz.philei.ddnsupdater.ui.hosts.HostsScreen
-import xyz.philei.ddnsupdater.ui.hosts.SettingsScreen
+import xyz.philei.ddnsupdater.ui.settings.SettingsScreen
 
 @Composable
 fun BottomNavigationBar() {

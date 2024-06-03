@@ -1,11 +1,10 @@
-package xyz.philei.ddnsupdater.ui.hosts
+package xyz.philei.ddnsupdater.ui.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,8 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import xyz.philei.ddnsupdater.ui.settings.DarkMode
-import xyz.philei.ddnsupdater.ui.settings.SettingsViewModel
+import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
@@ -23,20 +21,18 @@ fun SettingsScreen(navController: NavController) {
     val viewModel: SettingsViewModel = viewModel()
 
     DDNSUpdaterTheme {
-        Surface(
+        Scaffold(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            topBar = {
+                AppBarView(
+                    title = "Settings",
+                    onBackNavClicked = { navController.popBackStack() }
+                )
+            }
         ) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(15.dp)
+                modifier = Modifier.fillMaxSize().padding(it)
             ) {
-                Row(verticalAlignment = Alignment.Top) {
-                    Text(
-                        "Settings",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(20.dp)
-                    )
-                }
                 Row(
                     modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
