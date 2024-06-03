@@ -1,18 +1,19 @@
 package xyz.philei.ddnsupdater.ui.home
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,10 +24,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.data.model.HostSettings
+import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.providersMap
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
@@ -55,6 +56,36 @@ fun HomeScreen(
                         modifier = Modifier.padding(20.dp)
                     )
                 }
+                ElevatedCard(
+                    onClick = { /*TODO*/ },
+                    modifier =
+                        Modifier
+                            .padding(20.dp)
+                            .fillMaxWidth()
+                ) {
+                    Row {
+                        Text(
+                            "Current IP: ${viewState.ip}",
+                            modifier = Modifier.padding(20.dp),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        Button(
+                            onClick = {
+                                mainViewModel.getCurrentDeviceIp()
+                                Log.d("IP", "Calling getCurrentDeviceIp")
+                            },
+                            modifier = Modifier.padding(8.dp),
+                            shape = MaterialTheme.shapes.extraSmall
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Update IP"
+                            )
+                        }
+                    }
+                }
+                // Text("LAST REPSONSE: ${viewState.response}")
                 LazyColumn(
                     modifier =
                         Modifier
@@ -64,15 +95,13 @@ fun HomeScreen(
                     items(hostList.value, key = { it.id }) { provider ->
                         ProviderListItem(
                             mainViewModel = mainViewModel,
-                            provider = provider,
-                            onEditClick = {
-                                // finding out which item we are editing and setting isEditing to true
-                                // providers = providers.map { it.copy(isEditing = it.id == provider.id) }
+                            host = provider,
+                            onUpdateClick = {
+                                mainViewModel.updateIp(host = provider)
                             }
                         )
                     }
                 }
-                Text("LAST REPSONSE: ${viewState.response}")
             }
         }
     }
@@ -81,19 +110,17 @@ fun HomeScreen(
 @Composable
 fun ProviderListItem(
     mainViewModel: MainViewModel,
-    provider: HostSettings,
-    onEditClick: () -> Unit,
+    host: HostSettings,
+    onUpdateClick: () -> Unit,
 ) {
-    Row(
+    val status by mainViewModel.hostStatusById.collectAsState(initial = emptyMap())
+    val hostStatus = status[host.id] ?: HostStatus(0, 0)
+
+    Card(
         modifier =
             Modifier
                 .padding(8.dp)
-                .border(
-                    border = BorderStroke(1.dp, Color.DarkGray),
-                    shape = RoundedCornerShape(20).copy()
-                )
-                .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+                .fillMaxWidth()
     ) {
         Column(
             modifier =
@@ -103,16 +130,34 @@ fun ProviderListItem(
             Row(modifier = Modifier.padding(8.dp)) {
                 Text(
                     text =
-                        if (providersMap.contains(provider.name)) {
-                            providersMap.getValue(provider.name)
+                        if (providersMap.contains(host.name)) {
+                            providersMap.getValue(host.name)
                         } else {
-                            provider.name
-                        }
+                            host.name
+                        },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Row(modifier = Modifier.padding(8.dp)) {
                 Text(
-                    text = "Status: ${provider.status}"
+                    text = "Status: ",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text =
+                        if (hostStatus.lastResponse == null) {
+                            ""
+                        } else if (hostStatus.lastResponse!!.lowercase().contains("ok") ||
+                            hostStatus.lastResponse!!.lowercase().contains("nochg")
+                        ) {
+                            "OK: ${hostStatus.lastResponse}"
+                        } else {
+                            "ERROR: ${hostStatus.lastResponse}"
+                        },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Row(modifier = Modifier.padding(8.dp)) {
@@ -124,7 +169,7 @@ fun ProviderListItem(
         Column {
             Row(verticalAlignment = Alignment.Bottom) {
                 IconButton(onClick = {
-                    mainViewModel.updateIp(provider = provider)
+                    onUpdateClick()
                 }) {
                     Icon(imageVector = Icons.Default.Refresh, contentDescription = "Update IP")
                 }

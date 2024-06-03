@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.rememberNavController
 import xyz.philei.ddnsupdater.ui.common.BottomNavigationBar
-import xyz.philei.ddnsupdater.ui.home.HomeScreen
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,7 +17,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            val navController = rememberNavController()
+            // val navController = rememberNavController()
 
             DDNSUpdaterTheme {
                 Surface(
@@ -32,6 +30,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-
-

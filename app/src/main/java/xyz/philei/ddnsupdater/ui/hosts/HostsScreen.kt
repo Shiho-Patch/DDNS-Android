@@ -13,14 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.FloatingActionButton
-import androidx.compose.material.Icon
-import androidx.compose.material.Scaffold
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -49,12 +48,10 @@ fun HostsScreen(
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            backgroundColor = MaterialTheme.colorScheme.background,
             floatingActionButton = {
                 FloatingActionButton(
                     modifier = Modifier.padding(all = 20.dp),
-                    contentColor = Color.White,
-                    backgroundColor = Color.Black,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     onClick = {
                         Toast.makeText(context, "FAButton Clicked", Toast.LENGTH_SHORT).show()
                         navController.navigate(Screens.AddHost.route + "/0L")

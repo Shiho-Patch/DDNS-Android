@@ -14,20 +14,34 @@ object RetrofitClient {
         HttpLoggingInterceptor { message -> Log.d("Retrofit", message) }
             .setLevel(HttpLoggingInterceptor.Level.BODY)
 
-    fun create(provider: HostSettings): ApiService {
-        val baseUrl = getBaseUrl(provider)
+    // Retrofit client to get public IP
+    fun create(): ApiService {
+        val httpClient = OkHttpClient.Builder().addInterceptor(logging)
+        val retrofit =
+            Retrofit.Builder()
+                .baseUrl("https://api.ipify.org")
+                .addConverterFactory(ScalarsConverterFactory.create())
+                .client(httpClient.build())
+                .build()
+
+        return retrofit.create(ApiService::class.java)
+    }
+
+    // Retrofit client to update IP
+    fun create(host: HostSettings): ApiService {
+        val baseUrl = getBaseUrl(host)
         val httpClient = OkHttpClient.Builder().addInterceptor(logging)
 
         /*
          * Add authentication if required
          */
-        if (provider.name == "nsupdate") {
+        if (host.name == "nsupdate") {
             val authenticator =
                 Authenticator { route, response ->
                     val credential =
                         Credentials.basic(
-                            provider.domain,
-                            provider.secret
+                            host.domain,
+                            host.secret
                         )
                     response.request.newBuilder()
                         .header("Authorization", credential)

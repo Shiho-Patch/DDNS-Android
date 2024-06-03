@@ -1,22 +1,33 @@
 package xyz.philei.ddnsupdater.ui.home
 
+import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.Graph
 import xyz.philei.ddnsupdater.data.model.HostSettings
+import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.repository.HostSettingsRepository
+import xyz.philei.ddnsupdater.data.repository.HostStatusRepository
 import xyz.philei.ddnsupdater.utils.RetrofitClient
 import xyz.philei.ddnsupdater.utils.buildUrl
 
 class MainViewModel(
     private val hostSettingsRepository: HostSettingsRepository = Graph.hostSettingsRepository,
+    private val hostStatusRepository: HostStatusRepository = Graph.hostStatusRepository,
 ) : ViewModel() {
     private val _mainState = mutableStateOf(MainState())
     val mainState: State<MainState> = _mainState
+
+    private val _hostStatusById = MutableStateFlow<Map<Long, HostStatus>>(emptyMap())
+    val hostStatusById: StateFlow<Map<Long, HostStatus>> = _hostStatusById
 
     // in-memory plaintext for testing
     val duckDns =
@@ -25,8 +36,7 @@ class MainViewModel(
             "duckdns",
             "xyzphileiddnsupdater",
             "fa15bdfb-eaed-4faf-8971-47c264392868",
-            "test",
-            ""
+            0
         )
 
     val nsupdate =
@@ -35,8 +45,7 @@ class MainViewModel(
             "nsupdate",
             "xyzphileiddnsupdater.nsupdate.info",
             "rVMK3ZfNUe",
-            "",
-            ""
+            0
         )
 
     var getAllHosts: Flow<List<HostSettings>> = hostSettingsRepository.getAllHosts()
@@ -66,15 +75,43 @@ class MainViewModel(
         }
     }
 
-    fun updateIp(provider: HostSettings) {
+    fun getHostStatusById(id: Long): Flow<HostStatus> {
+        return _hostStatusById.map { it[id] ?: HostStatus(0, 0) }
+    }
+
+    fun updateHostStatus(
+        hostId: Long,
+        newStatus: HostStatus,
+    ) {
+        _hostStatusById.value =
+            _hostStatusById.value.toMutableMap().apply {
+                this[hostId] = newStatus
+            }
+    }
+
+    fun addHostStatus(hostStatus: HostStatus) {
+        viewModelScope.launch {
+            hostStatusRepository.addHostStatus(hostStatus)
+        }
+    }
+
+    fun updateIp(host: HostSettings) {
         viewModelScope.launch {
             _mainState.value =
                 _mainState.value.copy(
                     loading = true
                 )
             try {
-                val reply = RetrofitClient.create(provider).updateIp(buildUrl(provider))
-                updateHost(provider.copy(status = reply))
+                var status = hostStatusRepository.getHostStatusById(host.id).first()
+                val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
+
+                if (host.status == 0L) {
+                    addHostStatus(HostStatus(hostId = host.id))
+                    status = hostStatusRepository.getHostStatusById(host.id).first()
+                    updateHost(host.copy(status = status.id))
+                } else {
+                    updateHostStatus(host.id, status.copy(lastResponse = reply))
+                }
 
                 _mainState.value =
                     _mainState.value.copy(
@@ -105,10 +142,32 @@ class MainViewModel(
             }
         }
     }
+
+    fun getCurrentDeviceIp() {
+        viewModelScope.launch {
+            try {
+                val ip = RetrofitClient.create().getIp("https://api.ipify.org")
+                Log.d("IP", "Inside ViewModel")
+                Log.d("IP", ip)
+                _mainState.value =
+                    _mainState.value.copy(
+                        loading = false,
+                        ip = ip
+                    )
+            } catch (e: Exception) {
+                _mainState.value =
+                    _mainState.value.copy(
+                        loading = false,
+                        error = "${e.message}"
+                    )
+            }
+        }
+    }
 }
 
 data class MainState(
     val loading: Boolean = false,
     val error: String? = null,
     val response: String? = null,
+    val ip: String? = null,
 )

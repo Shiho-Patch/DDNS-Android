@@ -45,7 +45,7 @@ fun AddEditHostScreen(
     if (id != 0L) {
         val host =
             viewModel.getHostById(id).collectAsState(
-                initial = HostSettings(0, "", "", "", "", "")
+                initial = HostSettings(0, "", "", "", 0)
             ).value
         viewModel.hostNameState = host.name
         viewModel.hostDomainState = host.domain
@@ -109,8 +109,7 @@ fun AddEditHostScreen(
                                 name = viewModel.hostNameState.trim(),
                                 domain = viewModel.hostDomainState.trim(),
                                 secret = viewModel.hostSecretState.trim(),
-                                status = null,
-                                currentIp = null
+                                status = 0L
                             )
                         )
                     } else {
@@ -120,8 +119,7 @@ fun AddEditHostScreen(
                                 name = viewModel.hostNameState.trim(),
                                 domain = viewModel.hostDomainState.trim(),
                                 secret = viewModel.hostSecretState.trim(),
-                                status = null,
-                                currentIp = null
+                                status = 0L
                             )
                         )
                     }
