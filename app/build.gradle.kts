@@ -101,3 +101,10 @@ kapt {
     correctErrorTypes = true
     generateStubs = true
 }
+
+configurations {
+    create("cleanedAnnotations")
+    implementation {
+        exclude(group = "org.jetbrains", module = "annotations")
+    }
+}
