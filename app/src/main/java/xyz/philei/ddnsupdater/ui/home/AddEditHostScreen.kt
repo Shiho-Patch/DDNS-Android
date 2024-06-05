@@ -1,4 +1,4 @@
-package xyz.philei.ddnsupdater.ui.hosts
+package xyz.philei.ddnsupdater.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

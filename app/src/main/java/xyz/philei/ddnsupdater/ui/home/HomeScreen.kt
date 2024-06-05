@@ -202,7 +202,8 @@ fun ProviderListItem(
 
             Column(
                 modifier =
-                    Modifier.padding(8.dp)
+                    Modifier.padding(8.dp),
+                horizontalAlignment = Alignment.End
             ) {
                 /* IconButton(
                     onClick = { onEditClick() }
@@ -217,6 +218,7 @@ fun ProviderListItem(
 
                 Spacer(modifier = Modifier.weight(1f))
 
+                // TODO: align button properly
                 AnimatedUpdateButton(
                     isUpdating = viewState.loading,
                     onUpdateClick = {

@@ -22,11 +22,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import xyz.philei.ddnsupdater.navigation.BottomNavigationItem
 import xyz.philei.ddnsupdater.navigation.Screens
+import xyz.philei.ddnsupdater.ui.home.AddEditHostScreen
 import xyz.philei.ddnsupdater.ui.home.HomeScreen
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
-import xyz.philei.ddnsupdater.ui.hosts.AddEditHostScreen
-import xyz.philei.ddnsupdater.ui.hosts.HostsScreen
 import xyz.philei.ddnsupdater.ui.settings.SettingsScreen
+import xyz.philei.ddnsupdater.ui.tools.HostsScreen
 
 @Composable
 fun BottomNavigationBar() {

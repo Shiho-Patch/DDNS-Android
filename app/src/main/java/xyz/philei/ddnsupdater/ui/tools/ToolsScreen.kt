@@ -1,6 +1,5 @@
-package xyz.philei.ddnsupdater.ui.hosts
+package xyz.philei.ddnsupdater.ui.tools
 
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,13 +8,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -30,9 +25,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.data.model.HostSettings
-import xyz.philei.ddnsupdater.navigation.Screens
 import xyz.philei.ddnsupdater.providersMap
 import xyz.philei.ddnsupdater.ui.common.AppBarView
+import xyz.philei.ddnsupdater.ui.home.HostViewModel
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
@@ -50,21 +45,9 @@ fun HostsScreen(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 AppBarView(
-                    title = "Configure Hosts",
+                    title = "Tools",
                     onBackNavClicked = { navController.popBackStack() }
                 )
-            },
-            floatingActionButton = {
-                FloatingActionButton(
-                    modifier = Modifier.padding(all = 20.dp),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    onClick = {
-                        Toast.makeText(context, "FAButton Clicked", Toast.LENGTH_SHORT).show()
-                        navController.navigate(Screens.AddHost.route + "/0L")
-                    }
-                ) {
-                    Icon(imageVector = Icons.Default.Add, contentDescription = null)
-                }
             }
         ) {
             Column(
@@ -75,25 +58,11 @@ fun HostsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                LazyColumn(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)
-                ) {
-                    items(hostList.value, key = { it.id }) { provider ->
-                        HostListItem(
-                            provider = provider,
-                            onEditClick = {
-                                // finding out which item we are editing and setting isEditing to true
-                                // providers = providers.map { it.copy(isEditing = it.id == provider.id) }
-                            },
-                            onDeleteClick = {
-                                hostViewModel.deleteHost(provider)
-                            }
-                        )
-                    }
-                }
+                Text(
+                    text = "Under construction",
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.headlineMedium
+                )
             }
         }
     }

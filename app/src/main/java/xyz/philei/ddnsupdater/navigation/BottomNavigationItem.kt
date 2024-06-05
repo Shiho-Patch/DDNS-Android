@@ -1,7 +1,7 @@
 package xyz.philei.ddnsupdater.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -19,8 +19,8 @@ data class BottomNavigationItem(
                 route = Screens.Home.route
             ),
             BottomNavigationItem(
-                label = "Providers",
-                icon = Icons.Default.Edit,
+                label = "Tools",
+                icon = Icons.Default.Build,
                 route = Screens.Hosts.route
             ),
             BottomNavigationItem(

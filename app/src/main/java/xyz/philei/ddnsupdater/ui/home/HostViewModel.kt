@@ -1,4 +1,4 @@
-package xyz.philei.ddnsupdater.ui.hosts
+package xyz.philei.ddnsupdater.ui.home
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

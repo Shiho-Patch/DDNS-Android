@@ -1,9 +1,10 @@
 package xyz.philei.ddnsupdater.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,24 +30,18 @@ fun SettingsScreen(navController: NavController) {
             }
         ) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(it)
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(it),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Row(
+                Text(
+                    text = "Under construction",
                     modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Dark Mode",
-                        modifier = Modifier.weight(1f)
-                    )
-//                    Switch(
-//                        checked = viewModel.darkMode,
-//                        onCheckedChange = { isChecked ->
-//                            CoroutineScope(Dispatchers.IO).launch {
-//                            }
-//                        }
-//                    )
-                }
+                    style = MaterialTheme.typography.headlineMedium
+                )
             }
         }
     }
