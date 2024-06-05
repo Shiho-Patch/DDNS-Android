@@ -11,20 +11,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.ui.common.AppBarView
-import xyz.philei.ddnsupdater.ui.common.ThemeViewModel
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
 fun SettingsScreen(navController: NavController) {
     val viewModel: SettingsViewModel = viewModel()
-    var themeViewModel: ThemeViewModel = hiltViewModel()
 
     DDNSUpdaterTheme {
         Scaffold(

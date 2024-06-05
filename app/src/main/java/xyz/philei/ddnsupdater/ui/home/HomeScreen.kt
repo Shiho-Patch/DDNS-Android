@@ -101,7 +101,9 @@ fun HomeScreen(
                             host = provider,
                             onUpdateClick = {
                                 mainViewModel.updateIp(host = provider)
-                            }
+                            },
+                            onEditClick = { /* TODO */ },
+                            onDeleteClick = { /* TODO */ }
                         )
                     }
                 }
@@ -115,6 +117,8 @@ fun ProviderListItem(
     mainViewModel: MainViewModel,
     host: HostSettings,
     onUpdateClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit,
 ) {
     val status by mainViewModel.hostStatusById.collectAsState(initial = emptyMap())
     val hostStatus = status[host.id] ?: HostStatus(0, 0)
