@@ -1,6 +1,11 @@
 package xyz.philei.ddnsupdater.ui.home
 
-import android.util.Log
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,24 +15,35 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import kotlinx.coroutines.delay
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
+import xyz.philei.ddnsupdater.navigation.Screens
 import xyz.philei.ddnsupdater.providersMap
 import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
@@ -48,6 +64,17 @@ fun HomeScreen(
                     title = "Dynamic DNS Updater",
                     onBackNavClicked = { navController.popBackStack() }
                 )
+            },
+            floatingActionButton = {
+                FloatingActionButton(
+                    modifier = Modifier.padding(all = 20.dp),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    onClick = {
+                        navController.navigate(Screens.AddHost.route + "/0L")
+                    }
+                ) {
+                    Icon(imageVector = Icons.Default.Add, contentDescription = null)
+                }
             }
         ) {
             val hostList =
@@ -72,20 +99,6 @@ fun HomeScreen(
                             modifier = Modifier.padding(20.dp),
                             style = MaterialTheme.typography.titleMedium
                         )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Button(
-                            onClick = {
-                                mainViewModel.getCurrentDeviceIp()
-                                Log.d("IP", "Calling getCurrentDeviceIp")
-                            },
-                            modifier = Modifier.padding(8.dp),
-                            shape = MaterialTheme.shapes.extraSmall
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Update IP"
-                            )
-                        }
                     }
                 }
                 // Text("LAST REPSONSE: ${viewState.response}")
@@ -102,8 +115,11 @@ fun HomeScreen(
                             onUpdateClick = {
                                 mainViewModel.updateIp(host = provider)
                             },
-                            onEditClick = { /* TODO */ },
-                            onDeleteClick = { /* TODO */ }
+                            onEditClick = {
+                                val id = provider.id
+                                navController.navigate(Screens.AddHost.route + "/$id")
+                            },
+                            onDeleteClick = { mainViewModel.deleteHost(provider) }
                         )
                     }
                 }
@@ -122,6 +138,7 @@ fun ProviderListItem(
 ) {
     val status by mainViewModel.hostStatusById.collectAsState(initial = emptyMap())
     val hostStatus = status[host.id] ?: HostStatus(0, 0)
+    val viewState by mainViewModel.mainState
 
     Card(
         modifier =
@@ -129,60 +146,157 @@ fun ProviderListItem(
                 .padding(8.dp)
                 .fillMaxWidth()
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .padding(8.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top
         ) {
-            Row(modifier = Modifier.padding(8.dp)) {
-                Text(
-                    text =
-                        if (providersMap.contains(host.name)) {
-                            providersMap.getValue(host.name)
-                        } else {
-                            host.name
-                        },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Row(modifier = Modifier.padding(8.dp)) {
-                Text(
-                    text = "Status: ",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text =
-                        if (hostStatus.lastResponse == null) {
-                            ""
-                        } else if (hostStatus.lastResponse!!.lowercase().contains("ok") ||
-                            hostStatus.lastResponse!!.lowercase().contains("nochg")
-                        ) {
-                            "OK: ${hostStatus.lastResponse}"
-                        } else {
-                            "ERROR: ${hostStatus.lastResponse}"
-                        },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Row(modifier = Modifier.padding(8.dp)) {
-                Text(
-                    text = "Current IP: ",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-        Column {
-            Row(verticalAlignment = Alignment.Bottom) {
-                IconButton(onClick = {
-                    onUpdateClick()
-                }) {
-                    Icon(imageVector = Icons.Default.Refresh, contentDescription = "Update IP")
+            Column(
+                modifier =
+                    Modifier
+                        .padding(8.dp)
+                        .weight(1f)
+            ) {
+                Row(modifier = Modifier.padding(8.dp)) {
+                    Text(
+                        text =
+                            if (providersMap.contains(host.name)) {
+                                providersMap.getValue(host.name)
+                            } else {
+                                host.name
+                            },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Row(modifier = Modifier.padding(8.dp)) {
+                    Text(
+                        text = "Status: ",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text =
+                            if (hostStatus.lastResponse == null) {
+                                ""
+                            } else if (hostStatus.lastResponse!!.lowercase().contains("ok") ||
+                                hostStatus.lastResponse!!.lowercase().contains("nochg")
+                            ) {
+                                "OK: ${hostStatus.lastResponse}"
+                            } else {
+                                "ERROR: ${hostStatus.lastResponse}"
+                            },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Row(modifier = Modifier.padding(8.dp)) {
+                    Text(
+                        text = "Current IP: ",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
             }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Column(
+                modifier =
+                    Modifier.padding(8.dp)
+            ) {
+                /* IconButton(
+                    onClick = { onEditClick() }
+                ) {
+                    Icon(imageVector = Icons.Rounded.Edit, contentDescription = "Edit Host")
+                }
+                 */
+                HostActions(
+                    onEditClick = onEditClick,
+                    onDeleteClick = onDeleteClick
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                AnimatedUpdateButton(
+                    isUpdating = viewState.loading,
+                    onUpdateClick = {
+                        onUpdateClick()
+                    }
+                )
+            }
         }
+    }
+}
+
+@Composable
+fun HostActions(
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var itemClicked by remember { mutableStateOf<String?>(null) }
+
+    Column {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "More Options")
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text("Edit") },
+                onClick = {
+                    itemClicked = "Edit"
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Delete") },
+                onClick = {
+                    itemClicked = "Delete"
+                }
+            )
+        }
+        // Handle item click with delay
+        LaunchedEffect(itemClicked) {
+            if (itemClicked != null) {
+                delay(150) // Adjust delay as needed
+                when (itemClicked) {
+                    "Edit" -> onEditClick()
+                    "Delete" -> onDeleteClick()
+                }
+                itemClicked = null // Reset clicked item
+                expanded = false // Close menu
+            }
+        }
+    }
+}
+
+@Composable
+fun AnimatedUpdateButton(
+    isUpdating: Boolean, // State to control animation
+    onUpdateClick: () -> Unit,
+) {
+    val infiniteTransition = rememberInfiniteTransition()
+    val angle by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(1000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            )
+    )
+
+    IconButton(
+        onClick = onUpdateClick,
+        modifier = Modifier.padding(8.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Refresh,
+            contentDescription = "Update IP",
+            modifier = Modifier.rotate(if (isUpdating) angle else 0f)
+        )
     }
 }

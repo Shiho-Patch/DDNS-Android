@@ -17,7 +17,7 @@ abstract class HostSettingsDao {
     @Query("SELECT * FROM host_settings")
     abstract fun getAllHosts(): Flow<List<HostSettings>>
 
-    @Query("SELECT * FROM host_settings WHERE name = :id")
+    @Query("SELECT * FROM host_settings WHERE id = :id")
     abstract fun getHostById(id: Long): Flow<HostSettings>
 
     @Query("SELECT * FROM host_settings WHERE name = :name")
