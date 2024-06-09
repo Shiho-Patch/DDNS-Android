@@ -1,6 +1,5 @@
 package xyz.philei.ddnsupdater.ui.home
 
-import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -18,6 +17,8 @@ import xyz.philei.ddnsupdater.data.repository.HostSettingsRepository
 import xyz.philei.ddnsupdater.data.repository.HostStatusRepository
 import xyz.philei.ddnsupdater.utils.RetrofitClient
 import xyz.philei.ddnsupdater.utils.buildUrl
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 class MainViewModel(
     private val hostSettingsRepository: HostSettingsRepository = Graph.hostSettingsRepository,
@@ -99,7 +100,8 @@ class MainViewModel(
         viewModelScope.launch {
             _mainState.value =
                 _mainState.value.copy(
-                    loading = true
+                    loading = true,
+                    id = host.id
                 )
             try {
                 var status = hostStatusRepository.getHostStatusById(host.id).first()
@@ -110,7 +112,15 @@ class MainViewModel(
                     status = hostStatusRepository.getHostStatusById(host.id).first()
                     updateHost(host.copy(status = status.id))
                 } else {
-                    updateHostStatus(host.id, status.copy(lastResponse = reply))
+                    updateHostStatus(
+                        host.id,
+                        status.copy(
+                            lastResponse = reply,
+                            lastUpdate =
+                                LocalDateTime.now()
+                                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                        )
+                    )
                 }
 
                 _mainState.value =
@@ -147,8 +157,6 @@ class MainViewModel(
         viewModelScope.launch {
             try {
                 val ip = RetrofitClient.create().getIp("https://api.ipify.org")
-                Log.d("IP", "Inside ViewModel")
-                Log.d("IP", ip)
                 _mainState.value =
                     _mainState.value.copy(
                         loading = false,
@@ -170,4 +178,5 @@ data class MainState(
     val error: String? = null,
     val response: String? = null,
     val ip: String? = null,
+    val id: Long = 0L,
 )

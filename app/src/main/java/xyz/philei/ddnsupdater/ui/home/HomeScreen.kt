@@ -6,18 +6,23 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -28,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -139,6 +145,7 @@ fun ProviderListItem(
     val status by mainViewModel.hostStatusById.collectAsState(initial = emptyMap())
     val hostStatus = status[host.id] ?: HostStatus(0, 0)
     val viewState by mainViewModel.mainState
+    var showDialog by remember { mutableStateOf(false) }
 
     Card(
         modifier =
@@ -147,14 +154,13 @@ fun ProviderListItem(
                 .fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top
+            modifier = Modifier.fillMaxWidth()
+            // verticalAlignment = Alignment.Top
         ) {
             Column(
                 modifier =
                     Modifier
                         .padding(8.dp)
-                        .weight(1f)
             ) {
                 Row(modifier = Modifier.padding(8.dp)) {
                     Text(
@@ -168,7 +174,10 @@ fun ProviderListItem(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                Row(modifier = Modifier.padding(8.dp)) {
+                Row(
+                    modifier = Modifier.padding(start = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = "Status: ",
                         style = MaterialTheme.typography.bodyMedium,
@@ -181,19 +190,57 @@ fun ProviderListItem(
                             } else if (hostStatus.lastResponse!!.lowercase().contains("ok") ||
                                 hostStatus.lastResponse!!.lowercase().contains("nochg")
                             ) {
-                                "OK: ${hostStatus.lastResponse}"
+                                "OK"
                             } else {
-                                "ERROR: ${hostStatus.lastResponse}"
+                                "ERROR"
                             },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
+                    if (hostStatus.lastResponse != null) {
+                        IconButton(
+                            onClick = { showDialog = true },
+                            modifier =
+                                Modifier
+                                    .padding(start = 8.dp)
+                                    .size(18.dp)
+                        ) {
+                            Icon(Icons.Filled.Info, contentDescription = "Show Info")
+                        }
+                    }
+
+                    if (showDialog) {
+                        InfoDialog(
+                            onDismiss = { showDialog = false },
+                            hostStatus = hostStatus
+                        )
+                    }
                 }
-                Row(modifier = Modifier.padding(8.dp)) {
+
+                Row(modifier = Modifier.padding(start = 8.dp)) {
                     Text(
                         text = "Current IP: ",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = hostStatus.currentIP ?: "n/a",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Row(modifier = Modifier.padding(start = 8.dp)) {
+                    Text(
+                        text = "Last Update: ",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = hostStatus.lastUpdate ?: "n/a",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -202,29 +249,23 @@ fun ProviderListItem(
 
             Column(
                 modifier =
-                    Modifier.padding(8.dp),
-                horizontalAlignment = Alignment.End
+                    Modifier.padding(8.dp)
+                        .fillMaxHeight(),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                /* IconButton(
-                    onClick = { onEditClick() }
-                ) {
-                    Icon(imageVector = Icons.Rounded.Edit, contentDescription = "Edit Host")
+                Row {
+                    AnimatedUpdateButton(
+                        isUpdating = (viewState.loading && viewState.id == host.id),
+                        onUpdateClick = {
+                            onUpdateClick()
+                        }
+                    )
+                    HostActions(
+                        onEditClick = onEditClick,
+                        onDeleteClick = onDeleteClick
+                    )
                 }
-                 */
-                HostActions(
-                    onEditClick = onEditClick,
-                    onDeleteClick = onDeleteClick
-                )
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                // TODO: align button properly
-                AnimatedUpdateButton(
-                    isUpdating = viewState.loading,
-                    onUpdateClick = {
-                        onUpdateClick()
-                    }
-                )
             }
         }
     }
@@ -292,8 +333,7 @@ fun AnimatedUpdateButton(
     )
 
     IconButton(
-        onClick = onUpdateClick,
-        modifier = Modifier.padding(8.dp)
+        onClick = onUpdateClick
     ) {
         Icon(
             imageVector = Icons.Default.Refresh,
@@ -301,4 +341,19 @@ fun AnimatedUpdateButton(
             modifier = Modifier.rotate(if (isUpdating) angle else 0f)
         )
     }
+}
+
+@Composable
+fun InfoDialog(
+    hostStatus: HostStatus,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Last Response") },
+        text = { Text("${hostStatus.lastResponse}") },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("OK") }
+        }
+    )
 }
