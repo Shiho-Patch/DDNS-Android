@@ -52,6 +52,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.minidns.hla)
+
     implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.androidx.datastore.core.android)
     implementation(libs.androidx.datastore.preferences)

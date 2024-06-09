@@ -1,5 +1,6 @@
 package xyz.philei.ddnsupdater.ui.common
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -9,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,6 +36,11 @@ fun AppBarView(
         }
 
     TopAppBar(
+        windowInsets =
+            WindowInsets(
+                top = 0.dp,
+                bottom = 0.dp
+            ),
         title = {
             Text(
                 text = title,

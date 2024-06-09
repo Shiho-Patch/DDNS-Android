@@ -64,7 +64,9 @@ fun HomeScreen(
 
     DDNSUpdaterTheme {
         Scaffold(
-            modifier = Modifier.fillMaxSize(),
+            modifier =
+                Modifier
+                    .fillMaxSize(),
             topBar = {
                 AppBarView(
                     title = "Dynamic DNS Updater",
@@ -82,12 +84,16 @@ fun HomeScreen(
                     Icon(imageVector = Icons.Default.Add, contentDescription = null)
                 }
             }
-        ) {
+        ) { innerPadding ->
             val hostList =
                 mainViewModel.getAllHosts
                     .collectAsState(initial = listOf())
 
-            Column(Modifier.padding(it)) {
+            Column(
+                Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize()
+            ) {
                 ElevatedCard(
                     onClick = { mainViewModel.getCurrentDeviceIp() },
                     modifier =
@@ -174,6 +180,23 @@ fun ProviderListItem(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
+
+                Row(
+                    modifier = Modifier.padding(start = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Host Name: ",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = host.domain,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
                 Row(
                     modifier = Modifier.padding(start = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -249,7 +272,8 @@ fun ProviderListItem(
 
             Column(
                 modifier =
-                    Modifier.padding(8.dp)
+                    Modifier
+                        .padding(8.dp)
                         .fillMaxHeight(),
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.SpaceBetween

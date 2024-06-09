@@ -9,8 +9,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -18,6 +16,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import xyz.philei.ddnsupdater.navigation.BottomNavigationItem
@@ -31,9 +30,6 @@ import xyz.philei.ddnsupdater.ui.tools.HostsScreen
 @Composable
 fun BottomNavigationBar() {
 // initializing the default selected item
-    var navigationSelectedItem by remember {
-        mutableStateOf(0)
-    }
 
     /**
      * by using the rememberNavController()
@@ -41,6 +37,8 @@ fun BottomNavigationBar() {
      */
     val navController = rememberNavController()
     val mainViewModel: MainViewModel = viewModel()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
 // scaffold to hold our bottom navigation Bar
     Scaffold(
@@ -48,22 +46,25 @@ fun BottomNavigationBar() {
         bottomBar = {
             NavigationBar {
                 // getting the list of bottom navigation items for our data class
-                BottomNavigationItem().bottomNavigationItems().forEachIndexed { index, navigationItem ->
-
+                BottomNavigationItem().bottomNavigationItems().forEach { navigationItem ->
                     // iterating all items with their respective indexes
                     NavigationBarItem(
-                        selected = index == navigationSelectedItem,
+                        selected = currentRoute == navigationItem.route, // Use currentRoute for selection
                         label = {
                             Text(navigationItem.label)
                         },
                         icon = {
                             Icon(
-                                navigationItem.icon,
+                                imageVector =
+                                    if (currentRoute == navigationItem.route) {
+                                        navigationItem.filledIcon // Filled icon if selected
+                                    } else {
+                                        navigationItem.outlinedIcon // Outlined icon if not selected
+                                    },
                                 contentDescription = navigationItem.label
                             )
                         },
                         onClick = {
-                            navigationSelectedItem = index
                             navController.navigate(navigationItem.route) {
                                 popUpTo(navController.graph.findStartDestination().id) {
                                     saveState = true
