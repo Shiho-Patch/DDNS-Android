@@ -9,7 +9,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -29,8 +28,6 @@ import xyz.philei.ddnsupdater.ui.tools.HostsScreen
 
 @Composable
 fun BottomNavigationBar() {
-// initializing the default selected item
-
     /**
      * by using the rememberNavController()
      * we can get the instance of the navController

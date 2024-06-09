@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.Graph
@@ -17,6 +18,7 @@ import xyz.philei.ddnsupdater.data.repository.HostSettingsRepository
 import xyz.philei.ddnsupdater.data.repository.HostStatusRepository
 import xyz.philei.ddnsupdater.utils.RetrofitClient
 import xyz.philei.ddnsupdater.utils.buildUrl
+import xyz.philei.ddnsupdater.utils.resolveIpAddress
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -35,7 +37,7 @@ class MainViewModel(
         HostSettings(
             1,
             "duckdns",
-            "xyzphileiddnsupdater",
+            "xyzphileiddnsupdater.duckdns.org",
             "fa15bdfb-eaed-4faf-8971-47c264392868",
             0
         )
@@ -77,17 +79,20 @@ class MainViewModel(
     }
 
     fun getHostStatusById(id: Long): Flow<HostStatus> {
-        return _hostStatusById.map { it[id] ?: HostStatus(0, 0) }
+        return _hostStatusById.map { it[id] ?: HostStatus(0) }
     }
 
     fun updateHostStatus(
-        hostId: Long,
+        id: Long,
         newStatus: HostStatus,
     ) {
-        _hostStatusById.value =
-            _hostStatusById.value.toMutableMap().apply {
-                this[hostId] = newStatus
-            }
+        viewModelScope.launch {
+            hostStatusRepository.updateHostStatus(newStatus)
+            _hostStatusById.value =
+                _hostStatusById.value.toMutableMap().apply {
+                    this[id] = newStatus
+                }
+        }
     }
 
     fun addHostStatus(hostStatus: HostStatus) {
@@ -104,11 +109,17 @@ class MainViewModel(
                     id = host.id
                 )
             try {
-                var status = hostStatusRepository.getHostStatusById(host.id).first()
+                var status = hostStatusRepository.getHostStatusById(host.id).firstOrNull()
                 val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
 
-                if (host.status == 0L) {
-                    addHostStatus(HostStatus(hostId = host.id))
+                if (status == null) {
+                    addHostStatus(
+                        HostStatus(
+                            id = host.id,
+                            lastResponse = reply,
+                            lastUpdate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                        )
+                    )
                     status = hostStatusRepository.getHostStatusById(host.id).first()
                     updateHost(host.copy(status = status.id))
                 } else {
@@ -122,6 +133,8 @@ class MainViewModel(
                         )
                     )
                 }
+
+                getCurrentIp(host)
 
                 _mainState.value =
                     _mainState.value.copy(
@@ -139,10 +152,17 @@ class MainViewModel(
         }
     }
 
-    fun getCurrentIp(provider: HostSettings) {
+    fun getCurrentIp(host: HostSettings) {
         viewModelScope.launch {
             try {
-                val reply = RetrofitClient.create(provider).getIp(buildUrl(provider))
+                val reply = resolveIpAddress(host.domain).first()
+                val status = hostStatusRepository.getHostStatusById(host.id).first()
+                updateHostStatus(
+                    host.id,
+                    status.copy(
+                        currentIP = reply
+                    )
+                )
             } catch (e: Exception) {
                 _mainState.value =
                     _mainState.value.copy(

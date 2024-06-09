@@ -6,10 +6,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "host_status")
 data class HostStatus(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey
     var id: Long = 0L,
-    @ColumnInfo(name = "host_id")
-    var hostId: Long,
     @ColumnInfo(name = "status")
     var lastResponse: String? = null,
     @ColumnInfo(name = "ip")

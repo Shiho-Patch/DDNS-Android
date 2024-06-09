@@ -13,8 +13,11 @@ abstract class HostStatusDao {
     @Insert
     abstract suspend fun addHostStatus(hostStatus: HostStatus)
 
-    @Query("SELECT * FROM host_status WHERE host_id = :id")
+    @Query("SELECT * FROM host_status WHERE id = :id")
     abstract fun getHostStatusById(id: Long): Flow<HostStatus>
+
+    @Query("SELECT * FROM host_status")
+    abstract fun getAllHostStatus(): Flow<List<HostStatus>>
 
     @Update
     abstract suspend fun updateHostStatus(hostSettings: HostStatus)

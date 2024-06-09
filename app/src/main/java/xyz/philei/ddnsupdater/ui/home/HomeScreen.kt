@@ -6,11 +6,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -120,18 +118,19 @@ fun HomeScreen(
                             .fillMaxSize()
                             .padding(16.dp)
                 ) {
-                    items(hostList.value, key = { it.id }) { provider ->
+                    items(hostList.value, key = { it.id }) { host ->
                         ProviderListItem(
                             mainViewModel = mainViewModel,
-                            host = provider,
+                            host = host,
                             onUpdateClick = {
-                                mainViewModel.updateIp(host = provider)
+                                mainViewModel.updateIp(host = host)
+                                // mainViewModel.getCurrentIp(host = host)
                             },
                             onEditClick = {
-                                val id = provider.id
+                                val id = host.id
                                 navController.navigate(Screens.AddHost.route + "/$id")
                             },
-                            onDeleteClick = { mainViewModel.deleteHost(provider) }
+                            onDeleteClick = { mainViewModel.deleteHost(host) }
                         )
                     }
                 }
@@ -149,7 +148,7 @@ fun ProviderListItem(
     onDeleteClick: () -> Unit,
 ) {
     val status by mainViewModel.hostStatusById.collectAsState(initial = emptyMap())
-    val hostStatus = status[host.id] ?: HostStatus(0, 0)
+    val hostStatus = status[host.id] ?: HostStatus(0)
     val viewState by mainViewModel.mainState
     var showDialog by remember { mutableStateOf(false) }
 
@@ -168,7 +167,10 @@ fun ProviderListItem(
                     Modifier
                         .padding(8.dp)
             ) {
-                Row(modifier = Modifier.padding(8.dp)) {
+                Row(
+                    modifier = Modifier.padding(start = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text =
                             if (providersMap.contains(host.name)) {
@@ -179,10 +181,25 @@ fun ProviderListItem(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    AnimatedUpdateButton(
+                        isUpdating = (viewState.loading && viewState.id == host.id),
+                        onUpdateClick = {
+                            onUpdateClick()
+                        }
+                    )
+                    HostActions(
+                        onEditClick = onEditClick,
+                        onDeleteClick = onDeleteClick
+                    )
                 }
 
                 Row(
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier =
+                        Modifier.padding(start = 8.dp),
+                    // Limit maximum width to 80%,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -210,12 +227,11 @@ fun ProviderListItem(
                         text =
                             if (hostStatus.lastResponse == null) {
                                 ""
-                            } else if (hostStatus.lastResponse!!.lowercase().contains("ok") ||
-                                hostStatus.lastResponse!!.lowercase().contains("nochg")
+                            } else if (hostStatus.lastResponse!!.lowercase().contains("error")
                             ) {
-                                "OK"
-                            } else {
                                 "ERROR"
+                            } else {
+                                "OK"
                             },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -254,7 +270,13 @@ fun ProviderListItem(
                     )
                 }
 
-                Row(modifier = Modifier.padding(start = 8.dp)) {
+                Row(
+                    modifier =
+                        Modifier.padding(
+                            start = 8.dp,
+                            bottom = 8.dp
+                        )
+                ) {
                     Text(
                         text = "Last Update: ",
                         style = MaterialTheme.typography.bodyMedium,
@@ -268,6 +290,7 @@ fun ProviderListItem(
                 }
             }
 
+            /* moved to different row for now
             Spacer(modifier = Modifier.weight(1f))
 
             Column(
@@ -291,6 +314,7 @@ fun ProviderListItem(
                     )
                 }
             }
+             */
         }
     }
 }
