@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.Graph
 import xyz.philei.ddnsupdater.data.model.HostSettings
-import xyz.philei.ddnsupdater.data.repository.HostSettingsRepository
+import xyz.philei.ddnsupdater.data.repository.HostSettingsDao
 
 class HostViewModel(
-    private val hostSettingsRepository: HostSettingsRepository = Graph.hostSettingsRepository,
+    private val hostSettingsDao: HostSettingsDao = Graph.hostSettingsDao,
 ) : ViewModel() {
     var hostNameState by mutableStateOf("")
     var hostDomainState by mutableStateOf("")
@@ -32,27 +32,27 @@ class HostViewModel(
 
     fun updateHost(hostSettings: HostSettings) {
         viewModelScope.launch {
-            hostSettingsRepository.updateHost(hostSettings)
+            hostSettingsDao.updateHost(hostSettings)
         }
     }
 
     fun addHost(hostSettings: HostSettings) {
         viewModelScope.launch {
-            hostSettingsRepository.addHost(hostSettings)
+            hostSettingsDao.addHost(hostSettings)
         }
     }
 
     fun deleteHost(hostSettings: HostSettings) {
         viewModelScope.launch {
-            hostSettingsRepository.deleteHost(hostSettings)
+            hostSettingsDao.deleteHost(hostSettings)
         }
     }
 
     fun getAllHosts(): Flow<List<HostSettings>> {
-        return hostSettingsRepository.getAllHosts()
+        return hostSettingsDao.getAllHosts()
     }
 
     fun getHostById(id: Long): Flow<HostSettings> {
-        return hostSettingsRepository.getHostById(id)
+        return hostSettingsDao.getHostById(id)
     }
 }

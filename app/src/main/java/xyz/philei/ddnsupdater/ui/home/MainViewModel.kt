@@ -14,8 +14,8 @@ import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.Graph
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
-import xyz.philei.ddnsupdater.data.repository.HostSettingsRepository
-import xyz.philei.ddnsupdater.data.repository.HostStatusRepository
+import xyz.philei.ddnsupdater.data.repository.HostSettingsDao
+import xyz.philei.ddnsupdater.data.repository.HostStatusDao
 import xyz.philei.ddnsupdater.utils.RetrofitClient
 import xyz.philei.ddnsupdater.utils.buildUrl
 import xyz.philei.ddnsupdater.utils.resolveIpAddress
@@ -23,8 +23,8 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 class MainViewModel(
-    private val hostSettingsRepository: HostSettingsRepository = Graph.hostSettingsRepository,
-    private val hostStatusRepository: HostStatusRepository = Graph.hostStatusRepository,
+    private val hostSettingsDao: HostSettingsDao = Graph.hostSettingsDao,
+    private val hostStatusDao: HostStatusDao = Graph.hostStatusDao,
 ) : ViewModel() {
     private val _mainState = mutableStateOf(MainState())
     val mainState: State<MainState> = _mainState
@@ -51,30 +51,30 @@ class MainViewModel(
             0
         )
 
-    var getAllHosts: Flow<List<HostSettings>> = hostSettingsRepository.getAllHosts()
+    var getAllHosts: Flow<List<HostSettings>> = hostSettingsDao.getAllHosts()
 
     init {
         viewModelScope.launch {
-            hostSettingsRepository.addHost(duckDns)
-            hostSettingsRepository.addHost(nsupdate)
+            hostSettingsDao.addHost(duckDns)
+            hostSettingsDao.addHost(nsupdate)
         }
     }
 
     fun updateHost(hostSettings: HostSettings) {
         viewModelScope.launch {
-            hostSettingsRepository.updateHost(hostSettings)
+            hostSettingsDao.updateHost(hostSettings)
         }
     }
 
     fun addHost(hostSettings: HostSettings) {
         viewModelScope.launch {
-            hostSettingsRepository.updateHost(hostSettings)
+            hostSettingsDao.updateHost(hostSettings)
         }
     }
 
     fun deleteHost(hostSettings: HostSettings) {
         viewModelScope.launch {
-            hostSettingsRepository.deleteHost(hostSettings)
+            hostSettingsDao.deleteHost(hostSettings)
         }
     }
 
@@ -87,7 +87,7 @@ class MainViewModel(
         newStatus: HostStatus,
     ) {
         viewModelScope.launch {
-            hostStatusRepository.updateHostStatus(newStatus)
+            hostStatusDao.updateHostStatus(newStatus)
             _hostStatusById.value =
                 _hostStatusById.value.toMutableMap().apply {
                     this[id] = newStatus
@@ -97,7 +97,7 @@ class MainViewModel(
 
     fun addHostStatus(hostStatus: HostStatus) {
         viewModelScope.launch {
-            hostStatusRepository.addHostStatus(hostStatus)
+            hostStatusDao.addHostStatus(hostStatus)
         }
     }
 
@@ -109,7 +109,7 @@ class MainViewModel(
                     id = host.id
                 )
             try {
-                var status = hostStatusRepository.getHostStatusById(host.id).firstOrNull()
+                var status = hostStatusDao.getHostStatusById(host.id).firstOrNull()
                 val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
 
                 if (status == null) {
@@ -120,7 +120,7 @@ class MainViewModel(
                             lastUpdate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
                         )
                     )
-                    status = hostStatusRepository.getHostStatusById(host.id).first()
+                    status = hostStatusDao.getHostStatusById(host.id).first()
                     updateHost(host.copy(status = status.id))
                 } else {
                     updateHostStatus(
@@ -156,7 +156,7 @@ class MainViewModel(
         viewModelScope.launch {
             try {
                 val reply = resolveIpAddress(host.domain).first()
-                val status = hostStatusRepository.getHostStatusById(host.id).first()
+                val status = hostStatusDao.getHostStatusById(host.id).first()
                 updateHostStatus(
                     host.id,
                     status.copy(

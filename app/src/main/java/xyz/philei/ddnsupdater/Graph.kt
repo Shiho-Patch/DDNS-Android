@@ -3,17 +3,17 @@ package xyz.philei.ddnsupdater
 import android.content.Context
 import androidx.room.Room
 import xyz.philei.ddnsupdater.data.repository.HostDatabase
-import xyz.philei.ddnsupdater.data.repository.HostSettingsRepository
-import xyz.philei.ddnsupdater.data.repository.HostStatusRepository
+import xyz.philei.ddnsupdater.di.DatabaseModule
 
 object Graph {
     lateinit var database: HostDatabase
 
-    val hostSettingsRepository by lazy {
-        HostSettingsRepository(database.hostSettingsDao())
+    val hostSettingsDao by lazy {
+        DatabaseModule.provideSettingsDao(database)
     }
-    val hostStatusRepository by lazy {
-        HostStatusRepository(database.hostStatusDao())
+
+    val hostStatusDao by lazy {
+        DatabaseModule.provideHostStatusDao(database)
     }
 
     fun provide(context: Context) {
