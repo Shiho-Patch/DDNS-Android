@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             // val navController = rememberNavController()
+            // val mainViewModel: MainViewModel by viewModels()
 
             DDNSUpdaterTheme {
                 Surface(

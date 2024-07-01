@@ -8,6 +8,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import xyz.philei.ddnsupdater.data.repository.HostDatabase
+import xyz.philei.ddnsupdater.data.repository.HostRepository
+import xyz.philei.ddnsupdater.data.repository.HostSettingsDao
+import xyz.philei.ddnsupdater.data.repository.HostStatusDao
 import xyz.philei.ddnsupdater.utils.Constants.DATABASE_NAME
 import javax.inject.Singleton
 
@@ -18,11 +21,12 @@ object DatabaseModule {
     @Provides
     fun provideDatabase(
         @ApplicationContext context: Context,
-    ) = Room.databaseBuilder(
-        context,
-        HostDatabase::class.java,
-        DATABASE_NAME
-    ).build()
+    ) = Room
+        .databaseBuilder(
+            context,
+            HostDatabase::class.java,
+            DATABASE_NAME
+        ).build()
 
     @Singleton
     @Provides
@@ -31,4 +35,11 @@ object DatabaseModule {
     @Singleton
     @Provides
     fun provideHostStatusDao(database: HostDatabase) = database.hostStatusDao()
+
+    @Provides
+    @Singleton
+    fun provideHostRepository(
+        hostSettingsDao: HostSettingsDao,
+        hostStatusDao: HostStatusDao,
+    ): HostRepository = HostRepository(hostSettingsDao, hostStatusDao)
 }

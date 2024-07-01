@@ -1,9 +1,11 @@
 package xyz.philei.ddnsupdater.ui.home
 
+import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,187 +13,201 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import xyz.philei.ddnsupdater.Graph
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
-import xyz.philei.ddnsupdater.data.repository.HostSettingsDao
-import xyz.philei.ddnsupdater.data.repository.HostStatusDao
+import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.utils.RetrofitClient
 import xyz.philei.ddnsupdater.utils.buildUrl
 import xyz.philei.ddnsupdater.utils.resolveIpAddress
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import javax.inject.Inject
 
-class MainViewModel(
-    private val hostSettingsDao: HostSettingsDao = Graph.hostSettingsDao,
-    private val hostStatusDao: HostStatusDao = Graph.hostStatusDao,
-) : ViewModel() {
-    private val _mainState = mutableStateOf(MainState())
-    val mainState: State<MainState> = _mainState
+@HiltViewModel
+class MainViewModel
+    @Inject
+    constructor(
+        private val hostRepository: HostRepository,
+    ) : ViewModel() {
+        private val _mainState = mutableStateOf(MainState())
+        val mainState: State<MainState> = _mainState
 
-    private val _hostStatusById = MutableStateFlow<Map<Long, HostStatus>>(emptyMap())
-    val hostStatusById: StateFlow<Map<Long, HostStatus>> = _hostStatusById
+        private val _hostStatusById = MutableStateFlow<Map<Long, HostStatus>>(emptyMap())
+        val hostStatusById: StateFlow<Map<Long, HostStatus>> = _hostStatusById
 
-    // in-memory plaintext for testing
-    val duckDns =
-        HostSettings(
-            1,
-            "duckdns",
-            "xyzphileiddnsupdater.duckdns.org",
-            "fa15bdfb-eaed-4faf-8971-47c264392868",
-            0
-        )
+        // in-memory plaintext for testing
+        val duckDns =
+            HostSettings(
+                1,
+                "duckdns",
+                "xyzphileiddnsupdater.duckdns.org",
+                "fa15bdfb-eaed-4faf-8971-47c264392868",
+                0
+            )
 
-    val nsupdate =
-        HostSettings(
-            2,
-            "nsupdate",
-            "xyzphileiddnsupdater.nsupdate.info",
-            "rVMK3ZfNUe",
-            0
-        )
+        val nsupdate =
+            HostSettings(
+                2,
+                "nsupdate",
+                "xyzphileiddnsupdater.nsupdate.info",
+                "rVMK3ZfNUe",
+                0
+            )
 
-    var getAllHosts: Flow<List<HostSettings>> = hostSettingsDao.getAllHosts()
-
-    init {
-        viewModelScope.launch {
-            hostSettingsDao.addHost(duckDns)
-            hostSettingsDao.addHost(nsupdate)
-        }
-    }
-
-    fun updateHost(hostSettings: HostSettings) {
-        viewModelScope.launch {
-            hostSettingsDao.updateHost(hostSettings)
-        }
-    }
-
-    fun addHost(hostSettings: HostSettings) {
-        viewModelScope.launch {
-            hostSettingsDao.updateHost(hostSettings)
-        }
-    }
-
-    fun deleteHost(hostSettings: HostSettings) {
-        viewModelScope.launch {
-            hostSettingsDao.deleteHost(hostSettings)
-        }
-    }
-
-    fun getHostStatusById(id: Long): Flow<HostStatus> {
-        return _hostStatusById.map { it[id] ?: HostStatus(0) }
-    }
-
-    fun updateHostStatus(
-        id: Long,
-        newStatus: HostStatus,
-    ) {
-        viewModelScope.launch {
-            hostStatusDao.updateHostStatus(newStatus)
-            _hostStatusById.value =
-                _hostStatusById.value.toMutableMap().apply {
-                    this[id] = newStatus
+        init {
+            Log.d("MainViewModel", "ViewModel initialized")
+            viewModelScope.launch {
+                try {
+                    // initializeData()
+                    getCurrentDeviceIp()
+                    getAllHostStatus()
+                    Log.d("MainViewModel", "Initialization successful")
+                } catch (e: Exception) {
+                    Log.e("MainViewModel", "Error during initialization: ${e.message}")
                 }
+            }
         }
-    }
 
-    fun addHostStatus(hostStatus: HostStatus) {
-        viewModelScope.launch {
-            hostStatusDao.addHostStatus(hostStatus)
+        var getAllHosts: Flow<List<HostSettings>> = hostRepository.getAllHosts()
+
+        private suspend fun initializeData() {
+            hostRepository.addHost(duckDns)
+            hostRepository.addHost(nsupdate)
         }
-    }
 
-    fun updateIp(host: HostSettings) {
-        viewModelScope.launch {
-            _mainState.value =
-                _mainState.value.copy(
-                    loading = true,
-                    id = host.id
-                )
-            try {
-                var status = hostStatusDao.getHostStatusById(host.id).firstOrNull()
-                val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
+        fun updateHost(hostSettings: HostSettings) {
+            viewModelScope.launch {
+                hostRepository.updateHost(hostSettings)
+            }
+        }
 
-                if (status == null) {
-                    addHostStatus(
-                        HostStatus(
-                            id = host.id,
-                            lastResponse = reply,
-                            lastUpdate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-                        )
+        fun addHost(hostSettings: HostSettings) {
+            viewModelScope.launch {
+                hostRepository.updateHost(hostSettings)
+            }
+        }
+
+        fun deleteHost(hostSettings: HostSettings) {
+            viewModelScope.launch {
+                hostRepository.deleteHost(hostSettings)
+            }
+        }
+
+        private fun getAllHostStatus(): Flow<List<HostStatus>> = hostRepository.getAllHostStatus()
+
+        fun getHostStatusById(id: Long): Flow<HostStatus> = _hostStatusById.map { it[id] ?: HostStatus(0) }
+
+        private fun updateHostStatus(
+            id: Long,
+            newStatus: HostStatus,
+        ) {
+            viewModelScope.launch {
+                hostRepository.updateHostStatus(newStatus)
+                _hostStatusById.value =
+                    _hostStatusById.value.toMutableMap().apply {
+                        this[id] = newStatus
+                    }
+            }
+        }
+
+        private fun addHostStatus(hostStatus: HostStatus) {
+            viewModelScope.launch {
+                hostRepository.addHostStatus(hostStatus)
+            }
+        }
+
+        fun updateIp(host: HostSettings) {
+            viewModelScope.launch {
+                _mainState.value =
+                    _mainState.value.copy(
+                        loading = true,
+                        id = host.id
                     )
-                    status = hostStatusDao.getHostStatusById(host.id).first()
-                    updateHost(host.copy(status = status.id))
-                } else {
+                try {
+                    var status = hostRepository.getHostStatusById(host.id).firstOrNull()
+                    val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
+
+                    if (status == null) {
+                        addHostStatus(
+                            HostStatus(
+                                id = host.id,
+                                lastResponse = reply,
+                                lastUpdate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                            )
+                        )
+                        status = hostRepository.getHostStatusById(host.id).first()
+                        updateHost(host.copy(status = status.id))
+                    } else {
+                        updateHostStatus(
+                            host.id,
+                            status.copy(
+                                lastResponse = reply,
+                                lastUpdate =
+                                    LocalDateTime
+                                        .now()
+                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                            )
+                        )
+                    }
+
+                    getCurrentIp(host)
+
+                    _mainState.value =
+                        _mainState.value.copy(
+                            loading = false,
+                            error = null,
+                            response = reply
+                        )
+                } catch (e: Exception) {
+                    _mainState.value =
+                        _mainState.value.copy(
+                            loading = false,
+                            error = "${e.message}"
+                        )
+                }
+            }
+        }
+
+        private fun getCurrentIp(host: HostSettings) {
+            viewModelScope.launch {
+                try {
+                    val reply = resolveIpAddress(host.domain).first()
+                    val status = hostRepository.getHostStatusById(host.id).first()
                     updateHostStatus(
                         host.id,
                         status.copy(
-                            lastResponse = reply,
-                            lastUpdate =
-                                LocalDateTime.now()
-                                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                            currentIP = reply
                         )
                     )
+                } catch (e: Exception) {
+                    _mainState.value =
+                        _mainState.value.copy(
+                            loading = false,
+                            error = "${e.message}"
+                        )
                 }
+            }
+        }
 
-                getCurrentIp(host)
-
-                _mainState.value =
-                    _mainState.value.copy(
-                        loading = false,
-                        error = null,
-                        response = reply
-                    )
-            } catch (e: Exception) {
-                _mainState.value =
-                    _mainState.value.copy(
-                        loading = false,
-                        error = "${e.message}"
-                    )
+        fun getCurrentDeviceIp() {
+            viewModelScope.launch {
+                try {
+                    val ip = RetrofitClient.create().getIp("https://api.ipify.org")
+                    _mainState.value =
+                        _mainState.value.copy(
+                            loading = false,
+                            ip = ip
+                        )
+                } catch (e: Exception) {
+                    _mainState.value =
+                        _mainState.value.copy(
+                            loading = false,
+                            error = "${e.message}"
+                        )
+                }
             }
         }
     }
-
-    fun getCurrentIp(host: HostSettings) {
-        viewModelScope.launch {
-            try {
-                val reply = resolveIpAddress(host.domain).first()
-                val status = hostStatusDao.getHostStatusById(host.id).first()
-                updateHostStatus(
-                    host.id,
-                    status.copy(
-                        currentIP = reply
-                    )
-                )
-            } catch (e: Exception) {
-                _mainState.value =
-                    _mainState.value.copy(
-                        loading = false,
-                        error = "${e.message}"
-                    )
-            }
-        }
-    }
-
-    fun getCurrentDeviceIp() {
-        viewModelScope.launch {
-            try {
-                val ip = RetrofitClient.create().getIp("https://api.ipify.org")
-                _mainState.value =
-                    _mainState.value.copy(
-                        loading = false,
-                        ip = ip
-                    )
-            } catch (e: Exception) {
-                _mainState.value =
-                    _mainState.value.copy(
-                        loading = false,
-                        error = "${e.message}"
-                    )
-            }
-        }
-    }
-}
 
 data class MainState(
     val loading: Boolean = false,

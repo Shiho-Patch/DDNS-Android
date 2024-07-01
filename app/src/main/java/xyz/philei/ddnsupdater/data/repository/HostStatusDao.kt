@@ -9,19 +9,19 @@ import kotlinx.coroutines.flow.Flow
 import xyz.philei.ddnsupdater.data.model.HostStatus
 
 @Dao
-abstract class HostStatusDao {
+interface HostStatusDao {
     @Insert
-    abstract suspend fun addHostStatus(hostStatus: HostStatus)
+    suspend fun addHostStatus(hostStatus: HostStatus)
 
     @Query("SELECT * FROM host_status WHERE id = :id")
-    abstract fun getHostStatusById(id: Long): Flow<HostStatus>
+    fun getHostStatusById(id: Long): Flow<HostStatus>
 
     @Query("SELECT * FROM host_status")
-    abstract fun getAllHostStatus(): Flow<List<HostStatus>>
+    fun getAllHostStatus(): Flow<List<HostStatus>>
 
     @Update
-    abstract suspend fun updateHostStatus(hostSettings: HostStatus)
+    suspend fun updateHostStatus(hostSettings: HostStatus)
 
     @Delete
-    abstract suspend fun deleteHostStatus(hostStatus: HostStatus)
+    suspend fun deleteHostStatus(hostStatus: HostStatus)
 }

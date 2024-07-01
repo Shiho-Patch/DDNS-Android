@@ -1,7 +1,10 @@
 [versions]
-agp = "8.4.1"
+agp = "8.5.0"
 converterScalars = "2.9.0"
-hiltAndroid = "2.49"
+hiltAndroid = "2.51.1"
+hiltAndroidCompiler = "2.51.1"
+hiltCompilerVersion = "2.51.1"
+hiltCore = "2.51.1"
 kotlin = "1.9.10"
 converterGson = "2.11.0"
 coreKtx = "1.13.1"
@@ -34,7 +37,10 @@ androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 converter-scalars = { module = "com.squareup.retrofit2:converter-scalars", version.ref = "converterScalars" }
-hilt-android = { module = "com.google.dagger:hilt-android", version = "2.51.1" }
+hilt-android = { module = "com.google.dagger:hilt-android", version = "hiltAndroid" }
+hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hiltAndroidCompiler" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hiltCompilerVersion" }
+hilt-core = { module = "com.google.dagger:hilt-core", version.ref = "hiltCore" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }

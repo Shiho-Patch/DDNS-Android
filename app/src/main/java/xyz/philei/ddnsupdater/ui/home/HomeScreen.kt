@@ -289,32 +289,6 @@ fun ProviderListItem(
                     )
                 }
             }
-
-            /* moved to different row for now
-            Spacer(modifier = Modifier.weight(1f))
-
-            Column(
-                modifier =
-                    Modifier
-                        .padding(8.dp)
-                        .fillMaxHeight(),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row {
-                    AnimatedUpdateButton(
-                        isUpdating = (viewState.loading && viewState.id == host.id),
-                        onUpdateClick = {
-                            onUpdateClick()
-                        }
-                    )
-                    HostActions(
-                        onEditClick = onEditClick,
-                        onDeleteClick = onDeleteClick
-                    )
-                }
-            }
-             */
         }
     }
 }

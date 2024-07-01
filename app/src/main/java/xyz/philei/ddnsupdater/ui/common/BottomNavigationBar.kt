@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -18,6 +17,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import xyz.philei.ddnsupdater.Graph
+import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.navigation.BottomNavigationItem
 import xyz.philei.ddnsupdater.navigation.Screens
 import xyz.philei.ddnsupdater.ui.home.AddEditHostScreen
@@ -33,7 +34,8 @@ fun BottomNavigationBar() {
      * we can get the instance of the navController
      */
     val navController = rememberNavController()
-    val mainViewModel: MainViewModel = viewModel()
+    val hostRepository = HostRepository(Graph.hostSettingsDao, Graph.hostStatusDao)
+    val mainViewModel = MainViewModel(hostRepository)
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
