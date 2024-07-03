@@ -8,6 +8,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import xyz.philei.ddnsupdater.data.model.HostSettings
+import xyz.philei.ddnsupdater.data.model.Providers
 
 object RetrofitClient {
     val logging =
@@ -18,7 +19,8 @@ object RetrofitClient {
     fun create(): ApiService {
         val httpClient = OkHttpClient.Builder().addInterceptor(logging)
         val retrofit =
-            Retrofit.Builder()
+            Retrofit
+                .Builder()
                 .baseUrl("https://api.ipify.org")
                 .addConverterFactory(ScalarsConverterFactory.create())
                 .client(httpClient.build())
@@ -35,7 +37,8 @@ object RetrofitClient {
         /*
          * Add authentication if required
          */
-        if (host.name == "nsupdate") {
+        if (host.name == Providers.NSUPDATE.toString()) {
+            Log.d("RetrofitClient", "NSUPDATE")
             val authenticator =
                 Authenticator { route, response ->
                     val credential =
@@ -43,7 +46,8 @@ object RetrofitClient {
                             host.domain,
                             host.secret
                         )
-                    response.request.newBuilder()
+                    response.request
+                        .newBuilder()
                         .header("Authorization", credential)
                         .build()
                 }
@@ -51,7 +55,8 @@ object RetrofitClient {
         }
 
         val retrofit =
-            Retrofit.Builder()
+            Retrofit
+                .Builder()
                 .baseUrl(baseUrl)
                 .addConverterFactory(ScalarsConverterFactory.create())
                 .client(httpClient.build())
