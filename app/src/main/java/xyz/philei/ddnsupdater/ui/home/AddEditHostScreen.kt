@@ -36,14 +36,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.ui.common.AppBarView
-import xyz.philei.ddnsupdater.ui.theme.provider
 
 @Composable
 fun AddEditHostScreen(
@@ -92,102 +91,117 @@ fun AddEditHostScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            var selectedProvider by remember { mutableStateOf(Providers.CUSTOM) }
-
-            LaunchedEffect(viewModel.hostNameState) {
-                // Observe changes to hostNameState
-                selectedProvider = Providers.entries.find {
-                    it.name.lowercase() == viewModel.hostNameState.lowercase()
-                } ?: Providers.CUSTOM
-            }
-
-            var expanded by remember { mutableStateOf(false) }
-
             Spacer(modifier = Modifier.height(10.dp))
-            OutlinedButton(
-                onClick = { expanded = true },
-                modifier = Modifier.fillMaxWidth().padding(all = 8.dp),
-                shape = RoundedCornerShape(4.dp), // Adjust corner radius to match text fields
-                border = BorderStroke(1.dp, Color.Gray) // Adjust border color and thickness
-            ) {
-                Text(
-                    text = selectedProvider.displayName,
-                    style = TextStyle(fontSize = 18.sp)
-                )
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    Providers.entries.forEach { provider ->
-                        DropdownMenuItem(
-                            text = { Text(provider.displayName) },
-                            onClick = {
-                                selectedProvider = provider
-                                expanded = false
-                                viewModel.onHostNameChanged(provider.name)
-                            }
-                        )
+            StandardFields(viewModel = viewModel)
+            Spacer(modifier = Modifier.height(10.dp))
+            AddHostButton(viewModel = viewModel, id = id, navController = navController, scope = scope)
+        }
+    }
+}
+
+@Composable
+fun StandardFields(viewModel: MainViewModel) {
+    var selectedProvider by remember { mutableStateOf(Providers.CUSTOM) }
+    var expanded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel.hostNameState) {
+        // Observe changes to hostNameState
+        selectedProvider = Providers.entries.find {
+            it.name.lowercase() == viewModel.hostNameState.lowercase()
+        } ?: Providers.CUSTOM
+    }
+
+    OutlinedButton(
+        onClick = { expanded = true },
+        modifier = Modifier.fillMaxWidth().padding(all = 8.dp),
+        shape = RoundedCornerShape(4.dp), // Adjust corner radius to match text fields
+        border = BorderStroke(1.dp, Color.Gray) // Adjust border color and thickness
+    ) {
+        Text(
+            text = selectedProvider.displayName,
+            style = TextStyle(fontSize = 18.sp)
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            Providers.entries.forEach { provider ->
+                DropdownMenuItem(
+                    text = { Text(provider.displayName) },
+                    onClick = {
+                        selectedProvider = provider
+                        expanded = false
+                        viewModel.onHostNameChanged(provider.name)
                     }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-            HostTextField(
-                label = "Domain",
-                value = viewModel.hostDomainState,
-                onValueChanged = { viewModel.onHostDomainChanged(it) }
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            HostTextField(
-                label = "Token",
-                value = viewModel.hostSecretState,
-                onValueChanged = { viewModel.onHostSecretChanged(it) }
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            Button(onClick = {
-                if (viewModel.hostNameState.isNotEmpty() &&
-                    viewModel.hostSecretState.isNotEmpty() &&
-                    viewModel.hostDomainState.isNotEmpty()
-                ) {
-                    if (id != 0L) {
-                        viewModel.updateHost(
-                            HostSettings(
-                                id = id,
-                                name = viewModel.hostNameState.trim(),
-                                domain = viewModel.hostDomainState.trim(),
-                                secret = viewModel.hostSecretState.trim(),
-                                status = 0L
-                            )
-                        )
-                    } else {
-                        viewModel.addHost(
-                            HostSettings(
-                                id = id,
-                                name = viewModel.hostNameState.trim(),
-                                domain = viewModel.hostDomainState.trim(),
-                                secret = viewModel.hostSecretState.trim(),
-                                status = 0L
-                            )
-                        )
-                    }
-                } else {
-                    // TODO error: enter fields
-                }
-                scope.launch {
-                    navController.navigateUp()
-                }
-            }) {
-                Text(
-                    text =
-                        if (id != 0L) {
-                            stringResource(id = R.string.update_host)
-                        } else {
-                            stringResource(id = R.string.add_host)
-                        },
-                    style = TextStyle(fontSize = 18.sp)
                 )
             }
         }
+    }
+
+    Spacer(modifier = Modifier.height(10.dp))
+    HostTextField(
+        label = "Domain",
+        value = viewModel.hostDomainState,
+        onValueChanged = { viewModel.onHostDomainChanged(it) }
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    HostTextField(
+        label = "Token",
+        value = viewModel.hostSecretState,
+        onValueChanged = { viewModel.onHostSecretChanged(it) }
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+}
+
+@Composable
+fun AddHostButton(
+    viewModel: MainViewModel,
+    id: Long,
+    navController: NavController,
+    scope: CoroutineScope,
+) {
+    Button(onClick = {
+        if (viewModel.hostNameState.isNotEmpty() &&
+            viewModel.hostSecretState.isNotEmpty() &&
+            viewModel.hostDomainState.isNotEmpty()
+        ) {
+            if (id != 0L) {
+                viewModel.updateHost(
+                    HostSettings(
+                        id = id,
+                        name = viewModel.hostNameState.trim(),
+                        domain = viewModel.hostDomainState.trim(),
+                        secret = viewModel.hostSecretState.trim(),
+                        status = 0L
+                    )
+                )
+            } else {
+                viewModel.addHost(
+                    HostSettings(
+                        id = id,
+                        name = viewModel.hostNameState.trim(),
+                        domain = viewModel.hostDomainState.trim(),
+                        secret = viewModel.hostSecretState.trim(),
+                        status = 0L
+                    )
+                )
+            }
+        } else {
+            // TODO error: enter fields
+        }
+        scope.launch {
+            navController.navigateUp()
+        }
+    }) {
+        Text(
+            text =
+                if (id != 0L) {
+                    stringResource(id = R.string.update_host)
+                } else {
+                    stringResource(id = R.string.add_host)
+                },
+            style = TextStyle(fontSize = 18.sp)
+        )
     }
 }
 
