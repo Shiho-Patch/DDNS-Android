@@ -58,7 +58,7 @@ class MainViewModel
             Log.d("MainViewModel", "ViewModel initialized")
             viewModelScope.launch {
                 try {
-                    // initializeData()
+                    initializeData()
                     getCurrentDeviceIp()
                     getAllHostStatus()
                     Log.d("MainViewModel", "Initialization successful")
@@ -93,7 +93,7 @@ class MainViewModel
             }
         }
 
-        private fun getAllHostStatus(): Flow<List<HostStatus>> = hostRepository.getAllHostStatus()
+        fun getAllHostStatus(): Flow<List<HostStatus>> = hostRepository.getAllHostStatus()
 
         fun getHostStatusById(id: Long): Flow<HostStatus> = _hostStatusById.map { it[id] ?: HostStatus(0) }
 
@@ -113,6 +113,12 @@ class MainViewModel
         private fun addHostStatus(hostStatus: HostStatus) {
             viewModelScope.launch {
                 hostRepository.addHostStatus(hostStatus)
+            }
+        }
+
+        fun deleteHostStatus(hostStatus: HostStatus) {
+            viewModelScope.launch {
+                hostRepository.deleteHostStatus(hostStatus)
             }
         }
 

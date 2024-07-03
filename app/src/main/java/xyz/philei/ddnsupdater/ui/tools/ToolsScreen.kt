@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -15,23 +14,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.ui.common.AppBarView
+import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
 fun HostsScreen(
     navController: NavController,
-    toolsViewModel: ToolsViewModel = viewModel(),
+    mainViewModel: MainViewModel,
 ) {
     DDNSUpdaterTheme {
         // val context = LocalContext.current
         val statusList =
-            toolsViewModel.getAllStatus
+            mainViewModel
+                .getAllHostStatus()
                 .collectAsState(initial = listOf())
 
         Scaffold(
@@ -73,7 +73,7 @@ fun HostsScreen(
                     IconButton(
                         onClick = {
                             CoroutineScope(Dispatchers.IO).launch {
-                                toolsViewModel.deleteStatus(status)
+                                mainViewModel.deleteHostStatus(status)
                             }
                         }
                     ) {

@@ -22,22 +22,20 @@ object DatabaseModule {
     fun provideDatabase(
         @ApplicationContext context: Context,
     ) = Room
-        .databaseBuilder(
-            context,
-            HostDatabase::class.java,
-            DATABASE_NAME
-        ).build()
+        .databaseBuilder(context, HostDatabase::class.java, DATABASE_NAME)
+        .fallbackToDestructiveMigration()
+        .build()
 
     @Singleton
     @Provides
-    fun provideSettingsDao(database: HostDatabase) = database.hostSettingsDao()
+    fun provideHostSettingsDao(database: HostDatabase) = database.hostSettingsDao()
 
     @Singleton
     @Provides
     fun provideHostStatusDao(database: HostDatabase) = database.hostStatusDao()
 
-    @Provides
     @Singleton
+    @Provides
     fun provideHostRepository(
         hostSettingsDao: HostSettingsDao,
         hostStatusDao: HostStatusDao,

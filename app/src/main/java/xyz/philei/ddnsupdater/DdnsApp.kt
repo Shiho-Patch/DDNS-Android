@@ -7,6 +7,5 @@ import dagger.hilt.android.HiltAndroidApp
 class DdnsApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        Graph.provide(this)
     }
 }

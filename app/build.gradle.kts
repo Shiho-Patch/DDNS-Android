@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.android)
     id("kotlin-kapt")
     id("com.google.dagger.hilt.android")
-    id("dagger.hilt.android.plugin")
+//    id("dagger.hilt.android.plugin")
 }
 
 android {
@@ -53,72 +53,99 @@ android {
 }
 
 dependencies {
-    implementation(libs.minidns.hla)
+    // Networking
+    implementation(libs.retrofit) // Retrofit for network requests
+    implementation(libs.okhttp) // OkHttp for HTTP client
+    implementation(libs.logging.interceptor) // Logging interceptor for debugging network calls
+    implementation(libs.converter.scalars) // Scalar converter for Retrofit (if needed)
+    implementation(libs.converter.gson) // Gson converter for Retrofit (if using JSON)
+    implementation(libs.minidns.hla) // MiniDNS library (assuming for DNS resolution)
 
-    implementation(libs.androidx.ui.text.google.fonts)
-    implementation(libs.androidx.datastore.core.android)
-    implementation(libs.androidx.datastore.preferences)
-
-    // hilt
-    implementation(libs.hilt.android)
-    kapt(libs.hilt.android.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
-
-    // Dagger Multibindings
-    implementation("com.google.dagger:dagger:2.51.1")
-    kapt("com.google.dagger:dagger-compiler:2.51.1")
-    implementation("com.google.dagger:dagger-android:2.51")
-    implementation("com.google.dagger:dagger-android-support:2.51") // if you use AndroidX
-    kapt("com.google.dagger:dagger-android-processor:2.51")
-
-    // Room
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    kapt(libs.androidx.room.compiler)
-
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.retrofit)
-    implementation(libs.okhttp)
-    implementation(libs.logging.interceptor)
-    implementation(libs.converter.scalars)
-    implementation(libs.converter.gson)
-
+    // AndroidX Core
     implementation(libs.androidx.core.ktx)
+    // Kotlin extensions for AndroidX
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.activity.compose)
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.material)
-    implementation(libs.androidx.room.common)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.ui.test.junit4)
-    debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
+    // Lifecycle runtime Kotlin extensions
+    implementation(libs.androidx.activity.compose) // Activity integration with Compose
+
+    // Jetpack Compose
+    implementation(platform(libs.androidx.compose.bom)) // Compose Bill of Materials
+    implementation(libs.androidx.ui) // Core Compose UI
+    implementation(libs.androidx.ui.graphics) // Compose graphics
+    implementation(libs.androidx.ui.tooling.preview) // Compose preview tooling
+    implementation(libs.androidx.material3) // Material Design 3 for Compose
+    implementation(libs.androidx.navigation.compose) // Jetpack Compose Navigation
+    implementation(libs.androidx.lifecycle.viewmodel.compose) // ViewModel integration with Compose
+    implementation(libs.androidx.ui.text.google.fonts) // Google Fonts for Compose
+
+    // Persistence (Room)
+    implementation(libs.androidx.room.ktx) // Kotlin extensions for Room
+    implementation(libs.androidx.room.runtime) // Room persistence library
+    kapt(libs.androidx.room.compiler) // Room annotation processor
+
+    // DataStore
+    implementation(libs.androidx.datastore.preferences) // Preferences DataStore library
+
+    // Dependency Injection (Hilt)
+    implementation("com.google.dagger:hilt-android:2.51.1") // Hilt for Android dependency injection
+    kapt("com.google.dagger:hilt-android-compiler:2.51.1") // Hilt annotation processor
+    kapt("androidx.hilt:hilt-compiler:1.2.0") // Hilt compiler for AndroidX
+
+    // Testing
+    testImplementation(libs.junit) // JUnit for unit testing
+    androidTestImplementation(libs.androidx.junit) // AndroidX JUnit for instrumented testing
+    androidTestImplementation(libs.androidx.espresso.core) // Espresso for UI testing
+    androidTestImplementation(platform(libs.androidx.compose.bom)) // Compose BOM for instrumented testing
+    androidTestImplementation(libs.androidx.ui.test.junit4) // Compose UI testing with JUnit4
+    debugImplementation(libs.androidx.ui.tooling) // Compose UI tooling for debugging
+    debugImplementation(libs.androidx.ui.test.manifest) // Compose UI test manifest
+
+    /*
+    // Dependency Injection (Hilt)
+    implementation(libs.hilt.android) // Hilt for Android dependency injection
+    kapt(libs.hilt.android.compiler) // Hilt annotation processor
+    kapt(libs.androidx.hilt.compiler) // Hilt compiler for AndroidX
+    implementation(libs.androidx.hilt.navigation.compose) // Hilt integration with Jetpack Compose Navigation
+
+    // Persistence (Room)
+    implementation(libs.androidx.room.ktx) // Kotlin extensions for Room
+    implementation(libs.androidx.room.runtime) // Room persistence library
+    kapt(libs.androidx.room.compiler) // Room annotation processor
+
+    // DataStore
+    implementation(libs.androidx.datastore.preferences) // Preferences DataStore library
+
+    // Jetpack Compose
+    implementation(platform(libs.androidx.compose.bom)) // Compose Bill of Materials
+    implementation(libs.androidx.ui) // Core Compose UI
+    implementation(libs.androidx.ui.graphics) // Compose graphics
+    implementation(libs.androidx.ui.tooling.preview) // Compose preview tooling
+    implementation(libs.androidx.material3) // Material Design 3 for Compose
+    implementation(libs.androidx.navigation.compose) // Jetpack Compose Navigation
+    implementation(libs.androidx.lifecycle.viewmodel.compose) // ViewModel integration with Compose
+    implementation(libs.androidx.ui.text.google.fonts) // Google Fonts for Compose
+
+    // AndroidX Core
+    implementation(libs.androidx.core.ktx) // Kotlin extensions for AndroidX
+    implementation(libs.androidx.lifecycle.runtime.ktx) // Lifecycle runtime Kotlin extensions
+    implementation(libs.androidx.activity.compose) // Activity integration with Compose
+    implementation(libs.androidx.material) // Material Design components (if needed)
+
+    // Testing
+    testImplementation(libs.junit) // JUnit for unit testing
+    androidTestImplementation(libs.androidx.junit) // AndroidX JUnit for instrumented testing
+    androidTestImplementation(libs.androidx.espresso.core) // Espresso for UI testing
+    androidTestImplementation(platform(libs.androidx.compose.bom)) // Compose BOM for instrumented testing
+    androidTestImplementation(libs.androidx.ui.test.junit4) // Compose UI testing with JUnit4
+    debugImplementation(libs.androidx.ui.tooling) // Compose UI tooling for debugging
+    debugImplementation(libs.androidx.ui.test.manifest) // Compose UI test manifest
+     */
 }
 
-// Allow references to generated code
 kapt {
     correctErrorTypes = true
-    arguments {
-        arg("androidx.hilt:hilt_aggregated_deps", "disabled")
-        arg("dagger.hilt.android.internal.disableAndroidSuperclassValidation", "true")
-    }
 }
 
-hilt {
-    enableAggregatingTask = true
-}
-
-configurations {
-    create("cleanedAnnotations")
-    implementation {
-        exclude(group = "org.jetbrains", module = "annotations")
-    }
-}
+// hilt {
+//    enableAggregatingTask = true
+// }

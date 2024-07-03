@@ -25,31 +25,25 @@ class HostRepository
             hostSettingsDao.deleteHost(hostSettings)
         }
 
-        fun getAllHosts(): Flow<List<HostSettings>> {
-            return hostSettingsDao.getAllHosts()
-        }
+        fun getAllHosts(): Flow<List<HostSettings>> = hostSettingsDao.getAllHosts()
 
-        fun getHostById(id: Long): Flow<HostSettings> {
-            return hostSettingsDao.getHostById(id)
-        }
+        fun getHostById(id: Long): Flow<HostSettings> = hostSettingsDao.getHostById(id)
 
-        fun getHostByName(name: String): Flow<HostSettings> {
-            return hostSettingsDao.getHostByName(name)
-        }
+        fun getHostByName(name: String): Flow<HostSettings> = hostSettingsDao.getHostByName(name)
 
         suspend fun addHostStatus(hostStatus: HostStatus) {
             hostStatusDao.addHostStatus(hostStatus)
         }
 
-        fun getAllHostStatus(): Flow<List<HostStatus>> {
-            return hostStatusDao.getAllHostStatus()
-        }
+        fun getAllHostStatus(): Flow<List<HostStatus>> = hostStatusDao.getAllHostStatus()
 
-        fun getHostStatusById(id: Long): Flow<HostStatus> {
-            return hostStatusDao.getHostStatusById(id)
-        }
+        fun getHostStatusById(id: Long): Flow<HostStatus> = hostStatusDao.getHostStatusById(id)
 
         suspend fun updateHostStatus(hostStatus: HostStatus) {
             hostStatusDao.updateHostStatus(hostStatus)
+        }
+
+        suspend fun deleteHostStatus(hostStatus: HostStatus) {
+            hostStatusDao.deleteHostStatus(hostStatus)
         }
     }

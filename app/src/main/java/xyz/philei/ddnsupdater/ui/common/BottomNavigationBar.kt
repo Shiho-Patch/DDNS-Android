@@ -17,8 +17,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import xyz.philei.ddnsupdater.Graph
-import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.navigation.BottomNavigationItem
 import xyz.philei.ddnsupdater.navigation.Screens
 import xyz.philei.ddnsupdater.ui.home.AddEditHostScreen
@@ -28,14 +26,14 @@ import xyz.philei.ddnsupdater.ui.settings.SettingsScreen
 import xyz.philei.ddnsupdater.ui.tools.HostsScreen
 
 @Composable
-fun BottomNavigationBar() {
+fun BottomNavigationBar(mainViewModel: MainViewModel) {
     /**
      * by using the rememberNavController()
      * we can get the instance of the navController
      */
     val navController = rememberNavController()
-    val hostRepository = HostRepository(Graph.hostSettingsDao, Graph.hostStatusDao)
-    val mainViewModel = MainViewModel(hostRepository)
+    // val hostRepository = HostRepository(Graph.hostSettingsDao, Graph.hostStatusDao)
+    // val mainViewModel = MainViewModel(hostRepository)
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
@@ -86,7 +84,7 @@ fun BottomNavigationBar() {
                 HomeScreen(navController = navController, mainViewModel = mainViewModel)
             }
             composable(Screens.Hosts.route) {
-                HostsScreen(navController = navController)
+                HostsScreen(navController = navController, mainViewModel = mainViewModel)
             }
             composable(Screens.Settings.route) {
                 SettingsScreen(navController = navController)
