@@ -101,7 +101,7 @@ fun BottomNavigationBar(mainViewModel: MainViewModel) {
                     )
             ) { entry ->
                 val id = if (entry.arguments != null) entry.arguments!!.getLong("id") else 0L
-                AddEditHostScreen(id = id, navController = navController)
+                AddEditHostScreen(id = id, navController = navController, viewModel = mainViewModel)
             }
         }
     }

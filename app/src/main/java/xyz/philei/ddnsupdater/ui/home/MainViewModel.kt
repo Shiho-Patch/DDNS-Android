@@ -2,7 +2,9 @@ package xyz.philei.ddnsupdater.ui.home
 
 import android.util.Log
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
+import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.utils.RetrofitClient
 import xyz.philei.ddnsupdater.utils.buildUrl
@@ -35,11 +38,27 @@ class MainViewModel
         private val _hostStatusById = MutableStateFlow<Map<Long, HostStatus>>(emptyMap())
         val hostStatusById: StateFlow<Map<Long, HostStatus>> = _hostStatusById
 
+        var hostNameState by mutableStateOf("")
+        var hostDomainState by mutableStateOf("")
+        var hostSecretState by mutableStateOf("")
+
+        fun onHostNameChanged(newName: String) {
+            hostNameState = newName
+        }
+
+        fun onHostDomainChanged(newDomain: String) {
+            hostDomainState = newDomain
+        }
+
+        fun onHostSecretChanged(newSecret: String) {
+            hostSecretState = newSecret
+        }
+
         // in-memory plaintext for testing
         val duckDns =
             HostSettings(
                 1,
-                "duckdns",
+                "${Providers.DUCKDNS}",
                 "xyzphileiddnsupdater.duckdns.org",
                 "fa15bdfb-eaed-4faf-8971-47c264392868",
                 0
@@ -48,7 +67,7 @@ class MainViewModel
         val nsupdate =
             HostSettings(
                 2,
-                "nsupdate",
+                "${Providers.NSUPDATE}",
                 "xyzphileiddnsupdater.nsupdate.info",
                 "rVMK3ZfNUe",
                 0
@@ -92,6 +111,8 @@ class MainViewModel
                 hostRepository.deleteHost(hostSettings)
             }
         }
+
+        fun getHostById(id: Long): Flow<HostSettings> = hostRepository.getHostById(id)
 
         fun getAllHostStatus(): Flow<List<HostStatus>> = hostRepository.getAllHostStatus()
 

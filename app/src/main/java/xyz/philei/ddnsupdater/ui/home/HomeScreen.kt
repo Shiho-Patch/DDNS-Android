@@ -47,8 +47,8 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.delay
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
+import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.navigation.Screens
-import xyz.philei.ddnsupdater.providersMap
 import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
@@ -173,11 +173,7 @@ fun ProviderListItem(
                 ) {
                     Text(
                         text =
-                            if (providersMap.contains(host.name)) {
-                                providersMap.getValue(host.name)
-                            } else {
-                                host.name
-                            },
+                            Providers.valueOf(host.name).displayName,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
