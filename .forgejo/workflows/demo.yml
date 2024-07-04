@@ -1,6 +1,6 @@
 on: [push]
 jobs:
   test:
-    runs-on: docker
+    runs-on: forgejo
     steps:
       - run: echo All Good
