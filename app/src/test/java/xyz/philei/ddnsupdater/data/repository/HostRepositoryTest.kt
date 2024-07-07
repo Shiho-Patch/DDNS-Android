@@ -17,12 +17,14 @@ class HostRepositoryTest {
     private lateinit var hostRepository: HostRepository
     private lateinit var hostSettingsDao: HostSettingsDao
     private lateinit var hostStatusDao: HostStatusDao
+    private lateinit var hostStatusLogDao: HostStatusLogDao
 
     @Before
     fun setup() {
         hostSettingsDao = mock()
         hostStatusDao = mock()
-        hostRepository = HostRepository(hostSettingsDao, hostStatusDao)
+        hostStatusLogDao = mock()
+        hostRepository = HostRepository(hostSettingsDao, hostStatusDao, hostStatusLogDao)
     }
 
     @Test

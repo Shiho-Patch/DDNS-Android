@@ -3,6 +3,7 @@ package xyz.philei.ddnsupdater.data.repository
 import kotlinx.coroutines.flow.Flow
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
+import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -12,7 +13,9 @@ class HostRepository
     constructor(
         private val hostSettingsDao: HostSettingsDao,
         private val hostStatusDao: HostStatusDao,
+        private val hostStatusLogDao: HostStatusLogDao,
     ) {
+        /** HostSettings **/
         suspend fun addHost(hostSettings: HostSettings) {
             hostSettingsDao.addHost(hostSettings)
         }
@@ -31,6 +34,7 @@ class HostRepository
 
         fun getHostByName(name: String): Flow<HostSettings> = hostSettingsDao.getHostByName(name)
 
+        /** HostStatus **/
         suspend fun addHostStatus(hostStatus: HostStatus) {
             hostStatusDao.addHostStatus(hostStatus)
         }
@@ -45,5 +49,18 @@ class HostRepository
 
         suspend fun deleteHostStatus(hostStatus: HostStatus) {
             hostStatusDao.deleteHostStatus(hostStatus)
+        }
+
+        /** HostStatusLog **/
+        suspend fun addHostStatusLog(hostStatusLog: HostStatusLog) {
+            hostStatusLogDao.addHostStatusLog(hostStatusLog)
+        }
+
+        fun getAllHostStatusLog(): Flow<List<HostStatusLog>> = hostStatusLogDao.getAllHostStatusLog()
+
+        fun getHostStatusLogByHostId(hostId: Long): Flow<List<HostStatusLog>> = hostStatusLogDao.getHostStatusLogByHostId(hostId)
+
+        suspend fun deleteHostStatusLog(hostStatusLog: HostStatusLog) {
+            hostStatusLogDao.deleteHostStatusLog(hostStatusLog)
         }
     }

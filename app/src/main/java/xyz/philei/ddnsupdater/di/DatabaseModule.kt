@@ -11,6 +11,7 @@ import xyz.philei.ddnsupdater.data.repository.HostDatabase
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.HostSettingsDao
 import xyz.philei.ddnsupdater.data.repository.HostStatusDao
+import xyz.philei.ddnsupdater.data.repository.HostStatusLogDao
 import xyz.philei.ddnsupdater.util.Constants.DATABASE_NAME
 import javax.inject.Singleton
 
@@ -36,8 +37,13 @@ object DatabaseModule {
 
     @Singleton
     @Provides
+    fun provideHostStatusLogDao(database: HostDatabase) = database.hostStatusLogDao()
+
+    @Singleton
+    @Provides
     fun provideHostRepository(
         hostSettingsDao: HostSettingsDao,
         hostStatusDao: HostStatusDao,
-    ): HostRepository = HostRepository(hostSettingsDao, hostStatusDao)
+        hostStatusLogDao: HostStatusLogDao,
+    ): HostRepository = HostRepository(hostSettingsDao, hostStatusDao, hostStatusLogDao)
 }
