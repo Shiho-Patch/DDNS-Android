@@ -223,9 +223,18 @@ fun ProviderListItem(
                         text =
                             if (hostStatus.lastResponse == null) {
                                 ""
-                            } else if (hostStatus.lastResponse!!.lowercase().contains("error")
+                            } else if (hostStatus.lastResponse!!.lowercase().contains("error") ||
+                                hostStatus.lastResponse!!.lowercase().contains("timeout") ||
+                                hostStatus.lastResponse!!.lowercase().contains("refused") ||
+                                hostStatus.lastResponse!!.lowercase().contains("deny") ||
+                                hostStatus.lastResponse!!.lowercase().contains("unauthorized")
                             ) {
                                 "ERROR"
+                            } else if (hostStatus.lastResponse!!.lowercase().contains("nochg") ||
+                                hostStatus.lastResponse!!.lowercase().contains("nochange") ||
+                                hostStatus.lastResponse!!.lowercase().contains("no change")
+                            ) {
+                                "NO CHANGE"
                             } else {
                                 "OK"
                             },

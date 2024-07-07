@@ -19,9 +19,9 @@ import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.data.repository.HostRepository
-import xyz.philei.ddnsupdater.utils.RetrofitClient
-import xyz.philei.ddnsupdater.utils.buildUrl
-import xyz.philei.ddnsupdater.utils.resolveIpAddress
+import xyz.philei.ddnsupdater.util.RetrofitClient
+import xyz.philei.ddnsupdater.util.buildUrl
+import xyz.philei.ddnsupdater.util.resolveIpAddress
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject

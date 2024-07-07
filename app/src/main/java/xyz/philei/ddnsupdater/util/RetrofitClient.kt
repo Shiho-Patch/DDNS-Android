@@ -1,4 +1,4 @@
-package xyz.philei.ddnsupdater.utils
+package xyz.philei.ddnsupdater.util
 
 import android.util.Log
 import okhttp3.Authenticator
@@ -37,7 +37,7 @@ object RetrofitClient {
         /*
          * Add authentication if required
          */
-        if (host.name == Providers.DUCKDNS.toString()) {
+        if (host.name == Providers.NSUPDATE.toString()) {
             Log.d("RetrofitClient", "NSUPDATE")
             val authenticator =
                 Authenticator { route, response ->

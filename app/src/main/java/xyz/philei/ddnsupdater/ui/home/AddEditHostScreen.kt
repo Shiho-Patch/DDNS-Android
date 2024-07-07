@@ -99,6 +99,7 @@ fun AddEditHostScreen(
     }
 }
 
+// Standard fields that are common to all providers
 @Composable
 fun StandardFields(viewModel: MainViewModel) {
     var selectedProvider by remember { mutableStateOf(Providers.CUSTOM) }

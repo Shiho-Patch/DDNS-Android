@@ -1,4 +1,4 @@
-package xyz.philei.ddnsupdater.utils
+package xyz.philei.ddnsupdater.util
 
 import retrofit2.http.GET
 import retrofit2.http.Url

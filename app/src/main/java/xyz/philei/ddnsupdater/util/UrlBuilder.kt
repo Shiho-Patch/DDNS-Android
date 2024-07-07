@@ -1,4 +1,4 @@
-package xyz.philei.ddnsupdater.utils
+package xyz.philei.ddnsupdater.util
 
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
@@ -8,7 +8,7 @@ fun buildUrl(provider: HostSettings): String {
 
     if (provider.name == Providers.DUCKDNS.toString()) {
         url = "https://duckdns.org/update?domains=${provider.domain}&token=${provider.secret}&verbose=true&ip="
-    } else if (provider.name == "nsupdate") {
+    } else if (provider.name == Providers.NSUPDATE.toString()) {
         url = "https://${provider.domain}:${provider.secret}@ipv4.nsupdate.info/nic/update"
     }
     return url
