@@ -32,8 +32,6 @@ fun BottomNavigationBar(mainViewModel: MainViewModel) {
      * we can get the instance of the navController
      */
     val navController = rememberNavController()
-    // val hostRepository = HostRepository(Graph.hostSettingsDao, Graph.hostStatusDao)
-    // val mainViewModel = MainViewModel(hostRepository)
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 

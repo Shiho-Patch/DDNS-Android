@@ -33,11 +33,11 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "17"
     }
     buildFeatures {
         compose = true
@@ -99,47 +99,10 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4) // Compose UI testing with JUnit4
     debugImplementation(libs.androidx.ui.tooling) // Compose UI tooling for debugging
     debugImplementation(libs.androidx.ui.test.manifest) // Compose UI test manifest
-
-    /*
-    // Dependency Injection (Hilt)
-    implementation(libs.hilt.android) // Hilt for Android dependency injection
-    kapt(libs.hilt.android.compiler) // Hilt annotation processor
-    kapt(libs.androidx.hilt.compiler) // Hilt compiler for AndroidX
-    implementation(libs.androidx.hilt.navigation.compose) // Hilt integration with Jetpack Compose Navigation
-
-    // Persistence (Room)
-    implementation(libs.androidx.room.ktx) // Kotlin extensions for Room
-    implementation(libs.androidx.room.runtime) // Room persistence library
-    kapt(libs.androidx.room.compiler) // Room annotation processor
-
-    // DataStore
-    implementation(libs.androidx.datastore.preferences) // Preferences DataStore library
-
-    // Jetpack Compose
-    implementation(platform(libs.androidx.compose.bom)) // Compose Bill of Materials
-    implementation(libs.androidx.ui) // Core Compose UI
-    implementation(libs.androidx.ui.graphics) // Compose graphics
-    implementation(libs.androidx.ui.tooling.preview) // Compose preview tooling
-    implementation(libs.androidx.material3) // Material Design 3 for Compose
-    implementation(libs.androidx.navigation.compose) // Jetpack Compose Navigation
-    implementation(libs.androidx.lifecycle.viewmodel.compose) // ViewModel integration with Compose
-    implementation(libs.androidx.ui.text.google.fonts) // Google Fonts for Compose
-
-    // AndroidX Core
-    implementation(libs.androidx.core.ktx) // Kotlin extensions for AndroidX
-    implementation(libs.androidx.lifecycle.runtime.ktx) // Lifecycle runtime Kotlin extensions
-    implementation(libs.androidx.activity.compose) // Activity integration with Compose
-    implementation(libs.androidx.material) // Material Design components (if needed)
-
-    // Testing
-    testImplementation(libs.junit) // JUnit for unit testing
-    androidTestImplementation(libs.androidx.junit) // AndroidX JUnit for instrumented testing
-    androidTestImplementation(libs.androidx.espresso.core) // Espresso for UI testing
-    androidTestImplementation(platform(libs.androidx.compose.bom)) // Compose BOM for instrumented testing
-    androidTestImplementation(libs.androidx.ui.test.junit4) // Compose UI testing with JUnit4
-    debugImplementation(libs.androidx.ui.tooling) // Compose UI tooling for debugging
-    debugImplementation(libs.androidx.ui.test.manifest) // Compose UI test manifest
-     */
+    testImplementation("org.mockito:mockito-core:5.12.0")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:5.0.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.1")
+    // testImplementation("io.mockk:mockk:1.13.11")
 }
 
 kapt {

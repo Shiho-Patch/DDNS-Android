@@ -37,7 +37,7 @@ object RetrofitClient {
         /*
          * Add authentication if required
          */
-        if (host.name == Providers.NSUPDATE.toString()) {
+        if (host.name == Providers.DUCKDNS.toString()) {
             Log.d("RetrofitClient", "NSUPDATE")
             val authenticator =
                 Authenticator { route, response ->
