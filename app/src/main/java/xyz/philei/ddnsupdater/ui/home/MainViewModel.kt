@@ -102,7 +102,7 @@ class MainViewModel
 
         fun addHost(hostSettings: HostSettings) {
             viewModelScope.launch {
-                hostRepository.updateHost(hostSettings)
+                hostRepository.addHost(hostSettings)
             }
         }
 
