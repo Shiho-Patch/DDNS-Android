@@ -14,8 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.mockito.InjectMocks
-import org.mockito.Mock
-import org.mockito.Mockito.mock
+import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
@@ -34,7 +33,6 @@ class MainViewModelTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         hostRepository = mock()
-        @Mock
         viewModel = MainViewModel(hostRepository)
     }
 
@@ -63,51 +61,6 @@ class MainViewModelTest {
         viewModel.onHostSecretChanged(newSecret)
         assertEquals(newSecret, viewModel.hostSecretState)
     }
-
-    /*@Test
-    fun `addHost calls repository addHost`() =
-        runTest {
-            val newHost =
-                HostSettings(
-                    id = 0L,
-                    name = "${Providers.CUSTOM}",
-                    domain = "test.com",
-                    secret = "testsecret",
-                    status = 0L,
-                )
-            viewModel.addHost(newHost)
-            verify(hostRepository).addHost(newHost)
-        }
-
-    @Test
-    fun `updateHost calls repository updateHost`() =
-        runTest {
-            val existingHost =
-                HostSettings(
-                    id = 1L,
-                    name = "${Providers.DUCKDNS}",
-                    domain = "test.duckdns.org",
-                    secret = "testsecret",
-                    status = 1L,
-                )
-            viewModel.updateHost(existingHost)
-            verify(hostRepository).updateHost(existingHost)
-        }
-
-    @Test
-    fun `deleteHost calls repository deleteHost`() =
-        runTest {
-            val hostToDelete =
-                HostSettings(
-                    id = 1L,
-                    name = "${Providers.DUCKDNS}",
-                    domain = "test.duckdns.org",
-                    secret = "testsecret",
-                    status = 1L,
-                )
-            viewModel.deleteHost(hostToDelete)
-            verify(hostRepository).deleteHost(hostToDelete)
-        }*/
 
     @Test
     fun `getHostById calls repository getHostById`() =

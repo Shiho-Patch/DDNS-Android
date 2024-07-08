@@ -42,6 +42,14 @@ class MainViewModel
         var hostDomainState by mutableStateOf("")
         var hostSecretState by mutableStateOf("")
 
+        var domainValid by mutableStateOf(true)
+        var secretValid by mutableStateOf(true)
+
+        fun validateInput() {
+            domainValid = hostDomainState.isNotEmpty()
+            secretValid = hostSecretState.isNotEmpty()
+        }
+
         fun onHostNameChanged(newName: String) {
             hostNameState = newName
         }

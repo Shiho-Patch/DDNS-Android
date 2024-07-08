@@ -1,6 +1,9 @@
 package xyz.philei.ddnsupdater.ui.home
 
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,6 +56,7 @@ fun AddEditHostScreen(
     viewModel: MainViewModel,
     navController: NavController,
 ) {
+    val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
 
     if (id != 0L) {
@@ -87,7 +94,15 @@ fun AddEditHostScreen(
             modifier =
                 Modifier
                     .padding(it)
-                    .wrapContentSize(),
+                    .wrapContentSize()
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = {
+                                focusManager.clearFocus()
+                                viewModel.validateInput()
+                            }
+                        )
+                    },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -120,8 +135,8 @@ fun StandardFields(viewModel: MainViewModel) {
             Modifier
                 .fillMaxWidth()
                 .padding(all = 8.dp),
-        shape = RoundedCornerShape(4.dp), // Adjust corner radius to match text fields
-        border = BorderStroke(1.dp, Color.Gray) // Adjust border color and thickness
+        shape = RoundedCornerShape(4.dp),
+        border = BorderStroke(1.dp, Color.Gray)
     ) {
         Text(
             text = selectedProvider.displayName,
@@ -148,14 +163,34 @@ fun StandardFields(viewModel: MainViewModel) {
     HostTextField(
         label = stringResource(R.string.domain),
         value = viewModel.hostDomainState,
-        onValueChanged = { viewModel.onHostDomainChanged(it) }
+        onValueChanged = {
+            viewModel.onHostDomainChanged(it)
+            viewModel.domainValid = it.isNotEmpty()
+        },
+        isError = !viewModel.domainValid
     )
+    if (!viewModel.domainValid) {
+        Text(
+            text = "Domain is required",
+            style = TextStyle(color = MaterialTheme.colorScheme.error)
+        )
+    }
     Spacer(modifier = Modifier.height(10.dp))
     HostTextField(
         label = stringResource(R.string.token),
         value = viewModel.hostSecretState,
-        onValueChanged = { viewModel.onHostSecretChanged(it) }
+        onValueChanged = {
+            viewModel.onHostSecretChanged(it)
+            viewModel.secretValid = it.isNotEmpty()
+        },
+        isError = !viewModel.secretValid
     )
+    if (!viewModel.secretValid) {
+        Text(
+            text = "Secret is required",
+            style = TextStyle(color = MaterialTheme.colorScheme.error)
+        )
+    }
     Spacer(modifier = Modifier.height(10.dp))
 }
 
@@ -165,12 +200,11 @@ fun AddHostButton(
     id: Long,
     navController: NavController,
     scope: CoroutineScope,
+    context: Context = LocalContext.current,
 ) {
     Button(onClick = {
-        if (viewModel.hostNameState.isNotEmpty() &&
-            viewModel.hostSecretState.isNotEmpty() &&
-            viewModel.hostDomainState.isNotEmpty()
-        ) {
+        viewModel.validateInput()
+        if (viewModel.domainValid && viewModel.secretValid) {
             if (id != 0L) {
                 viewModel.updateHost(
                     HostSettings(
@@ -192,11 +226,11 @@ fun AddHostButton(
                     )
                 )
             }
+            scope.launch {
+                navController.navigateUp()
+            }
         } else {
-            // TODO error: enter fields
-        }
-        scope.launch {
-            navController.navigateUp()
+            Toast.makeText(context, "Please enter all necessary fields", Toast.LENGTH_SHORT).show()
         }
     }) {
         Text(
@@ -216,16 +250,21 @@ fun HostTextField(
     label: String,
     value: String,
     onValueChanged: (String) -> Unit,
+    isError: Boolean,
 ) {
+    val labelColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    val borderColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline
+
     OutlinedTextField(
         value = value,
         onValueChange = onValueChanged,
-        label = { Text(text = label, color = MaterialTheme.colorScheme.onSurface) },
+        label = { Text(text = label, color = labelColor) },
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(all = 8.dp),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-        colors = OutlinedTextFieldDefaults.colors()
+        colors = OutlinedTextFieldDefaults.colors(),
+        isError = isError
     )
 }
