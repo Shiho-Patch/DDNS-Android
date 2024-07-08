@@ -42,9 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
+import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.Providers
@@ -160,7 +162,6 @@ fun ProviderListItem(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()
-            // verticalAlignment = Alignment.Top
         ) {
             Column(
                 modifier =
@@ -250,7 +251,7 @@ fun ProviderListItem(
                                     .padding(start = 8.dp)
                                     .size(18.dp)
                         ) {
-                            Icon(Icons.Filled.Info, contentDescription = "Show Info")
+                            Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.show_info))
                         }
                     }
 
@@ -264,7 +265,7 @@ fun ProviderListItem(
 
                 Row(modifier = Modifier.padding(start = 8.dp)) {
                     Text(
-                        text = "Current IP: ",
+                        text = stringResource(R.string.current_ip),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

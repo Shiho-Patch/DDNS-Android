@@ -4,4 +4,6 @@
     <string name="add_host">Add Host</string>
     <string name="domain">Domain</string>
     <string name="token">Token/Secret\n</string>
+    <string name="show_info">Show Info</string>
+    <string name="current_ip">"Current IP: "</string>
 </resources>

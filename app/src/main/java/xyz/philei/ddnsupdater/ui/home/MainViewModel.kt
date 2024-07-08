@@ -87,10 +87,18 @@ class MainViewModel
                 try {
                     initializeData()
                     getCurrentDeviceIp()
-                    getAllHostStatus()
+                    loadHostStatusData()
                     Log.d("MainViewModel", "Initialization successful")
                 } catch (e: Exception) {
                     Log.e("MainViewModel", "Error during initialization: ${e.message}")
+                }
+            }
+        }
+
+        private fun loadHostStatusData() {
+            viewModelScope.launch {
+                hostRepository.getAllHostStatus().collect { hostStatusList ->
+                    _hostStatusById.value = hostStatusList.associateBy { it.id }
                 }
             }
         }
