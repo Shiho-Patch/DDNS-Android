@@ -73,9 +73,9 @@ fun AddEditHostScreen(
             AppBarView(
                 title =
                     if (id != 0L) {
-                        "Update Host"
+                        stringResource(id = R.string.update_host)
                     } else {
-                        "Add Host"
+                        stringResource(id = R.string.add_host)
                     },
                 onBackNavClicked = { navController.popBackStack() }
             )
@@ -99,7 +99,9 @@ fun AddEditHostScreen(
     }
 }
 
-// Standard fields that are common to all providers
+/**
+ * Standard fields that are common to all providers
+ */
 @Composable
 fun StandardFields(viewModel: MainViewModel) {
     var selectedProvider by remember { mutableStateOf(Providers.CUSTOM) }
@@ -114,7 +116,10 @@ fun StandardFields(viewModel: MainViewModel) {
 
     OutlinedButton(
         onClick = { expanded = true },
-        modifier = Modifier.fillMaxWidth().padding(all = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(all = 8.dp),
         shape = RoundedCornerShape(4.dp), // Adjust corner radius to match text fields
         border = BorderStroke(1.dp, Color.Gray) // Adjust border color and thickness
     ) {
@@ -141,13 +146,13 @@ fun StandardFields(viewModel: MainViewModel) {
 
     Spacer(modifier = Modifier.height(10.dp))
     HostTextField(
-        label = "Domain",
+        label = stringResource(R.string.domain),
         value = viewModel.hostDomainState,
         onValueChanged = { viewModel.onHostDomainChanged(it) }
     )
     Spacer(modifier = Modifier.height(10.dp))
     HostTextField(
-        label = "Token",
+        label = stringResource(R.string.token),
         value = viewModel.hostSecretState,
         onValueChanged = { viewModel.onHostSecretChanged(it) }
     )
@@ -216,7 +221,10 @@ fun HostTextField(
         value = value,
         onValueChange = onValueChanged,
         label = { Text(text = label, color = MaterialTheme.colorScheme.onSurface) },
-        modifier = Modifier.fillMaxWidth().padding(all = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(all = 8.dp),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         colors = OutlinedTextFieldDefaults.colors()
     )

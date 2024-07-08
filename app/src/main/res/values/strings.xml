@@ -2,4 +2,6 @@
     <string name="app_name">DDNS Updater</string>
     <string name="update_host">Update Host</string>
     <string name="add_host">Add Host</string>
+    <string name="domain">Domain</string>
+    <string name="token">Token/Secret\n</string>
 </resources>
