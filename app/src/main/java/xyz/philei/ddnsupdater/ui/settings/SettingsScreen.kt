@@ -1,5 +1,6 @@
 package xyz.philei.ddnsupdater.ui.settings
 
+import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.data.model.Theme
@@ -26,10 +28,14 @@ import xyz.philei.ddnsupdater.ui.home.MainViewModel
 fun SettingsScreen(
     navController: NavController,
     mainViewModel: MainViewModel,
-    appVersion: String,
 ) {
     val theme by mainViewModel.theme.collectAsState()
     val useDynamicColors by mainViewModel.dynamicColor.collectAsState()
+    val context: Context = LocalContext.current
+
+    // Get app version
+    val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+    val appVersion = packageInfo.versionName
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),

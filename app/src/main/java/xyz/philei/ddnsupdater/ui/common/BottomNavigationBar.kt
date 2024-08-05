@@ -26,10 +26,7 @@ import xyz.philei.ddnsupdater.ui.settings.SettingsScreen
 import xyz.philei.ddnsupdater.ui.tools.HostsScreen
 
 @Composable
-fun BottomNavigationBar(
-    mainViewModel: MainViewModel,
-    appVersion: String,
-) {
+fun BottomNavigationBar(mainViewModel: MainViewModel) {
     /**
      * by using the rememberNavController()
      * we can get the instance of the navController
@@ -96,8 +93,7 @@ fun BottomNavigationBar(
             composable(Screens.Settings.route) {
                 SettingsScreen(
                     navController = navController,
-                    mainViewModel = mainViewModel,
-                    appVersion = appVersion
+                    mainViewModel = mainViewModel
                 )
             }
             composable(

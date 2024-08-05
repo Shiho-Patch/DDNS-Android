@@ -26,10 +26,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Get app version
-        val packageInfo = packageManager.getPackageInfo(packageName, 0)
-        val appVersion = packageInfo.versionName
-
         setContent {
             val theme by mainViewModel.theme.collectAsState()
             val dynamicColor by mainViewModel.dynamicColor.collectAsState()
@@ -50,7 +46,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    BottomNavigationBar(mainViewModel, darkTheme, appVersion = appVersion, dynamicColor = dynamicColor)
+                    BottomNavigationBar(
+                        mainViewModel = mainViewModel
+                    )
                 }
             }
         }
