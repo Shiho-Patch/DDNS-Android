@@ -76,6 +76,8 @@ fun HomeScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 onClick = {
                     navController.navigate(Screens.AddHost.route + "/0L")
+                    mainViewModel.domainValid = true
+                    mainViewModel.secretValid = true
                 }
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = null)
