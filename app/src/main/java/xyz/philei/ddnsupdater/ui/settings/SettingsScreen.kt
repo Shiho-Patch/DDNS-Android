@@ -18,8 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
@@ -41,7 +43,7 @@ fun SettingsScreen(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             AppBarView(
-                title = "Settings",
+                title = stringResource(R.string.settings),
                 onBackNavClicked = { navController.popBackStack() }
             )
         }
@@ -54,25 +56,23 @@ fun SettingsScreen(
             horizontalAlignment = Alignment.Start
         ) {
             // Theme settings
-            SettingSubheader(text = "Theme")
+            SettingSubheader(text = stringResource(R.string.theme))
             theme?.let {
                 ThemeSettingItem(
-                    text = "Dark mode",
+                    text = stringResource(R.string.dark_mode),
                     selectedTheme = it,
                     onThemeChange = { newTheme -> mainViewModel.changeTheme(newTheme) }
                 )
             }
             SettingItem(
-                text = "Use dynamic colors (Material You)",
+                text = stringResource(R.string.use_dynamic_colors_material_you),
                 isChecked = useDynamicColors ?: true,
                 onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
             )
 
             // Other settings
-            SettingSubheader(text = "Other")
-            SettingItem(text = "Notifications", isChecked = false, onCheckedChange = { /*TODO*/ })
-            SettingItem(text = "Data usage", isChecked = false, onCheckedChange = { /*TODO*/ })
-            SettingItem(text = "Advanced settings", isChecked = false, onCheckedChange = { /*TODO*/ })
+            SettingSubheader(text = stringResource(R.string.other))
+            SettingItem(text = stringResource(R.string.enable_logging), isChecked = false, onCheckedChange = { /*TODO*/ })
 
             // Version information
             Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom

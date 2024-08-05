@@ -13,11 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
@@ -36,7 +38,7 @@ fun HostsScreen(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             AppBarView(
-                title = "Tools",
+                title = stringResource(R.string.tools),
                 onBackNavClicked = { navController.popBackStack() }
             )
         }

@@ -103,9 +103,9 @@ fun HomeScreen(
                 Row {
                     Text(
                         if (viewState.ip != null) {
-                            "Current IP: ${viewState.ip}"
+                            stringResource(R.string.current_ip) + viewState.ip
                         } else {
-                            "Tap to get current IP"
+                            stringResource(R.string.tap_to_get_current_ip)
                         },
                         modifier = Modifier.padding(20.dp),
                         style = MaterialTheme.typography.titleMedium
@@ -197,7 +197,7 @@ fun ProviderListItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Host Name: ",
+                        text = stringResource(R.string.host_name),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -213,7 +213,7 @@ fun ProviderListItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Status: ",
+                        text = stringResource(R.string.status),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -227,14 +227,14 @@ fun ProviderListItem(
                                 hostStatus.lastResponse!!.lowercase().contains("deny") ||
                                 hostStatus.lastResponse!!.lowercase().contains("unauthorized")
                             ) {
-                                "ERROR"
+                                stringResource(R.string.host_error)
                             } else if (hostStatus.lastResponse!!.lowercase().contains("nochg") ||
                                 hostStatus.lastResponse!!.lowercase().contains("nochange") ||
                                 hostStatus.lastResponse!!.lowercase().contains("no change")
                             ) {
-                                "NO CHANGE"
+                                stringResource(R.string.host_no_change)
                             } else {
-                                "OK"
+                                stringResource(R.string.host_ok)
                             },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -267,7 +267,7 @@ fun ProviderListItem(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = hostStatus.currentIP ?: "n/a",
+                        text = hostStatus.currentIP ?: stringResource(R.string.n_a),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -281,7 +281,7 @@ fun ProviderListItem(
                         )
                 ) {
                     Text(
-                        text = "Last Update: ",
+                        text = stringResource(R.string.host_last_update),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -314,13 +314,13 @@ fun HostActions(
             onDismissRequest = { expanded = false }
         ) {
             DropdownMenuItem(
-                text = { Text("Edit") },
+                text = { Text(stringResource(R.string.edit)) },
                 onClick = {
                     itemClicked = "Edit"
                 }
             )
             DropdownMenuItem(
-                text = { Text("Delete") },
+                text = { Text(stringResource(R.string.delete)) },
                 onClick = {
                     itemClicked = "Delete"
                 }
@@ -346,7 +346,10 @@ fun AnimatedUpdateButton(
     isUpdating: Boolean, // State to control animation
     onUpdateClick: () -> Unit,
 ) {
-    val infiniteTransition = rememberInfiniteTransition()
+    val infiniteTransition =
+        rememberInfiniteTransition(
+            label = "AnimatedUpdateButton"
+        )
     val angle by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
@@ -354,7 +357,8 @@ fun AnimatedUpdateButton(
             infiniteRepeatable(
                 animation = tween(1000, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart
-            )
+            ),
+        label = "AnimatedUpdateButton"
     )
 
     IconButton(
@@ -375,10 +379,10 @@ fun InfoDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Last Response") },
+        title = { Text(stringResource(R.string.host_last_response)) },
         text = { Text("${hostStatus.lastResponse}") },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("OK") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
         }
     )
 }
