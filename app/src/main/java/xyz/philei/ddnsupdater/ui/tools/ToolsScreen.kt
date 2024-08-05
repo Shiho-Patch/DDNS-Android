@@ -27,6 +27,7 @@ fun HostsScreen(
     navController: NavController,
     mainViewModel: MainViewModel,
     darkTheme: Boolean,
+    dynamicColor: Boolean?,
 ) {
     DDNSUpdaterTheme(darkTheme = darkTheme) {
         // val context = LocalContext.current

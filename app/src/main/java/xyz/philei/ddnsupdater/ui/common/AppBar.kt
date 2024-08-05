@@ -45,7 +45,7 @@ fun AppBarView(
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.headlineMedium
             )
         },
         navigationIcon = navigationIcon

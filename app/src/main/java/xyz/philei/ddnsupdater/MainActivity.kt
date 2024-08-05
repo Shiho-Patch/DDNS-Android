@@ -26,8 +26,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        // Get app version
+        val packageInfo = packageManager.getPackageInfo(packageName, 0)
+        val appVersion = packageInfo.versionName
+
         setContent {
             val theme by mainViewModel.theme.collectAsState()
+            val dynamicColor by mainViewModel.dynamicColor.collectAsState()
 
             val darkTheme =
                 when (theme) {
@@ -38,13 +43,14 @@ class MainActivity : ComponentActivity() {
                 }
 
             DDNSUpdaterTheme(
-                darkTheme = darkTheme
+                darkTheme = darkTheme,
+                dynamicColor = dynamicColor ?: true
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    BottomNavigationBar(mainViewModel, darkTheme)
+                    BottomNavigationBar(mainViewModel, darkTheme, appVersion = appVersion, dynamicColor = dynamicColor)
                 }
             }
         }

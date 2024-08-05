@@ -50,6 +50,13 @@ class MainViewModel
                 Theme.FOLLOW_SYSTEM
             )
 
+        val dynamicColor: StateFlow<Boolean?> =
+            getDynamicColor().stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                true
+            )
+
         var hostNameState by mutableStateOf("")
         var hostDomainState by mutableStateOf("")
         var hostSecretState by mutableStateOf("")
@@ -82,6 +89,14 @@ class MainViewModel
         }
 
         fun getTheme(): Flow<Theme?> = userPreferencesRepository.theme
+
+        fun toggleDynamicColor(newValue: Boolean) {
+            viewModelScope.launch {
+                userPreferencesRepository.toggleDynamicColor(newValue)
+            }
+        }
+
+        fun getDynamicColor(): Flow<Boolean?> = userPreferencesRepository.dynamicColor
 
         // in-memory plaintext for testing
         val duckDns =

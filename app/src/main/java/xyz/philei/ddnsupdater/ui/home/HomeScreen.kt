@@ -59,11 +59,15 @@ fun HomeScreen(
     navController: NavController,
     mainViewModel: MainViewModel,
     darkTheme: Boolean,
+    dynamicColor: Boolean?,
 ) {
     // val mainViewModel: MainViewModel = viewModel()
     val viewState by mainViewModel.mainState
 
-    DDNSUpdaterTheme(darkTheme = darkTheme) {
+    DDNSUpdaterTheme(
+        darkTheme = darkTheme,
+        dynamicColor = dynamicColor ?: true
+    ) {
         Scaffold(
             modifier =
                 Modifier
