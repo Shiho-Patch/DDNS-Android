@@ -28,9 +28,7 @@ import xyz.philei.ddnsupdater.ui.tools.HostsScreen
 @Composable
 fun BottomNavigationBar(
     mainViewModel: MainViewModel,
-    darkTheme: Boolean,
     appVersion: String,
-    dynamicColor: Boolean?,
 ) {
     /**
      * by using the rememberNavController()
