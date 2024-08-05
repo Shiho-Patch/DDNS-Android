@@ -26,7 +26,10 @@ import xyz.philei.ddnsupdater.ui.settings.SettingsScreen
 import xyz.philei.ddnsupdater.ui.tools.HostsScreen
 
 @Composable
-fun BottomNavigationBar(mainViewModel: MainViewModel) {
+fun BottomNavigationBar(
+    mainViewModel: MainViewModel,
+    darkTheme: Boolean,
+) {
     /**
      * by using the rememberNavController()
      * we can get the instance of the navController
@@ -79,13 +82,13 @@ fun BottomNavigationBar(mainViewModel: MainViewModel) {
             modifier = Modifier.padding(paddingValues = paddingValues)
         ) {
             composable(Screens.Home.route) {
-                HomeScreen(navController = navController, mainViewModel = mainViewModel)
+                HomeScreen(navController = navController, mainViewModel = mainViewModel, darkTheme = darkTheme)
             }
             composable(Screens.Hosts.route) {
-                HostsScreen(navController = navController, mainViewModel = mainViewModel)
+                HostsScreen(navController = navController, mainViewModel = mainViewModel, darkTheme = darkTheme)
             }
             composable(Screens.Settings.route) {
-                SettingsScreen(navController = navController)
+                SettingsScreen(navController = navController, mainViewModel = mainViewModel, darkTheme = darkTheme)
             }
             composable(
                 Screens.AddHost.route + "/{id}",

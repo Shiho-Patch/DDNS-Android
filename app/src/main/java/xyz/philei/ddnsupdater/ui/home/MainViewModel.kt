@@ -10,15 +10,19 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.Providers
+import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.data.repository.HostRepository
+import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.buildUrl
 import xyz.philei.ddnsupdater.util.resolveIpAddress
@@ -31,12 +35,20 @@ class MainViewModel
     @Inject
     constructor(
         private val hostRepository: HostRepository,
+        private val userPreferencesRepository: UserPreferencesRepository,
     ) : ViewModel() {
         private val _mainState = mutableStateOf(MainState())
         val mainState: State<MainState> = _mainState
 
         private val _hostStatusById = MutableStateFlow<Map<Long, HostStatus>>(emptyMap())
         val hostStatusById: StateFlow<Map<Long, HostStatus>> = _hostStatusById
+
+        val theme: StateFlow<Theme?> =
+            getTheme().stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                Theme.FOLLOW_SYSTEM
+            )
 
         var hostNameState by mutableStateOf("")
         var hostDomainState by mutableStateOf("")
@@ -61,6 +73,15 @@ class MainViewModel
         fun onHostSecretChanged(newSecret: String) {
             hostSecretState = newSecret
         }
+
+        fun changeTheme(newTheme: Theme) {
+            // viewModelScope.launch { userPreferencesRepository.changeTheme(lightTheme) }
+            viewModelScope.launch {
+                userPreferencesRepository.changeTheme(newTheme) // Set the new theme directly
+            }
+        }
+
+        fun getTheme(): Flow<Theme?> = userPreferencesRepository.theme
 
         // in-memory plaintext for testing
         val duckDns =
@@ -175,7 +196,10 @@ class MainViewModel
                             HostStatus(
                                 id = host.id,
                                 lastResponse = reply,
-                                lastUpdate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                                lastUpdate =
+                                    LocalDateTime
+                                        .now()
+                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
                             )
                         )
                         status = hostRepository.getHostStatusById(host.id).first()
@@ -257,5 +281,5 @@ data class MainState(
     val error: String? = null,
     val response: String? = null,
     val ip: String? = null,
-    val id: Long = 0L,
+    val id: Long = 0,
 )

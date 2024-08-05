@@ -5,11 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import dagger.hilt.android.AndroidEntryPoint
+import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.ui.common.BottomNavigationBar
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
@@ -23,12 +27,24 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            DDNSUpdaterTheme {
+            val theme by mainViewModel.theme.collectAsState()
+
+            val darkTheme =
+                when (theme) {
+                    Theme.DARK_YES -> true
+                    Theme.DARK_NO -> false
+                    Theme.FOLLOW_SYSTEM -> isSystemInDarkTheme()
+                    null -> return@setContent
+                }
+
+            DDNSUpdaterTheme(
+                darkTheme = darkTheme
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    BottomNavigationBar(mainViewModel)
+                    BottomNavigationBar(mainViewModel, darkTheme)
                 }
             }
         }

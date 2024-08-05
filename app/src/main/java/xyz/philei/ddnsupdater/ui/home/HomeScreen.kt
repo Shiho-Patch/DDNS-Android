@@ -58,11 +58,12 @@ import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 fun HomeScreen(
     navController: NavController,
     mainViewModel: MainViewModel,
+    darkTheme: Boolean,
 ) {
     // val mainViewModel: MainViewModel = viewModel()
     val viewState by mainViewModel.mainState
 
-    DDNSUpdaterTheme {
+    DDNSUpdaterTheme(darkTheme = darkTheme) {
         Scaffold(
             modifier =
                 Modifier
@@ -113,7 +114,7 @@ fun HomeScreen(
                         )
                     }
                 }
-                // Text("LAST REPSONSE: ${viewState.response}")
+
                 LazyColumn(
                     modifier =
                         Modifier
@@ -196,7 +197,6 @@ fun ProviderListItem(
                 Row(
                     modifier =
                         Modifier.padding(start = 8.dp),
-                    // Limit maximum width to 80%,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(

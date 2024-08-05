@@ -26,8 +26,9 @@ import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 fun HostsScreen(
     navController: NavController,
     mainViewModel: MainViewModel,
+    darkTheme: Boolean,
 ) {
-    DDNSUpdaterTheme {
+    DDNSUpdaterTheme(darkTheme = darkTheme) {
         // val context = LocalContext.current
         val statusList =
             mainViewModel
