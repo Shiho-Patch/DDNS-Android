@@ -21,68 +21,60 @@ import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
-import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
 fun SettingsScreen(
     navController: NavController,
     mainViewModel: MainViewModel,
-    darkTheme: Boolean,
     appVersion: String,
-    dynamicColor: Boolean?,
 ) {
     val theme by mainViewModel.theme.collectAsState()
     val useDynamicColors by mainViewModel.dynamicColor.collectAsState()
 
-    DDNSUpdaterTheme(
-        darkTheme = darkTheme,
-        dynamicColor = dynamicColor ?: true
-    ) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = {
-                AppBarView(
-                    title = "Settings",
-                    onBackNavClicked = { navController.popBackStack() }
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            AppBarView(
+                title = "Settings",
+                onBackNavClicked = { navController.popBackStack() }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            horizontalAlignment = Alignment.Start
+        ) {
+            // Theme settings
+            SettingSubheader(text = "Theme")
+            theme?.let {
+                ThemeSettingItem(
+                    text = "Dark mode",
+                    selectedTheme = it,
+                    onThemeChange = { newTheme -> mainViewModel.changeTheme(newTheme) }
                 )
             }
-        ) { innerPadding ->
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                horizontalAlignment = Alignment.Start
-            ) {
-                // Theme settings
-                SettingSubheader(text = "Theme")
-                theme?.let {
-                    ThemeSettingItem(
-                        text = "Dark mode",
-                        selectedTheme = it,
-                        onThemeChange = { newTheme -> mainViewModel.changeTheme(newTheme) }
-                    )
-                }
-                SettingItem(
-                    text = "Use dynamic colors (Material You)",
-                    isChecked = useDynamicColors ?: true,
-                    onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
-                )
+            SettingItem(
+                text = "Use dynamic colors (Material You)",
+                isChecked = useDynamicColors ?: true,
+                onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
+            )
 
-                // Other settings
-                SettingSubheader(text = "Other")
-                SettingItem(text = "Notifications", isChecked = false, onCheckedChange = { /*TODO*/ })
-                SettingItem(text = "Data usage", isChecked = false, onCheckedChange = { /*TODO*/ })
-                SettingItem(text = "Advanced settings", isChecked = false, onCheckedChange = { /*TODO*/ })
+            // Other settings
+            SettingSubheader(text = "Other")
+            SettingItem(text = "Notifications", isChecked = false, onCheckedChange = { /*TODO*/ })
+            SettingItem(text = "Data usage", isChecked = false, onCheckedChange = { /*TODO*/ })
+            SettingItem(text = "Advanced settings", isChecked = false, onCheckedChange = { /*TODO*/ })
 
-                // Version information
-                Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom
-                Text(
-                    text = "Version $appVersion",
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
+            // Version information
+            Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom
+            Text(
+                text = "Version $appVersion",
+                modifier = Modifier.padding(16.dp),
+                style = MaterialTheme.typography.bodySmall
+            )
         }
     }
 }

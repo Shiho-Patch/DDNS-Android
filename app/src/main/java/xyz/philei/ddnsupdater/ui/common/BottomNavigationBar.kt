@@ -84,23 +84,22 @@ fun BottomNavigationBar(
             modifier = Modifier.padding(paddingValues = paddingValues)
         ) {
             composable(Screens.Home.route) {
-                HomeScreen(navController = navController, mainViewModel = mainViewModel, darkTheme = darkTheme, dynamicColor = dynamicColor)
+                HomeScreen(
+                    navController = navController,
+                    mainViewModel = mainViewModel
+                )
             }
             composable(Screens.Hosts.route) {
                 HostsScreen(
                     navController = navController,
-                    mainViewModel = mainViewModel,
-                    darkTheme = darkTheme,
-                    dynamicColor = dynamicColor
+                    mainViewModel = mainViewModel
                 )
             }
             composable(Screens.Settings.route) {
                 SettingsScreen(
                     navController = navController,
                     mainViewModel = mainViewModel,
-                    darkTheme = darkTheme,
-                    appVersion = appVersion,
-                    dynamicColor = dynamicColor
+                    appVersion = appVersion
                 )
             }
             composable(

@@ -52,94 +52,85 @@ import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.navigation.Screens
 import xyz.philei.ddnsupdater.ui.common.AppBarView
-import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
 @Composable
 fun HomeScreen(
     navController: NavController,
     mainViewModel: MainViewModel,
-    darkTheme: Boolean,
-    dynamicColor: Boolean?,
 ) {
-    // val mainViewModel: MainViewModel = viewModel()
     val viewState by mainViewModel.mainState
 
-    DDNSUpdaterTheme(
-        darkTheme = darkTheme,
-        dynamicColor = dynamicColor ?: true
-    ) {
-        Scaffold(
-            modifier =
-                Modifier
-                    .fillMaxSize(),
-            topBar = {
-                AppBarView(
-                    title = "Dynamic DNS Updater",
-                    onBackNavClicked = { navController.popBackStack() }
-                )
-            },
-            floatingActionButton = {
-                FloatingActionButton(
-                    modifier = Modifier.padding(all = 20.dp),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    onClick = {
-                        navController.navigate(Screens.AddHost.route + "/0L")
-                    }
-                ) {
-                    Icon(imageVector = Icons.Default.Add, contentDescription = null)
+    Scaffold(
+        modifier =
+            Modifier
+                .fillMaxSize(),
+        topBar = {
+            AppBarView(
+                title = "Dynamic DNS Updater",
+                onBackNavClicked = { navController.popBackStack() }
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                modifier = Modifier.padding(all = 20.dp),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                onClick = {
+                    navController.navigate(Screens.AddHost.route + "/0L")
+                }
+            ) {
+                Icon(imageVector = Icons.Default.Add, contentDescription = null)
+            }
+        }
+    ) { innerPadding ->
+        val hostList =
+            mainViewModel.getAllHosts
+                .collectAsState(initial = listOf())
+
+        Column(
+            Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
+            ElevatedCard(
+                onClick = { mainViewModel.getCurrentDeviceIp() },
+                modifier =
+                    Modifier
+                        .padding(20.dp)
+                        .fillMaxWidth()
+            ) {
+                Row {
+                    Text(
+                        if (viewState.ip != null) {
+                            "Current IP: ${viewState.ip}"
+                        } else {
+                            "Tap to get current IP"
+                        },
+                        modifier = Modifier.padding(20.dp),
+                        style = MaterialTheme.typography.titleMedium
+                    )
                 }
             }
-        ) { innerPadding ->
-            val hostList =
-                mainViewModel.getAllHosts
-                    .collectAsState(initial = listOf())
 
-            Column(
-                Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize()
+            LazyColumn(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
             ) {
-                ElevatedCard(
-                    onClick = { mainViewModel.getCurrentDeviceIp() },
-                    modifier =
-                        Modifier
-                            .padding(20.dp)
-                            .fillMaxWidth()
-                ) {
-                    Row {
-                        Text(
-                            if (viewState.ip != null) {
-                                "Current IP: ${viewState.ip}"
-                            } else {
-                                "Tap to get current IP"
-                            },
-                            modifier = Modifier.padding(20.dp),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-                }
-
-                LazyColumn(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)
-                ) {
-                    items(hostList.value, key = { it.id }) { host ->
-                        ProviderListItem(
-                            mainViewModel = mainViewModel,
-                            host = host,
-                            onUpdateClick = {
-                                mainViewModel.updateIp(host = host)
-                                // mainViewModel.getCurrentIp(host = host)
-                            },
-                            onEditClick = {
-                                val id = host.id
-                                navController.navigate(Screens.AddHost.route + "/$id")
-                            },
-                            onDeleteClick = { mainViewModel.deleteHost(host) }
-                        )
-                    }
+                items(hostList.value, key = { it.id }) { host ->
+                    ProviderListItem(
+                        mainViewModel = mainViewModel,
+                        host = host,
+                        onUpdateClick = {
+                            mainViewModel.updateIp(host = host)
+                            // mainViewModel.getCurrentIp(host = host)
+                        },
+                        onEditClick = {
+                            val id = host.id
+                            navController.navigate(Screens.AddHost.route + "/$id")
+                        },
+                        onDeleteClick = { mainViewModel.deleteHost(host) }
+                    )
                 }
             }
         }
