@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -95,6 +96,7 @@ fun AddEditHostScreen(
                 Modifier
                     .padding(it)
                     .wrapContentSize()
+                    .fillMaxHeight()
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onTap = {
@@ -104,7 +106,7 @@ fun AddEditHostScreen(
                         )
                     },
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Top
         ) {
             Spacer(modifier = Modifier.height(10.dp))
             StandardFields(viewModel = viewModel)
@@ -253,7 +255,6 @@ fun HostTextField(
     isError: Boolean,
 ) {
     val labelColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val borderColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline
 
     OutlinedTextField(
         value = value,
