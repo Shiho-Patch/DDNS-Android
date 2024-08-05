@@ -39,28 +39,32 @@ fun SettingsScreen(
                 )
             }
         ) { innerPadding ->
-            Column(
+            Row(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(innerPadding),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                        .padding(innerPadding)
             ) {
-                Text(
-                    text = "Under construction",
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                theme?.let {
-                    ThemeRadioGroup(
-                        selectedTheme = it,
-                        onThemeChange = { newTheme ->
-                            mainViewModel.changeTheme(newTheme)
-                        }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Under construction",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.headlineMedium
                     )
+                    theme?.let {
+                        ThemeRadioGroup(
+                            selectedTheme = it,
+                            onThemeChange = { newTheme ->
+                                mainViewModel.changeTheme(newTheme)
+                            }
+                        )
+                    }
+                    Text(text = theme.toString(), modifier = Modifier.padding(16.dp))
                 }
-                Text(text = theme.toString(), modifier = Modifier.padding(16.dp))
             }
         }
     }

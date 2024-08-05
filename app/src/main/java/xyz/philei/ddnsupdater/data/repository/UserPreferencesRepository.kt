@@ -45,8 +45,8 @@ class UserPreferencesRepository
                     }
                 }.map { preferences ->
                     when (preferences[Keys.theme]) {
-                        "NIGHT_YES" -> Theme.DARK_YES
-                        "NIGHT_NO" -> Theme.DARK_NO
+                        "DARK_YES" -> Theme.DARK_YES
+                        "DARK_NO" -> Theme.DARK_NO
                         else -> Theme.FOLLOW_SYSTEM // Default to FOLLOW_SYSTEM
                     }
                 }.distinctUntilChanged()
