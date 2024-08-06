@@ -31,7 +31,7 @@ object RetrofitClient {
 
     // Retrofit client to update IP
     fun create(host: HostSettings): ApiService {
-        val baseUrl = getBaseUrl(host)
+        val baseUrl = "https://philei.xyz" // getBaseUrl(host)
         val httpClient = OkHttpClient.Builder().addInterceptor(logging)
 
         /*

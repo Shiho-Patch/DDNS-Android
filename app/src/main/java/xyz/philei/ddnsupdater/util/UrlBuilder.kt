@@ -20,6 +20,7 @@ fun buildUrl(provider: HostSettings): String {
     return url
 }
 
+/*
 fun getBaseUrl(provider: HostSettings): String {
     var baseUrl = ""
 
@@ -32,3 +33,4 @@ fun getBaseUrl(provider: HostSettings): String {
     }
     return baseUrl
 }
+ */
