@@ -52,6 +52,21 @@ object RetrofitClient {
                         .build()
                 }
             httpClient.authenticator(authenticator)
+        } else if (host.name == Providers.NOIP.toString()) {
+            Log.d("RetrofitClient", "NOIP")
+            val authenticator =
+                Authenticator { route, response ->
+                    val credential =
+                        Credentials.basic(
+                            host.username ?: "",
+                            host.secret
+                        )
+                    response.request
+                        .newBuilder()
+                        .header("Authorization", credential)
+                        .build()
+                }
+            httpClient.authenticator(authenticator)
         }
 
         val retrofit =

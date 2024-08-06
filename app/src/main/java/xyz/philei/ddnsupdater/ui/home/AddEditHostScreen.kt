@@ -70,10 +70,12 @@ fun AddEditHostScreen(
         viewModel.hostNameState = host.name
         viewModel.hostDomainState = host.domain
         viewModel.hostSecretState = host.secret
+        viewModel.hostUsernameState = host.username ?: ""
     } else {
         viewModel.hostNameState = "${Providers.CUSTOM}"
         viewModel.hostDomainState = ""
         viewModel.hostSecretState = ""
+        viewModel.hostUsernameState = ""
     }
 
     Scaffold(
@@ -111,6 +113,17 @@ fun AddEditHostScreen(
             Spacer(modifier = Modifier.height(10.dp))
             StandardFields(viewModel = viewModel)
             Spacer(modifier = Modifier.height(10.dp))
+            if (viewModel.hostNameState == Providers.NOIP.name) {
+                UserNameField(
+                    label = stringResource(R.string.username),
+                    value = viewModel.hostUsernameState,
+                    onValueChanged = {
+                        viewModel.onHostUsernameChanged(it)
+                        viewModel.usernameValid = it.isNotEmpty()
+                    },
+                    isError = !viewModel.usernameValid
+                )
+            }
             AddHostButton(viewModel = viewModel, id = id, navController = navController, scope = scope)
         }
     }
@@ -124,6 +137,7 @@ fun StandardFields(viewModel: MainViewModel) {
     var selectedProvider by remember { mutableStateOf(Providers.CUSTOM) }
     var expanded by remember { mutableStateOf(false) }
 
+    // this is needed to update the provider when the user changes it
     LaunchedEffect(viewModel.hostNameState) {
         // Observe changes to hostNameState
         selectedProvider = Providers.entries.find {
@@ -214,7 +228,8 @@ fun AddHostButton(
                         name = viewModel.hostNameState.trim(),
                         domain = viewModel.hostDomainState.trim(),
                         secret = viewModel.hostSecretState.trim(),
-                        status = 0L
+                        status = 0L,
+                        username = viewModel.hostUsernameState.trim()
                     )
                 )
             } else {
@@ -224,7 +239,8 @@ fun AddHostButton(
                         name = viewModel.hostNameState.trim(),
                         domain = viewModel.hostDomainState.trim(),
                         secret = viewModel.hostSecretState.trim(),
-                        status = 0L
+                        status = 0L,
+                        username = viewModel.hostUsernameState.trim()
                     )
                 )
             }
@@ -249,6 +265,29 @@ fun AddHostButton(
 
 @Composable
 fun HostTextField(
+    label: String,
+    value: String,
+    onValueChanged: (String) -> Unit,
+    isError: Boolean,
+) {
+    val labelColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChanged,
+        label = { Text(text = label, color = labelColor) },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(all = 8.dp),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+        colors = OutlinedTextFieldDefaults.colors(),
+        isError = isError
+    )
+}
+
+@Composable
+fun UserNameField(
     label: String,
     value: String,
     onValueChanged: (String) -> Unit,

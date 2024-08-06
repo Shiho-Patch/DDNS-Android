@@ -16,4 +16,6 @@ data class HostSettings(
     val secret: String,
     @ColumnInfo(name = "status")
     val status: Long,
+    @ColumnInfo(name = "username")
+    val username: String? = null,
 )

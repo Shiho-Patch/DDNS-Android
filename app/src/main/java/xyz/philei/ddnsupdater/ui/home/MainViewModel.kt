@@ -60,13 +60,18 @@ class MainViewModel
         var hostNameState by mutableStateOf("")
         var hostDomainState by mutableStateOf("")
         var hostSecretState by mutableStateOf("")
+        var hostUsernameState by mutableStateOf("")
 
         var domainValid by mutableStateOf(true)
         var secretValid by mutableStateOf(true)
+        var usernameValid by mutableStateOf(true)
 
         fun validateInput() {
             domainValid = hostDomainState.isNotEmpty()
             secretValid = hostSecretState.isNotEmpty()
+            if (hostNameState == Providers.NOIP.name) {
+                usernameValid = hostUsernameState.isNotEmpty()
+            }
         }
 
         fun onHostNameChanged(newName: String) {
@@ -81,6 +86,10 @@ class MainViewModel
             hostSecretState = newSecret
         }
 
+        fun onHostUsernameChanged(newUsername: String) {
+            hostUsernameState = newUsername
+        }
+
         fun changeTheme(newTheme: Theme) {
             // viewModelScope.launch { userPreferencesRepository.changeTheme(lightTheme) }
             viewModelScope.launch {
@@ -88,7 +97,7 @@ class MainViewModel
             }
         }
 
-        fun getTheme(): Flow<Theme?> = userPreferencesRepository.theme
+        private fun getTheme(): Flow<Theme?> = userPreferencesRepository.theme
 
         fun toggleDynamicColor(newValue: Boolean) {
             viewModelScope.launch {
@@ -96,7 +105,7 @@ class MainViewModel
             }
         }
 
-        fun getDynamicColor(): Flow<Boolean?> = userPreferencesRepository.dynamicColor
+        private fun getDynamicColor(): Flow<Boolean?> = userPreferencesRepository.dynamicColor
 
         // in-memory plaintext for testing
         val duckDns =
@@ -205,6 +214,7 @@ class MainViewModel
                 try {
                     var status = hostRepository.getHostStatusById(host.id).firstOrNull()
                     val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
+                    Log.d("MainViewModel", "Reply: $reply")
 
                     if (status == null) {
                         addHostStatus(

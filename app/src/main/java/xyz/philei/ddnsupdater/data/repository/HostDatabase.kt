@@ -8,7 +8,7 @@ import xyz.philei.ddnsupdater.data.model.HostStatusLog
 
 @Database(
     entities = [HostSettings::class, HostStatus::class, HostStatusLog::class],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class HostDatabase : RoomDatabase() {

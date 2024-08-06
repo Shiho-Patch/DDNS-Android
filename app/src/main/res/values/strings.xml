@@ -25,4 +25,5 @@
     <string name="delete">Delete</string>
     <string name="host_last_response">Last Response</string>
     <string name="ok">OK</string>
+    <string name="username">Username\n</string>
 </resources>
