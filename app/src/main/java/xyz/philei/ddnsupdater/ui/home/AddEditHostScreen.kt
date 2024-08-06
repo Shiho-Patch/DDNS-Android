@@ -110,12 +110,26 @@ fun AddEditHostScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
+            ProviderSelectionButton(viewModel = viewModel)
             Spacer(modifier = Modifier.height(10.dp))
-            StandardFields(viewModel = viewModel)
-            Spacer(modifier = Modifier.height(10.dp))
-            if (viewModel.hostNameState == Providers.NOIP.name) {
+            if (viewModel.hostNameState != Providers.CUSTOM.name) {
+                StandardFields(viewModel = viewModel)
+                Spacer(modifier = Modifier.height(10.dp))
+                if (viewModel.hostNameState == Providers.NOIP.name) {
+                    UserNameField(
+                        label = stringResource(R.string.username),
+                        value = viewModel.hostUsernameState,
+                        onValueChanged = {
+                            viewModel.onHostUsernameChanged(it)
+                            viewModel.usernameValid = it.isNotEmpty()
+                        },
+                        isError = !viewModel.usernameValid
+                    )
+                }
+            } else {
+                Spacer(modifier = Modifier.height(10.dp))
                 UserNameField(
-                    label = stringResource(R.string.username),
+                    label = stringResource(R.string.url),
                     value = viewModel.hostUsernameState,
                     onValueChanged = {
                         viewModel.onHostUsernameChanged(it)
@@ -129,11 +143,9 @@ fun AddEditHostScreen(
     }
 }
 
-/**
- * Standard fields that are common to all providers
- */
+/** Provider selection button */
 @Composable
-fun StandardFields(viewModel: MainViewModel) {
+fun ProviderSelectionButton(viewModel: MainViewModel) {
     var selectedProvider by remember { mutableStateOf(Providers.CUSTOM) }
     var expanded by remember { mutableStateOf(false) }
 
@@ -174,7 +186,13 @@ fun StandardFields(viewModel: MainViewModel) {
             }
         }
     }
+}
 
+/**
+ * Standard fields that are common to all providers
+ */
+@Composable
+fun StandardFields(viewModel: MainViewModel) {
     Spacer(modifier = Modifier.height(10.dp))
     HostTextField(
         label = stringResource(R.string.domain),

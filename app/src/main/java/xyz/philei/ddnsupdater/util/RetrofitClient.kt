@@ -37,8 +37,8 @@ object RetrofitClient {
         /*
          * Add authentication if required
          */
-        // basic auth domain/secret
         if (host.name == Providers.NSUPDATE.toString()) {
+            // basic auth domain/secret
             Log.d("RetrofitClient", "NSUPDATE")
             val authenticator =
                 Authenticator { route, response ->
@@ -53,9 +53,8 @@ object RetrofitClient {
                         .build()
                 }
             httpClient.authenticator(authenticator)
-        }
-        // basic auth username/secret
-        else if (host.name == Providers.NOIP.toString()) {
+        } else if (host.name == Providers.NOIP.toString()) {
+            // basic auth username/secret
             Log.d("RetrofitClient", "NOIP")
             val authenticator =
                 Authenticator { route, response ->

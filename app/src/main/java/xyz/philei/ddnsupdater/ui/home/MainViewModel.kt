@@ -213,7 +213,12 @@ class MainViewModel
                     )
                 try {
                     var status = hostRepository.getHostStatusById(host.id).firstOrNull()
-                    val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
+                    val reply =
+                        if (host.name != Providers.CUSTOM.toString()) {
+                            RetrofitClient.create(host).updateIp(buildUrl(host))
+                        } else {
+                            RetrofitClient.create(host).updateIp(host.username ?: "")
+                        }
                     Log.d("MainViewModel", "Reply: $reply")
 
                     if (status == null) {
