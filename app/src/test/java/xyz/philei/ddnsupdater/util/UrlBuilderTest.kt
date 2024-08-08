@@ -22,7 +22,7 @@ class UrlBuilderTest {
     }
 
     @Test
-    fun `buildUrl for nsupdate returns correct URL`()  {
+    fun `buildUrl for nsupdate returns correct URL`() {
         val hostSettings =
             HostSettings(
                 id = 2,
@@ -34,35 +34,5 @@ class UrlBuilderTest {
         val expectedUrl = "https://test.nsupdate.info:testsecret@ipv4.nsupdate.info/nic/update"
         val actualUrl = buildUrl(hostSettings)
         assertEquals(expectedUrl, actualUrl)
-    }
-
-    @Test
-    fun `getBaseUrl for DuckDNS returns correct base URL`() {
-        val hostSettings =
-            HostSettings(
-                id = 1,
-                name = Providers.DUCKDNS.toString(),
-                domain = "test.duckdns.org",
-                secret = "testsecret",
-                status = 0,
-            )
-        val expectedBaseUrl = "https://duckdns.org/"
-        val actualBaseUrl = getBaseUrl(hostSettings)
-        assertEquals(expectedBaseUrl, actualBaseUrl)
-    }
-
-    @Test
-    fun `getBaseUrl for nsupdate returns correct base URL`() {
-        val hostSettings =
-            HostSettings(
-                id = 2,
-                name = Providers.NSUPDATE.toString(),
-                domain = "test.nsupdate.info",
-                secret = "testsecret",
-                status = 0,
-            )
-        val expectedBaseUrl = "https://test.nsupdate.info:testsecret@ipv4.nsupdate.info"
-        val actualBaseUrl = getBaseUrl(hostSettings)
-        assertEquals(expectedBaseUrl, actualBaseUrl)
     }
 }

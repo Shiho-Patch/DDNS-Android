@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.data.model.HostSettings
@@ -176,8 +175,6 @@ class MainViewModel
         fun getHostById(id: Long): Flow<HostSettings> = hostRepository.getHostById(id)
 
         fun getAllHostStatus(): Flow<List<HostStatus>> = hostRepository.getAllHostStatus()
-
-        fun getHostStatusById(id: Long): Flow<HostStatus> = _hostStatusById.map { it[id] ?: HostStatus(0) }
 
         private fun updateHostStatus(
             id: Long,

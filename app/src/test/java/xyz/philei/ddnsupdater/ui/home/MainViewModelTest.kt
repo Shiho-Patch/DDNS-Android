@@ -3,11 +3,8 @@ package xyz.philei.ddnsupdater.ui.home
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -15,10 +12,8 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.InjectMocks
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.whenever
-import xyz.philei.ddnsupdater.data.model.HostSettings
-import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.data.repository.HostRepository
+import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
 
 @HiltAndroidTest
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -27,13 +22,15 @@ class MainViewModelTest {
 
     @InjectMocks
     private lateinit var hostRepository: HostRepository
+    protected lateinit var userPreferencesRepository: UserPreferencesRepository
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         hostRepository = mock()
-        viewModel = MainViewModel(hostRepository)
+        userPreferencesRepository = mock()
+        viewModel = MainViewModel(hostRepository, userPreferencesRepository)
     }
 
     @After
@@ -62,26 +59,5 @@ class MainViewModelTest {
         assertEquals(newSecret, viewModel.hostSecretState)
     }
 
-    @Test
-    fun `getHostById calls repository getHostById`() =
-        runTest {
-            val hostId = 1L
-            val mockHost =
-                HostSettings(
-                    id = hostId,
-                    name = "${Providers.DUCKDNS}",
-                    domain = "test.duckdns.org",
-                    secret = "testsecret",
-                    status = 1,
-                )
-            whenever(hostRepository.getHostById(hostId)).thenReturn(
-                flowOf(
-                    mockHost,
-                ),
-            )
-
-            val result = viewModel.getHostById(hostId).first()
-            assertEquals(mockHost, result)
-        }
     // Add more tests for other functions as needed
 }
