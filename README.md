@@ -2,18 +2,15 @@
 
 A simple Android app to update Dynamic DNS records for various providers.
 
-There were two reasons for starting this project:
-1. For learning Android development with Kotlin and Jetpack Compose.
-2. I had a pretty niche use case for a Dynamic DNS updater app for Android, to update my IP on the go and found that there was no existing solutions comparable to likes of ddclient or inadyn.
+I started this project since I could not find any decent apps that could fulfil my (admittedly quite niche) use-case of updating dynamic DNS records from my phone. So I took the opportunity to learn about Android development with Kotlin and Jetpack Compose.
 
-I am releasing it  in the hope that others might find it useful, even though it is still quite basic.
+I am releasing this app in the hope that others might find it useful, even though it is still quite basic and there is a lot to be improved.
 
 ## Features
 
 * Update IP address for supported Dynamic DNS providers.
 * Manage multiple hosts.
-* View current IP address and update status.
-* Customizable settings (dark mode, dynamic colors).
+* Optional response logging
 
 Planned features:
 * Add periodic update option
@@ -25,7 +22,7 @@ Planned features:
 * DuckDNS
 * nsupdate.info
 * No-IP
-* Custom providers with URL that can be called
+* Custom providers that can be updated via simple URL
 * (More providers to be added)
 
 ## Screenshots
