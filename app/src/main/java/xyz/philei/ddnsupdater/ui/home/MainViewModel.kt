@@ -72,6 +72,9 @@ class MainViewModel
                 if (hostNameState == Providers.NOIP.name) {
                     usernameValid = hostUsernameState.isNotEmpty()
                 }
+            } else {
+                usernameValid = hostUsernameState.isNotEmpty()
+                domainValid = hostDomainState.isNotEmpty()
             }
         }
 

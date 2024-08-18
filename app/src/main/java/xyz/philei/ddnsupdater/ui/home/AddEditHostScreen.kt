@@ -128,6 +128,21 @@ fun AddEditHostScreen(
                 }
             } else {
                 Spacer(modifier = Modifier.height(10.dp))
+                HostTextField(
+                    label = stringResource(R.string.domain),
+                    value = viewModel.hostDomainState,
+                    onValueChanged = {
+                        viewModel.onHostDomainChanged(it)
+                        viewModel.domainValid = it.isNotEmpty()
+                    },
+                    isError = !viewModel.domainValid
+                )
+                if (!viewModel.domainValid) {
+                    Text(
+                        text = "Domain is required",
+                        style = TextStyle(color = MaterialTheme.colorScheme.error)
+                    )
+                }
                 UserNameField(
                     label = stringResource(R.string.url),
                     value = viewModel.hostUsernameState,
