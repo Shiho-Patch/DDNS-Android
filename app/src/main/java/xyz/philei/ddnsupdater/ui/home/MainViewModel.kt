@@ -66,10 +66,12 @@ class MainViewModel
         var usernameValid by mutableStateOf(true)
 
         fun validateInput() {
-            domainValid = hostDomainState.isNotEmpty()
-            secretValid = hostSecretState.isNotEmpty()
-            if (hostNameState == Providers.NOIP.name) {
-                usernameValid = hostUsernameState.isNotEmpty()
+            if (hostNameState != Providers.CUSTOM.name) {
+                domainValid = hostDomainState.isNotEmpty()
+                secretValid = hostSecretState.isNotEmpty()
+                if (hostNameState == Providers.NOIP.name) {
+                    usernameValid = hostUsernameState.isNotEmpty()
+                }
             }
         }
 
