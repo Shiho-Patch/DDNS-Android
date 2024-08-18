@@ -58,7 +58,7 @@ fun HomeScreen(
     navController: NavController,
     mainViewModel: MainViewModel,
 ) {
-    val viewState by mainViewModel.mainState
+    val viewState by mainViewModel.updateState
 
     Scaffold(
         modifier =
@@ -102,8 +102,8 @@ fun HomeScreen(
             ) {
                 Row {
                     Text(
-                        if (viewState.ip != null) {
-                            stringResource(R.string.current_ip) + viewState.ip
+                        if (viewState[0]?.ip != null) {
+                            stringResource(R.string.current_ip) + viewState[0]?.ip
                         } else {
                             stringResource(R.string.tap_to_get_current_ip)
                         },
@@ -149,7 +149,7 @@ fun ProviderListItem(
 ) {
     val status by mainViewModel.hostStatusById.collectAsState(initial = emptyMap())
     val hostStatus = status[host.id] ?: HostStatus(0)
-    val viewState by mainViewModel.mainState
+    val viewState by mainViewModel.updateState
     var showDialog by remember { mutableStateOf(false) }
 
     Card(
@@ -180,7 +180,7 @@ fun ProviderListItem(
                     Spacer(modifier = Modifier.weight(1f))
 
                     AnimatedUpdateButton(
-                        isUpdating = (viewState.loading && viewState.id == host.id),
+                        isUpdating = (viewState[host.id]?.loading == true),
                         onUpdateClick = {
                             onUpdateClick()
                         }

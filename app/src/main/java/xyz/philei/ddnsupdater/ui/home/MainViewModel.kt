@@ -36,8 +36,13 @@ class MainViewModel
         private val hostRepository: HostRepository,
         private val userPreferencesRepository: UserPreferencesRepository,
     ) : ViewModel() {
-        private val _mainState = mutableStateOf(MainState())
-        val mainState: State<MainState> = _mainState
+        /*
+         * Update State
+         * This state holds information about the loading status, errors, and responses for updating IP addresses of hosts.
+         * It uses a map to track the status of each host individually.
+         */
+        private val _updateState = mutableStateOf<Map<Long, UpdateState>>(emptyMap())
+        val updateState: State<Map<Long, UpdateState>> = _updateState
 
         private val _hostStatusById = MutableStateFlow<Map<Long, HostStatus>>(emptyMap())
         val hostStatusById: StateFlow<Map<Long, HostStatus>> = _hostStatusById
@@ -206,13 +211,15 @@ class MainViewModel
             }
         }
 
+        /*
+         * IP Address Update and Retrieval
+         */
         fun updateIp(host: HostSettings) {
             viewModelScope.launch {
-                _mainState.value =
-                    _mainState.value.copy(
-                        loading = true,
-                        id = host.id
-                    )
+                _updateState.value =
+                    _updateState.value.toMutableMap().apply {
+                        this[host.id] = UpdateState(loading = true, id = host.id)
+                    }
                 try {
                     var status = hostRepository.getHostStatusById(host.id).firstOrNull()
                     val reply =
@@ -251,18 +258,26 @@ class MainViewModel
 
                     getCurrentIp(host)
 
-                    _mainState.value =
-                        _mainState.value.copy(
-                            loading = false,
-                            error = null,
-                            response = reply
-                        )
+                    _updateState.value =
+                        _updateState.value.toMutableMap().apply {
+                            this[host.id] =
+                                UpdateState(
+                                    loading = false,
+                                    id = host.id,
+                                    error = null,
+                                    response = reply
+                                )
+                        }
                 } catch (e: Exception) {
-                    _mainState.value =
-                        _mainState.value.copy(
-                            loading = false,
-                            error = "${e.message}"
-                        )
+                    _updateState.value =
+                        _updateState.value.toMutableMap().apply {
+                            this[host.id] =
+                                UpdateState(
+                                    loading = false,
+                                    id = host.id,
+                                    error = "${e.message}"
+                                )
+                        }
                 }
             }
         }
@@ -279,11 +294,15 @@ class MainViewModel
                         )
                     )
                 } catch (e: Exception) {
-                    _mainState.value =
-                        _mainState.value.copy(
-                            loading = false,
-                            error = "${e.message}"
-                        )
+                    _updateState.value =
+                        _updateState.value.toMutableMap().apply {
+                            this[host.id] =
+                                UpdateState(
+                                    loading = false,
+                                    id = host.id,
+                                    error = "${e.message}"
+                                )
+                        }
                 }
             }
         }
@@ -292,23 +311,31 @@ class MainViewModel
             viewModelScope.launch {
                 try {
                     val ip = RetrofitClient.create().getIp("https://api.ipify.org")
-                    _mainState.value =
-                        _mainState.value.copy(
-                            loading = false,
-                            ip = ip
-                        )
+                    _updateState.value =
+                        _updateState.value.toMutableMap().apply {
+                            this[0] =
+                                UpdateState(
+                                    loading = false,
+                                    id = 0,
+                                    ip = ip
+                                )
+                        }
                 } catch (e: Exception) {
-                    _mainState.value =
-                        _mainState.value.copy(
-                            loading = false,
-                            error = "${e.message}"
-                        )
+                    _updateState.value =
+                        _updateState.value.toMutableMap().apply {
+                            this[0] =
+                                UpdateState(
+                                    loading = false,
+                                    id = 0,
+                                    error = "${e.message}"
+                                )
+                        }
                 }
             }
         }
     }
 
-data class MainState(
+data class UpdateState(
     val loading: Boolean = false,
     val error: String? = null,
     val response: String? = null,
