@@ -113,7 +113,6 @@ fun HomeScreen(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(16.dp)
             ) {
                 items(hostList.value, key = { it.id }) { host ->
                     ProviderListItem(

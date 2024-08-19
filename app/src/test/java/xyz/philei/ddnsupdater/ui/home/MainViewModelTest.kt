@@ -42,21 +42,21 @@ class MainViewModelTest {
     fun `onHostNameChanged updates hostNameState`() {
         val newName = "New Host Name"
         viewModel.onHostNameChanged(newName)
-        assertEquals(newName, viewModel.hostNameState)
+        assertEquals(newName, viewModel.inputState.value.name)
     }
 
     @Test
     fun `onHostDomainChanged updates hostDomainState`() {
         val newDomain = "newdomain.com"
         viewModel.onHostDomainChanged(newDomain)
-        assertEquals(newDomain, viewModel.hostDomainState)
+        assertEquals(newDomain, viewModel.inputState.value.domain)
     }
 
     @Test
     fun `onHostSecretChanged updates hostSecretState`() {
         val newSecret = "newsecret123"
         viewModel.onHostSecretChanged(newSecret)
-        assertEquals(newSecret, viewModel.hostSecretState)
+        assertEquals(newSecret, viewModel.inputState.value.secret)
     }
 
     // Add more tests for other functions as needed

@@ -36,16 +36,35 @@ class MainViewModel
         private val hostRepository: HostRepository,
         private val userPreferencesRepository: UserPreferencesRepository,
     ) : ViewModel() {
-        /*
-         * Update State
-         * This state holds information about the loading status, errors, and responses for updating IP addresses of hosts.
-         * It uses a map to track the status of each host individually.
-         */
+    /*
+     * Update State
+     * This state holds information about the loading status, errors, and responses for updating IP addresses of hosts.
+     * It uses a map to track the status of each host individually.
+     */
         private val _updateState = mutableStateOf<Map<Long, UpdateState>>(emptyMap())
         val updateState: State<Map<Long, UpdateState>> = _updateState
 
+    /*
+     * Host Status State
+     * This state holds the status of each host.
+     */
         private val _hostStatusById = MutableStateFlow<Map<Long, HostStatus>>(emptyMap())
         val hostStatusById: StateFlow<Map<Long, HostStatus>> = _hostStatusById
+
+    /*
+     * Input State
+     * This state holds the current input values for the host fields.
+     */
+        private val _inputState = MutableStateFlow(InputState())
+        val inputState: StateFlow<InputState> = _inputState
+
+    /*
+     * Validation State
+     * This state holds the validation state for the host fields.
+     * It is used to update the UI accordingly.
+     */
+        private val _validationState = MutableStateFlow(ValidationState())
+        val validationState: StateFlow<ValidationState> = _validationState
 
         val theme: StateFlow<Theme?> =
             getTheme().stateIn(
@@ -61,46 +80,53 @@ class MainViewModel
                 true
             )
 
-        var hostNameState by mutableStateOf("")
-        var hostDomainState by mutableStateOf("")
-        var hostSecretState by mutableStateOf("")
-        var hostUsernameState by mutableStateOf("")
-
-        var domainValid by mutableStateOf(true)
-        var secretValid by mutableStateOf(true)
-        var usernameValid by mutableStateOf(true)
-
         fun validateInput() {
-            if (hostNameState != Providers.CUSTOM.name) {
-                domainValid = hostDomainState.isNotEmpty()
-                secretValid = hostSecretState.isNotEmpty()
-                if (hostNameState == Providers.NOIP.name) {
-                    usernameValid = hostUsernameState.isNotEmpty()
+            _validationState.value =
+                validationState.value.copy(
+                    domain = _inputState.value.domain.isNotEmpty(),
+                    secret = _inputState.value.secret.isNotEmpty(),
+                    username = _inputState.value.username.isNotEmpty(),
+                    name = _inputState.value.name.isNotEmpty()
+                )
+
+            when {
+                _inputState.value.name != Providers.CUSTOM.name &&
+                    validationState.value.domain &&
+                    validationState.value.username -> {
+                    _validationState.value = _validationState.value.copy(allRequired = true)
                 }
-            } else {
-                usernameValid = hostUsernameState.isNotEmpty()
-                domainValid = hostDomainState.isNotEmpty()
+                inputState.value.name == Providers.NOIP.name &&
+                    validationState.value.username -> {
+                    _validationState.value = _validationState.value.copy(allRequired = true)
+                }
+                validationState.value.domain &&
+                    validationState.value.username -> {
+                    _validationState.value =
+                        _validationState.value.copy(allRequired = true)
+                }
+                else -> {
+                    _validationState.value = _validationState.value.copy(allRequired = false)
+                }
             }
         }
 
         fun onHostNameChanged(newName: String) {
-            hostNameState = newName
+            _inputState.value = inputState.value.copy(name = newName)
         }
 
         fun onHostDomainChanged(newDomain: String) {
-            hostDomainState = newDomain
+            _inputState.value = inputState.value.copy(domain = newDomain)
         }
 
         fun onHostSecretChanged(newSecret: String) {
-            hostSecretState = newSecret
+            _inputState.value = inputState.value.copy(secret = newSecret)
         }
 
         fun onHostUsernameChanged(newUsername: String) {
-            hostUsernameState = newUsername
+            _inputState.value = inputState.value.copy(username = newUsername)
         }
 
         fun changeTheme(newTheme: Theme) {
-            // viewModelScope.launch { userPreferencesRepository.changeTheme(lightTheme) }
             viewModelScope.launch {
                 userPreferencesRepository.changeTheme(newTheme) // Set the new theme directly
             }
@@ -354,4 +380,19 @@ data class UpdateState(
     val response: String? = null,
     val ip: String? = null,
     val id: Long = 0,
+)
+
+data class InputState(
+    val name: String = "",
+    val domain: String = "",
+    val secret: String = "",
+    val username: String = "",
+)
+
+data class ValidationState(
+    val name: Boolean = true,
+    val domain: Boolean = true,
+    val secret: Boolean = true,
+    val username: Boolean = true,
+    val allRequired: Boolean = false,
 )

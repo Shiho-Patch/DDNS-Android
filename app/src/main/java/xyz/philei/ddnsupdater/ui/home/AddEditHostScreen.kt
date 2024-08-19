@@ -59,6 +59,8 @@ fun AddEditHostScreen(
 ) {
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
+    val inputState = viewModel.inputState.collectAsState(initial = InputState())
+    val validationState = viewModel.validationState.collectAsState(initial = ValidationState())
 
     if (id != 0L) {
         val host =
@@ -67,15 +69,15 @@ fun AddEditHostScreen(
                 .collectAsState(
                     initial = HostSettings(0, "", "", "", 0)
                 ).value
-        viewModel.hostNameState = host.name
-        viewModel.hostDomainState = host.domain
-        viewModel.hostSecretState = host.secret
-        viewModel.hostUsernameState = host.username ?: ""
+        viewModel.onHostNameChanged(host.name)
+        viewModel.onHostDomainChanged(host.domain)
+        viewModel.onHostSecretChanged(host.secret)
+        viewModel.onHostUsernameChanged(host.username ?: "")
     } else {
-        viewModel.hostNameState = "${Providers.CUSTOM}"
-        viewModel.hostDomainState = ""
-        viewModel.hostSecretState = ""
-        viewModel.hostUsernameState = ""
+        viewModel.onHostNameChanged("${Providers.CUSTOM}")
+        viewModel.onHostDomainChanged("")
+        viewModel.onHostSecretChanged("")
+        viewModel.onHostUsernameChanged("")
     }
 
     Scaffold(
@@ -92,11 +94,11 @@ fun AddEditHostScreen(
         },
         modifier = Modifier.fillMaxSize(),
         contentColor = MaterialTheme.colorScheme.background
-    ) {
+    ) { innerPadding ->
         Column(
             modifier =
                 Modifier
-                    .padding(it)
+                    .padding(innerPadding)
                     .wrapContentSize()
                     .fillMaxHeight()
                     .pointerInput(Unit) {
@@ -112,32 +114,38 @@ fun AddEditHostScreen(
         ) {
             ProviderSelectionButton(viewModel = viewModel)
             Spacer(modifier = Modifier.height(10.dp))
-            if (viewModel.hostNameState != Providers.CUSTOM.name) {
+            if (inputState.value.name != Providers.CUSTOM.name) {
                 StandardFields(viewModel = viewModel)
                 Spacer(modifier = Modifier.height(10.dp))
-                if (viewModel.hostNameState == Providers.NOIP.name) {
+                if (inputState.value.name == Providers.NOIP.name) {
                     UserNameField(
                         label = stringResource(R.string.username),
-                        value = viewModel.hostUsernameState,
+                        value = inputState.value.username,
                         onValueChanged = {
                             viewModel.onHostUsernameChanged(it)
-                            viewModel.usernameValid = it.isNotEmpty()
+                            viewModel.validateInput()
                         },
-                        isError = !viewModel.usernameValid
+                        isError = !validationState.value.username
                     )
+                    if (!validationState.value.username) {
+                        Text(
+                            text = "Username is required",
+                            style = TextStyle(color = MaterialTheme.colorScheme.error)
+                        )
+                    }
                 }
             } else {
                 Spacer(modifier = Modifier.height(10.dp))
                 HostTextField(
                     label = stringResource(R.string.domain),
-                    value = viewModel.hostDomainState,
+                    value = inputState.value.domain,
                     onValueChanged = {
                         viewModel.onHostDomainChanged(it)
-                        viewModel.domainValid = it.isNotEmpty()
+                        viewModel.validateInput()
                     },
-                    isError = !viewModel.domainValid
+                    isError = !validationState.value.domain
                 )
-                if (!viewModel.domainValid) {
+                if (!validationState.value.domain) {
                     Text(
                         text = "Domain is required",
                         style = TextStyle(color = MaterialTheme.colorScheme.error)
@@ -145,13 +153,19 @@ fun AddEditHostScreen(
                 }
                 UserNameField(
                     label = stringResource(R.string.url),
-                    value = viewModel.hostUsernameState,
+                    value = inputState.value.username,
                     onValueChanged = {
                         viewModel.onHostUsernameChanged(it)
-                        viewModel.usernameValid = it.isNotEmpty()
+                        viewModel.validateInput()
                     },
-                    isError = !viewModel.usernameValid
+                    isError = !validationState.value.username
                 )
+                if (!validationState.value.username) {
+                    Text(
+                        text = "Username is required",
+                        style = TextStyle(color = MaterialTheme.colorScheme.error)
+                    )
+                }
             }
             AddHostButton(viewModel = viewModel, id = id, navController = navController, scope = scope)
         }
@@ -165,10 +179,12 @@ fun ProviderSelectionButton(viewModel: MainViewModel) {
     var expanded by remember { mutableStateOf(false) }
 
     // this is needed to update the provider when the user changes it
-    LaunchedEffect(viewModel.hostNameState) {
+    LaunchedEffect(viewModel.inputState) {
         // Observe changes to hostNameState
         selectedProvider = Providers.entries.find {
-            it.name.lowercase() == viewModel.hostNameState.lowercase()
+            it.name.lowercase() ==
+                viewModel.inputState.value.name
+                    .lowercase()
         } ?: Providers.CUSTOM
     }
 
@@ -208,17 +224,21 @@ fun ProviderSelectionButton(viewModel: MainViewModel) {
  */
 @Composable
 fun StandardFields(viewModel: MainViewModel) {
+    val inputState = viewModel.inputState.collectAsState(initial = InputState())
+    val validationState = viewModel.validationState.collectAsState(initial = ValidationState())
+
     Spacer(modifier = Modifier.height(10.dp))
     HostTextField(
         label = stringResource(R.string.domain),
-        value = viewModel.hostDomainState,
+        value = inputState.value.domain,
         onValueChanged = {
             viewModel.onHostDomainChanged(it)
-            viewModel.domainValid = it.isNotEmpty()
+            viewModel.validateInput()
         },
-        isError = !viewModel.domainValid
+        isError = !validationState.value.domain
     )
-    if (!viewModel.domainValid) {
+
+    if (!validationState.value.domain) {
         Text(
             text = "Domain is required",
             style = TextStyle(color = MaterialTheme.colorScheme.error)
@@ -227,14 +247,14 @@ fun StandardFields(viewModel: MainViewModel) {
     Spacer(modifier = Modifier.height(10.dp))
     HostTextField(
         label = stringResource(R.string.token),
-        value = viewModel.hostSecretState,
+        value = inputState.value.secret,
         onValueChanged = {
             viewModel.onHostSecretChanged(it)
-            viewModel.secretValid = it.isNotEmpty()
+            viewModel.validateInput()
         },
-        isError = !viewModel.secretValid
+        isError = !validationState.value.secret
     )
-    if (!viewModel.secretValid) {
+    if (!validationState.value.secret) {
         Text(
             text = "Secret is required",
             style = TextStyle(color = MaterialTheme.colorScheme.error)
@@ -251,29 +271,47 @@ fun AddHostButton(
     scope: CoroutineScope,
     context: Context = LocalContext.current,
 ) {
+    val validationState = viewModel.validationState.collectAsState(initial = ValidationState())
+
     Button(onClick = {
         viewModel.validateInput()
-        if (viewModel.domainValid && viewModel.secretValid) {
+        if (validationState.value.allRequired) {
             if (id != 0L) {
                 viewModel.updateHost(
                     HostSettings(
                         id = id,
-                        name = viewModel.hostNameState.trim(),
-                        domain = viewModel.hostDomainState.trim(),
-                        secret = viewModel.hostSecretState.trim(),
+                        name =
+                            viewModel.inputState.value.name
+                                .trim(),
+                        domain =
+                            viewModel.inputState.value.domain
+                                .trim(),
+                        secret =
+                            viewModel.inputState.value.secret
+                                .trim(),
                         status = 0L,
-                        username = viewModel.hostUsernameState.trim()
+                        username =
+                            viewModel.inputState.value.username
+                                .trim()
                     )
                 )
             } else {
                 viewModel.addHost(
                     HostSettings(
                         id = id,
-                        name = viewModel.hostNameState.trim(),
-                        domain = viewModel.hostDomainState.trim(),
-                        secret = viewModel.hostSecretState.trim(),
+                        name =
+                            viewModel.inputState.value.name
+                                .trim(),
+                        domain =
+                            viewModel.inputState.value.domain
+                                .trim(),
+                        secret =
+                            viewModel.inputState.value.secret
+                                .trim(),
                         status = 0L,
-                        username = viewModel.hostUsernameState.trim()
+                        username =
+                            viewModel.inputState.value.username
+                                .trim()
                     )
                 )
             }
