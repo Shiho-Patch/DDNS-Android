@@ -333,6 +333,19 @@ class MainViewModel
                 }
             }
         }
+
+        fun updateAllHosts() {
+            viewModelScope.launch {
+                try {
+                    val hosts = getAllHosts.first()
+                    hosts.forEach { host ->
+                        updateIp(host = host)
+                    }
+                } catch (e: Exception) {
+                    Log.e("MainViewModel", "Error updating all hosts: ${e.message}")
+                }
+            }
+        }
     }
 
 data class UpdateState(

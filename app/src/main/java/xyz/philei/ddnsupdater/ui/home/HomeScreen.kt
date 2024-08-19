@@ -1,5 +1,6 @@
 package xyz.philei.ddnsupdater.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
@@ -30,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -71,17 +74,10 @@ fun HomeScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                modifier = Modifier.padding(all = 20.dp),
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                onClick = {
-                    navController.navigate(Screens.AddHost.route + "/0L")
-                    mainViewModel.domainValid = true
-                    mainViewModel.secretValid = true
-                }
-            ) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = null)
-            }
+            MultiFab(
+                onUpdateAllHosts = { mainViewModel.updateAllHosts() },
+                onAddNewHost = { navController.navigate(Screens.AddHost.route + "/0") }
+            )
         }
     ) { innerPadding ->
         val hostList =
@@ -329,7 +325,7 @@ fun HostActions(
         // Handle item click with delay
         LaunchedEffect(itemClicked) {
             if (itemClicked != null) {
-                delay(150) // Adjust delay as needed
+                delay(150)
                 when (itemClicked) {
                     "Edit" -> onEditClick()
                     "Delete" -> onDeleteClick()
@@ -385,4 +381,59 @@ fun InfoDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
         }
     )
+}
+
+@Composable
+fun MultiFab(
+    onUpdateAllHosts: () -> Unit,
+    onAddNewHost: () -> Unit,
+) {
+    var isFabExpanded by remember { mutableStateOf(false) }
+
+    Column(
+        horizontalAlignment = Alignment.End
+    ) {
+        // This spacer pushes the FAB to the bottom
+        Spacer(modifier = Modifier.weight(1f))
+
+        // AnimatedVisibility for the "Update all hosts" FAB
+        AnimatedVisibility(visible = isFabExpanded) {
+            Row(modifier = Modifier.padding(bottom = 8.dp)) {
+                SmallFloatingActionButton(
+                    onClick = {
+                        onUpdateAllHosts()
+                        isFabExpanded = false
+                    },
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                ) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Update all hosts")
+                }
+            }
+        }
+
+        // AnimatedVisibility for the "Add new host" FAB
+        AnimatedVisibility(visible = isFabExpanded) {
+            Row(modifier = Modifier.padding(bottom = 8.dp)) {
+                SmallFloatingActionButton(
+                    onClick = {
+                        onAddNewHost()
+                        isFabExpanded = false
+                    },
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Add new host")
+                }
+            }
+        }
+
+        // The main FAB
+        FloatingActionButton(onClick = { isFabExpanded = !isFabExpanded }) {
+            Icon(
+                imageVector = if (isFabExpanded) Icons.Default.Close else Icons.Default.Add,
+                contentDescription = if (isFabExpanded) "Close" else "Add new host"
+            )
+        }
+    }
 }
