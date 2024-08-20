@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,7 +60,7 @@ fun AddEditHostScreen(
 ) {
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val inputState = viewModel.inputState.collectAsState(initial = InputState())
+    val inputState = viewModel.inputState.collectAsState(initial = InputState(name = Providers.CUSTOM.name))
     val validationState = viewModel.validationState.collectAsState(initial = ValidationState())
 
     if (id != 0L) {
@@ -95,6 +96,8 @@ fun AddEditHostScreen(
         modifier = Modifier.fillMaxSize(),
         contentColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
+        val provider by remember { derivedStateOf { Providers.valueOf(inputState.value.name) } } // Get the selected provider
+
         Column(
             modifier =
                 Modifier
@@ -114,28 +117,10 @@ fun AddEditHostScreen(
         ) {
             ProviderSelectionButton(viewModel = viewModel)
             Spacer(modifier = Modifier.height(10.dp))
-            if (inputState.value.name != Providers.CUSTOM.name) {
+
+            if (provider.domainRequired && provider.secretRequired) {
                 StandardFields(viewModel = viewModel)
-                Spacer(modifier = Modifier.height(10.dp))
-                if (inputState.value.name == Providers.NOIP.name) {
-                    UserNameField(
-                        label = stringResource(R.string.username),
-                        value = inputState.value.username,
-                        onValueChanged = {
-                            viewModel.onHostUsernameChanged(it)
-                            viewModel.validateInput()
-                        },
-                        isError = !validationState.value.username
-                    )
-                    if (!validationState.value.username) {
-                        Text(
-                            text = "Username is required",
-                            style = TextStyle(color = MaterialTheme.colorScheme.error)
-                        )
-                    }
-                }
-            } else {
-                Spacer(modifier = Modifier.height(10.dp))
+            } else if (provider.domainRequired) {
                 HostTextField(
                     label = stringResource(R.string.domain),
                     value = inputState.value.domain,
@@ -151,6 +136,30 @@ fun AddEditHostScreen(
                         style = TextStyle(color = MaterialTheme.colorScheme.error)
                     )
                 }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            if (provider.usernameRequired) {
+                UserNameField(
+                    label = stringResource(R.string.username),
+                    value = inputState.value.username,
+                    onValueChanged = {
+                        viewModel.onHostUsernameChanged(it)
+                        viewModel.validateInput()
+                    },
+                    isError = !validationState.value.username
+                )
+                if (!validationState.value.username) {
+                    Text(
+                        text = "Username is required",
+                        style = TextStyle(color = MaterialTheme.colorScheme.error)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+            if (provider.urlRequired) {
                 HostTextField(
                     label = stringResource(R.string.url),
                     value = inputState.value.url,
@@ -167,6 +176,7 @@ fun AddEditHostScreen(
                     )
                 }
             }
+
             AddHostButton(viewModel = viewModel, id = id, navController = navController, scope = scope)
         }
     }

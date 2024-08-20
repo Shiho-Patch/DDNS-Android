@@ -25,18 +25,3 @@ fun buildUrl(provider: HostSettings): String {
     }
     return url
 }
-
-/*
-fun getBaseUrl(provider: HostSettings): String {
-    var baseUrl = ""
-
-    if (provider.name == Providers.DUCKDNS.toString()) {
-        baseUrl = "https://duckdns.org/"
-    } else if (provider.name == Providers.NSUPDATE.toString()) {
-        baseUrl = "https://${provider.domain}:${provider.secret}@ipv4.nsupdate.info"
-    } else if (provider.name == Providers.NOIP.toString()) {
-        baseUrl = "https://${provider.username}:${provider.secret}@dynupdate.no-ip.com"
-    }
-    return baseUrl
-}
- */

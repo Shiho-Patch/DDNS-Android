@@ -11,7 +11,7 @@ import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
 
 object RetrofitClient {
-    val logging =
+    private val logging =
         HttpLoggingInterceptor { message -> Log.d("Retrofit", message) }
             .setLevel(HttpLoggingInterceptor.Level.BODY)
 
@@ -74,11 +74,13 @@ object RetrofitClient {
             Log.d("RetrofitClient", "CLOUDFLARE")
             val authenticator =
                 Authenticator { _, response ->
-                    val credential = "Bearer ${host.domain}"
+                    val credential = "Bearer ${host.domain}" // API Token as Bearer token
                     response.request
                         .newBuilder()
                         .header("Authorization", credential)
                         .header("Content-Type", "application/json")
+                        .header("X-Auth-Email", host.username ?: "") // Add X-Auth-Email header
+                        .header("X-Auth-Key", host.secret) // Add X-Auth-Key header
                         .build()
                 }
             httpClient.authenticator(authenticator)

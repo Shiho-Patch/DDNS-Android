@@ -22,6 +22,7 @@ Planned features:
 * DuckDNS
 * nsupdate.info
 * No-IP
+* Cloudflare (WIP)
 * Custom providers that can be updated via simple URL
 * (More providers to be added)
 
@@ -39,7 +40,7 @@ This app is built with Android Studio and uses Kotlin. To build and run the app:
 
 ## Contributing
 
-Contributions are welcome! If you find any bugs or have suggestions for new features, please open an issue or submit a pull request.
+Contributions are more than welcome! If you find any bugs or have suggestions for new features, please open an issue or submit a pull request.
 Also, I am aware that this code might be quite messy and can surely use some improvements, so happy for any general input too.
 
 ## License
