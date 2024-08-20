@@ -18,4 +18,6 @@ data class HostSettings(
     val status: Long,
     @ColumnInfo(name = "username")
     val username: String? = null,
+    @ColumnInfo(name = "url")
+    val url: String? = null,
 )

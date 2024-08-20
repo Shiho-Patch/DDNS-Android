@@ -59,5 +59,17 @@ class MainViewModelTest {
         assertEquals(newSecret, viewModel.inputState.value.secret)
     }
 
-    // Add more tests for other functions as needed
+    @Test
+    fun `onHostUsernameChanged updates hostUsernameState`() {
+        val newUsername = "newusername"
+        viewModel.onHostUsernameChanged(newUsername)
+        assertEquals(newUsername, viewModel.inputState.value.username)
+    }
+
+    @Test
+    fun `onHostUrlChanged updates hostUrlState`() {
+        val newUrl = "newurl.com"
+        viewModel.onHostUrlChanged(newUrl)
+        assertEquals(newUrl, viewModel.inputState.value.url)
+    }
 }

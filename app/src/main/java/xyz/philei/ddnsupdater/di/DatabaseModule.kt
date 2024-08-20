@@ -24,7 +24,6 @@ object DatabaseModule {
         @ApplicationContext context: Context,
     ) = Room
         .databaseBuilder(context, HostDatabase::class.java, DATABASE_NAME)
-        .fallbackToDestructiveMigration() // this is for testing
         .build()
 
     @Singleton

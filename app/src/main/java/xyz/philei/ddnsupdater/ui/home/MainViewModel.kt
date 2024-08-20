@@ -79,33 +79,26 @@ class MainViewModel
             )
 
         fun validateInput() {
+            val provider = Providers.valueOf(_inputState.value.name) // Get the selected provider
+
             _validationState.value =
                 validationState.value.copy(
-                    domain = _inputState.value.domain.isNotEmpty(),
-                    secret = _inputState.value.secret.isNotEmpty(),
-                    username = _inputState.value.username.isNotEmpty(),
+                    domain = if (provider.domainRequired) _inputState.value.domain.isNotEmpty() else true,
+                    secret = if (provider.secretRequired) _inputState.value.secret.isNotEmpty() else true,
+                    username = if (provider.usernameRequired) _inputState.value.username.isNotEmpty() else true,
+                    url = if (provider.urlRequired) _inputState.value.url.isNotEmpty() else true,
                     name = _inputState.value.name.isNotEmpty()
                 )
 
-            when {
-                _inputState.value.name != Providers.CUSTOM.name &&
-                    validationState.value.domain &&
-                    validationState.value.username -> {
-                    _validationState.value = _validationState.value.copy(allRequired = true)
-                }
-                inputState.value.name == Providers.NOIP.name &&
-                    validationState.value.username -> {
-                    _validationState.value = _validationState.value.copy(allRequired = true)
-                }
-                validationState.value.domain &&
-                    validationState.value.username -> {
-                    _validationState.value =
-                        _validationState.value.copy(allRequired = true)
-                }
-                else -> {
-                    _validationState.value = _validationState.value.copy(allRequired = false)
-                }
-            }
+            _validationState.value =
+                _validationState.value.copy(
+                    allRequired =
+                        validationState.value.domain &&
+                            validationState.value.secret &&
+                            validationState.value.username &&
+                            validationState.value.url &&
+                            validationState.value.name
+                )
         }
 
         fun onHostNameChanged(newName: String) {
@@ -124,6 +117,10 @@ class MainViewModel
             _inputState.value = inputState.value.copy(username = newUsername)
         }
 
+        fun onHostUrlChanged(newUrl: String) {
+            _inputState.value = inputState.value.copy(url = newUrl)
+        }
+
         fun changeTheme(newTheme: Theme) {
             viewModelScope.launch {
                 userPreferencesRepository.changeTheme(newTheme) // Set the new theme directly
@@ -140,30 +137,10 @@ class MainViewModel
 
         private fun getDynamicColor(): Flow<Boolean?> = userPreferencesRepository.dynamicColor
 
-        // in-memory plaintext for testing
-        val duckDns =
-            HostSettings(
-                1,
-                "${Providers.DUCKDNS}",
-                "xyzphileiddnsupdater.duckdns.org",
-                "fa15bdfb-eaed-4faf-8971-47c264392868",
-                0
-            )
-
-        val nsupdate =
-            HostSettings(
-                2,
-                "${Providers.NSUPDATE}",
-                "xyzphileiddnsupdater.nsupdate.info",
-                "rVMK3ZfNUe",
-                0
-            )
-
         init {
             Log.d("MainViewModel", "ViewModel initialized")
             viewModelScope.launch {
                 try {
-                    initializeData()
                     getCurrentDeviceIp()
                     loadHostStatusData()
                     Log.d("MainViewModel", "Initialization successful")
@@ -182,11 +159,6 @@ class MainViewModel
         }
 
         var getAllHosts: Flow<List<HostSettings>> = hostRepository.getAllHosts()
-
-        private suspend fun initializeData() {
-            hostRepository.addHost(duckDns)
-            hostRepository.addHost(nsupdate)
-        }
 
         fun updateHost(hostSettings: HostSettings) {
             viewModelScope.launch {
@@ -246,12 +218,8 @@ class MainViewModel
                     }
                 try {
                     var status = hostRepository.getHostStatusById(host.id).firstOrNull()
-                    val reply =
-                        if (host.name != Providers.CUSTOM.toString()) {
-                            RetrofitClient.create(host).updateIp(buildUrl(host))
-                        } else {
-                            RetrofitClient.create(host).updateIp(host.username ?: "")
-                        }
+                    val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
+
                     Log.d("MainViewModel", "Reply: $reply")
 
                     if (status == null) {
@@ -385,6 +353,7 @@ data class InputState(
     val domain: String = "",
     val secret: String = "",
     val username: String = "",
+    val url: String = "",
 )
 
 data class ValidationState(
@@ -392,5 +361,6 @@ data class ValidationState(
     val domain: Boolean = true,
     val secret: Boolean = true,
     val username: Boolean = true,
+    val url: Boolean = true,
     val allRequired: Boolean = false,
 )

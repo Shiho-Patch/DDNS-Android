@@ -16,6 +16,12 @@ fun buildUrl(provider: HostSettings): String {
         Providers.NOIP.toString() -> {
             url = "https://${provider.username}:${provider.secret}@dynupdate.no-ip.com/nic/update?hostname=${provider.domain}"
         }
+        Providers.CUSTOM.toString() -> {
+            url = provider.url ?: ""
+        }
+        Providers.CLOUDFLARE.toString() -> {
+            url = provider.url ?: ""
+        }
     }
     return url
 }

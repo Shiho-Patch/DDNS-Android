@@ -151,18 +151,18 @@ fun AddEditHostScreen(
                         style = TextStyle(color = MaterialTheme.colorScheme.error)
                     )
                 }
-                UserNameField(
+                HostTextField(
                     label = stringResource(R.string.url),
-                    value = inputState.value.username,
+                    value = inputState.value.url,
                     onValueChanged = {
-                        viewModel.onHostUsernameChanged(it)
+                        viewModel.onHostUrlChanged(it)
                         viewModel.validateInput()
                     },
-                    isError = !validationState.value.username
+                    isError = !validationState.value.url
                 )
-                if (!validationState.value.username) {
+                if (!validationState.value.url) {
                     Text(
-                        text = "Username is required",
+                        text = "URL is required",
                         style = TextStyle(color = MaterialTheme.colorScheme.error)
                     )
                 }
@@ -292,6 +292,9 @@ fun AddHostButton(
                         status = 0L,
                         username =
                             viewModel.inputState.value.username
+                                .trim(),
+                        url =
+                            viewModel.inputState.value.url
                                 .trim()
                     )
                 )
@@ -311,6 +314,9 @@ fun AddHostButton(
                         status = 0L,
                         username =
                             viewModel.inputState.value.username
+                                .trim(),
+                        url =
+                            viewModel.inputState.value.url
                                 .trim()
                     )
                 )

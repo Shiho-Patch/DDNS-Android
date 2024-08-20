@@ -8,8 +8,8 @@ import xyz.philei.ddnsupdater.data.model.HostStatusLog
 
 @Database(
     entities = [HostSettings::class, HostStatus::class, HostStatusLog::class],
-    version = 6,
-    exportSchema = false
+    version = 7,
+    exportSchema = true
 )
 abstract class HostDatabase : RoomDatabase() {
     abstract fun hostSettingsDao(): HostSettingsDao

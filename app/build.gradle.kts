@@ -81,6 +81,7 @@ dependencies {
     // Persistence (Room)
     implementation(libs.androidx.room.ktx) // Kotlin extensions for Room
     implementation(libs.androidx.room.runtime) // Room persistence library
+    annotationProcessor(libs.androidx.room.compiler) // Room annotation processor
     kapt(libs.androidx.room.compiler) // Room annotation processor
 
     // DataStore
@@ -109,6 +110,9 @@ dependencies {
 
 kapt {
     correctErrorTypes = true
+    arguments {
+        arg("room.schemaLocation", "$projectDir/schemas")
+    }
 }
 
 // hilt {
