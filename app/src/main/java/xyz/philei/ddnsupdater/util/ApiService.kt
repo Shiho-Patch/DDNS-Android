@@ -2,7 +2,6 @@ package xyz.philei.ddnsupdater.util
 
 import retrofit2.http.Body
 import retrofit2.http.GET
-import retrofit2.http.PUT
 import retrofit2.http.Url
 import xyz.philei.ddnsupdater.data.model.CloudflareDnsRecord
 
@@ -17,7 +16,7 @@ interface ApiService {
         @Url url: String,
     ): String
 
-    @PUT
+    @GET
     suspend fun updateIpCloudflare(
         @Url url: String,
         @Body dnsRecord: CloudflareDnsRecord,

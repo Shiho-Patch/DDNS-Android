@@ -68,17 +68,22 @@ fun AddEditHostScreen(
             viewModel
                 .getHostById(id)
                 .collectAsState(
-                    initial = HostSettings(0, "", "", "", 0)
+                    initial = HostSettings(0, Providers.CUSTOM.toString(), "", "", 0)
                 ).value
         viewModel.onHostNameChanged(host.name)
         viewModel.onHostDomainChanged(host.domain)
         viewModel.onHostSecretChanged(host.secret)
         viewModel.onHostUsernameChanged(host.username ?: "")
+        viewModel.onHostZoneIdChanged(host.zoneId ?: "")
+        viewModel.onHostUsernameChanged(host.username ?: "")
+        viewModel.onHostUrlChanged(host.url ?: "")
     } else {
-        viewModel.onHostNameChanged("${Providers.CUSTOM}")
+        viewModel.onHostNameChanged(Providers.CUSTOM.toString())
         viewModel.onHostDomainChanged("")
         viewModel.onHostSecretChanged("")
+        viewModel.onHostZoneIdChanged("")
         viewModel.onHostUsernameChanged("")
+        viewModel.onHostUrlChanged("")
     }
 
     Scaffold(
@@ -96,7 +101,15 @@ fun AddEditHostScreen(
         modifier = Modifier.fillMaxSize(),
         contentColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        val provider by remember { derivedStateOf { Providers.valueOf(inputState.value.name) } } // Get the selected provider
+        val provider by remember {
+            if (Providers.entries.find { it.name.lowercase() == inputState.value.name.lowercase() } != null) {
+                derivedStateOf {
+                    Providers.valueOf(inputState.value.name)
+                }
+            } else {
+                derivedStateOf { Providers.CUSTOM }
+            }
+        }
 
         Column(
             modifier =
@@ -175,6 +188,20 @@ fun AddEditHostScreen(
                         style = TextStyle(color = MaterialTheme.colorScheme.error)
                     )
                 }
+            }
+            if (provider.zoneIdRequired) {
+                HostTextField(
+                    label = stringResource(R.string.zone_id),
+                    value = inputState.value.zoneId ?: "",
+                    onValueChanged = { viewModel.onHostZoneIdChanged(it) },
+                    isError = !validationState.value.zoneId
+                )
+            }
+            if (!validationState.value.zoneId) {
+                Text(
+                    text = "Zone ID is required",
+                    style = TextStyle(color = MaterialTheme.colorScheme.error)
+                )
             }
 
             AddHostButton(viewModel = viewModel, id = id, navController = navController, scope = scope)
@@ -305,6 +332,9 @@ fun AddHostButton(
                                 .trim(),
                         url =
                             viewModel.inputState.value.url
+                                .trim(),
+                        zoneId =
+                            viewModel.inputState.value.zoneId
                                 .trim()
                     )
                 )

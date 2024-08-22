@@ -3,9 +3,11 @@ package xyz.philei.ddnsupdater.util
 import android.util.Log
 import okhttp3.Authenticator
 import okhttp3.Credentials
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
@@ -41,7 +43,7 @@ object RetrofitClient {
             // basic auth domain/secret
             Log.d("RetrofitClient", "NSUPDATE")
             val authenticator =
-                Authenticator { route, response ->
+                Authenticator { _, response ->
                     val credential =
                         Credentials.basic(
                             host.domain,
@@ -57,7 +59,7 @@ object RetrofitClient {
             // basic auth username/secret
             Log.d("RetrofitClient", "NOIP")
             val authenticator =
-                Authenticator { route, response ->
+                Authenticator { _, response ->
                     val credential =
                         Credentials.basic(
                             host.username ?: "",
@@ -70,27 +72,33 @@ object RetrofitClient {
                 }
             httpClient.authenticator(authenticator)
         } else if (host.name == Providers.CLOUDFLARE.toString()) {
-            // Bearer token auth with API token
             Log.d("RetrofitClient", "CLOUDFLARE")
-            val authenticator =
-                Authenticator { _, response ->
-                    val credential = "Bearer ${host.domain}" // API Token as Bearer token
-                    response.request
-                        .newBuilder()
-                        .header("Authorization", credential)
-                        .header("Content-Type", "application/json")
-                        .header("X-Auth-Email", host.username ?: "") // Add X-Auth-Email header
-                        .header("X-Auth-Key", host.secret) // Add X-Auth-Key header
-                        .build()
+            val interceptor =
+                Interceptor { chain ->
+                    val request =
+                        chain
+                            .request()
+                            .newBuilder()
+                            .header("X-Auth-Email", host.username ?: "")
+                            .header("X-Auth-Key", host.secret)
+                            .build()
+                    chain.proceed(request)
                 }
-            httpClient.authenticator(authenticator)
+            httpClient.addInterceptor(interceptor)
         }
+
+        val converterFactory =
+            if (host.name == Providers.CLOUDFLARE.toString()) {
+                GsonConverterFactory.create()
+            } else {
+                ScalarsConverterFactory.create()
+            }
 
         val retrofit =
             Retrofit
                 .Builder()
                 .baseUrl(baseUrl)
-                .addConverterFactory(ScalarsConverterFactory.create())
+                .addConverterFactory(converterFactory)
                 .client(httpClient.build())
                 .build()
 

@@ -20,4 +20,6 @@ data class HostSettings(
     val username: String? = null,
     @ColumnInfo(name = "url")
     val url: String? = null,
+    @ColumnInfo(name = "zone_id")
+    val zoneId: String? = null,
 )

@@ -7,5 +7,5 @@ data class CloudflareDnsRecord(
     val type: String = "A",
     val comment: String? = null,
     val tags: List<String> = emptyList(),
-    val ttl: Int = 1,
+    val ttl: Int = 3600,
 )

@@ -20,7 +20,7 @@ fun buildUrl(provider: HostSettings): String {
             url = provider.url ?: ""
         }
         Providers.CLOUDFLARE.toString() -> {
-            url = provider.url ?: ""
+            url = "https://api.cloudflare.com/client/v4/zones/${provider.zoneId}/dns_records?name=${provider.domain}&type=A"
         }
     }
     return url

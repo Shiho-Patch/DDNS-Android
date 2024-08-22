@@ -72,7 +72,11 @@ fun SettingsScreen(
 
             // Other settings
             SettingSubheader(text = stringResource(R.string.other))
-            SettingItem(text = stringResource(R.string.enable_logging), isChecked = false, onCheckedChange = { /*TODO*/ })
+            SettingItem(
+                text = stringResource(R.string.enable_logging),
+                isChecked = false,
+                onCheckedChange = { /*TODO*/ }
+            )
 
             // Version information
             Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom

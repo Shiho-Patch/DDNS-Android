@@ -88,6 +88,7 @@ class MainViewModel
                     secret = if (provider.secretRequired) _inputState.value.secret.isNotEmpty() else true,
                     username = if (provider.usernameRequired) _inputState.value.username.isNotEmpty() else true,
                     url = if (provider.urlRequired) _inputState.value.url.isNotEmpty() else true,
+                    zoneId = if (provider.zoneIdRequired) _inputState.value.zoneId.isNotEmpty() else true,
                     name = _inputState.value.name.isNotEmpty()
                 )
 
@@ -98,6 +99,7 @@ class MainViewModel
                             validationState.value.secret &&
                             validationState.value.username &&
                             validationState.value.url &&
+                            validationState.value.zoneId &&
                             validationState.value.name
                 )
         }
@@ -120,6 +122,10 @@ class MainViewModel
 
         fun onHostUrlChanged(newUrl: String) {
             _inputState.value = inputState.value.copy(url = newUrl)
+        }
+
+        fun onHostZoneIdChanged(newZoneId: String) {
+            _inputState.value = inputState.value.copy(zoneId = newZoneId)
         }
 
         fun changeTheme(newTheme: Theme) {
@@ -213,7 +219,8 @@ class MainViewModel
                     var status = hostRepository.getHostStatusById(host.id).firstOrNull()
                     val reply =
                         if (host.name == Providers.CLOUDFLARE.toString()) {
-                            val comment = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                            val comment =
+                                null // LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
                             val dnsRecord =
                                 CloudflareDnsRecord(content = RetrofitClient.create().getIp("https://api.ipify.org"), comment = comment)
                             RetrofitClient.create(host).updateIpCloudflare(buildUrl(host), dnsRecord)
@@ -355,6 +362,7 @@ data class InputState(
     val secret: String = "",
     val username: String = "",
     val url: String = "",
+    val zoneId: String = "",
 )
 
 data class ValidationState(
@@ -363,5 +371,6 @@ data class ValidationState(
     val secret: Boolean = true,
     val username: Boolean = true,
     val url: Boolean = true,
+    val zoneId: Boolean = true,
     val allRequired: Boolean = false,
 )

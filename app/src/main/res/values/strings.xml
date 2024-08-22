@@ -11,7 +11,7 @@
     <string name="dark_mode">Dark mode</string>
     <string name="use_dynamic_colors_material_you">Use dynamic colors (Material You)</string>
     <string name="other">Other</string>
-    <string name="enable_logging">Enable logging</string>
+    <string name="enable_logging">Enable logging (coming soon)</string>
     <string name="tools">Tools</string>
     <string name="tap_to_get_current_ip">Tap to get current IP</string>
     <string name="host_name">"Host Name: "</string>
@@ -27,4 +27,5 @@
     <string name="ok">OK</string>
     <string name="username">Username\n</string>
     <string name="url">URL</string>
+    <string name="zone_id">Zone ID\n</string>
 </resources>
