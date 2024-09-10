@@ -5,28 +5,23 @@ on:
   push:
     branches:
       - master
-  pull_request:
-    branches:
-      - master
 
-jobs:
-  build:
-    steps:
-      - name: Checkout code
-        uses: git@v4  # Default git checkout step in Woodpecker
+steps:
+  - name: Checkout code
+    uses: git@v4
 
-      - name: Set up JDK 17
-        image: actions/setup-java@v3  # Woodpecker supports using existing images
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: gradle  # Cache strategy can be directly defined
+  - name: Set up JDK 17
+    image: actions/setup-java@v3
+    with:
+      java-version: '17'
+      distribution: 'temurin'
+      cache: gradle
 
-      - name: Set up Android SDK
-        image: android-actions/setup-android@v3  # Another image for Android setup
+  - name: Set up Android SDK
+    image: android-actions/setup-android@v3
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew  # Run command remains the same
+  - name: Grant execute permission for gradlew
+    run: chmod +x gradlew
 
-      - name: Build with Gradle
-        run: ./gradlew buildname: Android CI  # Run command remains the same
+  - name: Build with Gradle
+    run: ./gradlew buildname: Android CI
