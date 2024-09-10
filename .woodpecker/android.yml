@@ -1,29 +1,32 @@
-name: Android CI
+workflow:
+  name: Build Android App (CI)
 
 on:
   push:
-    branches: [ "master" ]
+    branches:
+      - master
   pull_request:
-    branches: [ "master" ]
+    branches:
+      - master
 
 jobs:
   build:
-
-    runs-on: ubuntu-22.04
-
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up JDK 17
-      uses: https://github.com/actions/setup-java@v3
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: gradle
-    
-    - name: Set up Android SDK
-      uses: https://github.com/android-actions/setup-android@v3
+      - name: Checkout code
+        uses: git@v4  # Default git checkout step in Woodpecker
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
-    - name: Build with Gradle
-      run: ./gradlew build
+      - name: Set up JDK 17
+        image: actions/setup-java@v3  # Woodpecker supports using existing images
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle  # Cache strategy can be directly defined
+
+      - name: Set up Android SDK
+        image: android-actions/setup-android@v3  # Another image for Android setup
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew  # Run command remains the same
+
+      - name: Build with Gradle
+        run: ./gradlew buildname: Android CI  # Run command remains the same
