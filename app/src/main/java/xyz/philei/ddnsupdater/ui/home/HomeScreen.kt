@@ -182,7 +182,8 @@ fun ProviderListItem(
                     )
                     HostActions(
                         onEditClick = onEditClick,
-                        onDeleteClick = onDeleteClick
+                        onDeleteClick = onDeleteClick,
+                        host = host
                     )
                 }
 
@@ -293,6 +294,7 @@ fun ProviderListItem(
 
 @Composable
 fun HostActions(
+    host: HostSettings,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {

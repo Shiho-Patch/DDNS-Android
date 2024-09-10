@@ -1,8 +1,8 @@
 package xyz.philei.ddnsupdater.ui.home
 
 import android.content.Context
+import android.util.Log
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,29 +13,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -51,6 +44,7 @@ import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.ui.common.AppBarView
+import xyz.philei.ddnsupdater.ui.common.ProviderSelectionButton
 
 @Composable
 fun AddEditHostScreen(
@@ -68,8 +62,9 @@ fun AddEditHostScreen(
             viewModel
                 .getHostById(id)
                 .collectAsState(
-                    initial = HostSettings(0, "", "", "", 0)
+                    initial = HostSettings(0, "${Providers.CUSTOM}", "", "", 0)
                 ).value
+        Log.d("AddEditHostScreen", "Host: $host")
         viewModel.onHostNameChanged(host.name)
         viewModel.onHostDomainChanged(host.domain)
         viewModel.onHostSecretChanged(host.secret)
@@ -115,7 +110,10 @@ fun AddEditHostScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            ProviderSelectionButton(viewModel = viewModel)
+            ProviderSelectionButton(
+                viewModel = viewModel,
+                selectedProvider = provider
+            )
             Spacer(modifier = Modifier.height(10.dp))
 
             if (provider.domainRequired && provider.secretRequired) {
@@ -178,53 +176,6 @@ fun AddEditHostScreen(
             }
 
             AddHostButton(viewModel = viewModel, id = id, navController = navController, scope = scope)
-        }
-    }
-}
-
-/** Provider selection button */
-@Composable
-fun ProviderSelectionButton(viewModel: MainViewModel) {
-    var selectedProvider by remember { mutableStateOf(Providers.CUSTOM) }
-    var expanded by remember { mutableStateOf(false) }
-
-    // this is needed to update the provider when the user changes it
-    LaunchedEffect(viewModel.inputState) {
-        // Observe changes to hostNameState
-        selectedProvider = Providers.entries.find {
-            it.name.lowercase() ==
-                viewModel.inputState.value.name
-                    .lowercase()
-        } ?: Providers.CUSTOM
-    }
-
-    OutlinedButton(
-        onClick = { expanded = true },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(all = 8.dp),
-        shape = RoundedCornerShape(4.dp),
-        border = BorderStroke(1.dp, Color.Gray)
-    ) {
-        Text(
-            text = selectedProvider.displayName,
-            style = TextStyle(fontSize = 18.sp)
-        )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            Providers.entries.forEach { provider ->
-                DropdownMenuItem(
-                    text = { Text(provider.displayName) },
-                    onClick = {
-                        selectedProvider = provider
-                        expanded = false
-                        viewModel.onHostNameChanged(provider.name)
-                    }
-                )
-            }
         }
     }
 }
