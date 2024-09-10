@@ -1,35 +1,27 @@
-pipelines:
-  - name: Build Android App
+steps:
+  - git@v4:  # Checkout the code
 
-    on:
-      push:
-        branches:
-          - main
+  - name: Set up JDK 17
+    image: actions/setup-java@v3
+    with:
+      java-version: '17'
+      distribution: 'temurin'
+      cache: gradle
 
-    steps:
-      - git@v4:  # Checkout the code
+  - name: Set up Android SDK
+    image: android-actions/setup-android@v3
+    with:
+      android-version: 33
+      components: build-tools;platform-tools;sdk-tools
 
-      - name: Set up JDK 17
-        image: actions/setup-java@v3
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: gradle
+  - name: Build the app
+    commands:
+      - ./gradlew clean build
 
-      - name: Set up Android SDK
-        image: android-actions/setup-android@v3
-        with:
-          android-version: 33
-          components: build-tools;platform-tools;sdk-tools
+  - name: Run unit tests
+    commands:
+      - ./gradlew test
 
-      - name: Build the app
-        commands:
-          - ./gradlew clean build
-
-      - name: Run unit tests
-        commands:
-          - ./gradlew test
-
-      - name: Run lint analysis
-        commands:
-          - ./gradlew lint
+  - name: Run lint analysis
+    commands:
+      - ./gradlew lint
