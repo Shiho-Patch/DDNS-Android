@@ -1,16 +1,13 @@
 pipelines:
-  - name: Build Android App (CI)
+  - name: Build Android App
 
     on:
       push:
         branches:
-          - master
-      pull_request:
-        branches:
-          - master
+          - main
 
     steps:
-      - git@v4:
+      - git@v4:  # Checkout the code
 
       - name: Set up JDK 17
         image: actions/setup-java@v3
@@ -21,11 +18,18 @@ pipelines:
 
       - name: Set up Android SDK
         image: android-actions/setup-android@v3
+        with:
+          android-version: 33
+          components: build-tools;platform-tools;sdk-tools
 
-      - name: Grant execute permission for gradlew
+      - name: Build the app
         commands:
-          - chmod +x gradlew
+          - ./gradlew clean build
 
-      - name: Build with Gradle
+      - name: Run unit tests
         commands:
-          - ./gradlew buildname: Android CI
+          - ./gradlew test
+
+      - name: Run lint analysis
+        commands:
+          - ./gradlew lint
