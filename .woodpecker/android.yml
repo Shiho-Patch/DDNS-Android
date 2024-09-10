@@ -1,27 +1,31 @@
-workflow:
-  name: Build Android App (CI)
+pipelines:
+  - name: Build Android App (CI)
 
-on:
-  push:
-    branches:
-      - master
+    on:
+      push:
+        branches:
+          - master
+      pull_request:
+        branches:
+          - master
 
-steps:
-  - name: Checkout code
-    uses: git@v4
+    steps:
+      - git@v4:
 
-  - name: Set up JDK 17
-    image: actions/setup-java@v3
-    with:
-      java-version: '17'
-      distribution: 'temurin'
-      cache: gradle
+      - name: Set up JDK 17
+        image: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
 
-  - name: Set up Android SDK
-    image: android-actions/setup-android@v3
+      - name: Set up Android SDK
+        image: android-actions/setup-android@v3
 
-  - name: Grant execute permission for gradlew
-    run: chmod +x gradlew
+      - name: Grant execute permission for gradlew
+        commands:
+          - chmod +x gradlew
 
-  - name: Build with Gradle
-    run: ./gradlew buildname: Android CI
+      - name: Build with Gradle
+        commands:
+          - ./gradlew buildname: Android CI
