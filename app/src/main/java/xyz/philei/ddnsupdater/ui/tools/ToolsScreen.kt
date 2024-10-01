@@ -31,7 +31,6 @@ import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
-import xyz.philei.ddnsupdater.data.model.TxtRecord
 import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
@@ -66,18 +65,19 @@ fun HostsScreen(
             ) {
                 HostSelectionButton(
                     viewModel = mainViewModel,
-                    selectedHost = selectedHost!!,
+                    selectedHost = selectedHost,
                     onHostSelected = { host ->
                         selectedHost = host
                     }
                 )
 
                 RecordListItem(
-                    txtRecord = TxtRecord(3, "test"),
+                    mainViewModel = mainViewModel,
                     onEditClicked = { },
                     onDeleteClicked = { },
-                    onUpdateClicked = { },
-                    provider = Providers.valueOf(selectedHost!!.name)
+                    onUpdateClicked = { mainViewModel.getDnsRecords(selectedHost!!.domain, selectedHost!!.id) },
+                    provider = Providers.valueOf(selectedHost!!.name),
+                    selectedHost = selectedHost
                 )
             }
         } else {
@@ -129,17 +129,25 @@ fun HostSelectionButton(
 @Composable
 fun RecordListItem(
     provider: Providers,
-    txtRecord: TxtRecord,
+    mainViewModel: MainViewModel,
+    selectedHost: HostSettings?,
     onEditClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
     onUpdateClicked: () -> Unit,
 ) {
+    val dnsRecordState by mainViewModel.dnsRecordState.collectAsState() // Observe state changes
+    val dnsRecord = dnsRecordState.hostDnsRecords[selectedHost!!.id] // Access records
+
+    val aRecordState = dnsRecord?.aRecords?.firstOrNull()?.record ?: "No A Record"
+    val aaaaRecordState = dnsRecord?.aaaaRecords?.firstOrNull()?.record ?: "No AAAA Record"
+    val txtRecordState = dnsRecord?.txtRecords?.firstOrNull()?.record ?: "No TXT Record"
+
     Card(
         modifier =
             Modifier
                 .padding(8.dp)
                 .fillMaxSize(),
-        onClick = onEditClicked
+        onClick = onUpdateClicked
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -149,7 +157,10 @@ fun RecordListItem(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = txtRecord.text,
+                text =
+                    "A Record: $aRecordState \n" +
+                        "AAAA Record: $aaaaRecordState \n" +
+                        "TXT Record: $txtRecordState",
                 style = MaterialTheme.typography.titleMedium
             )
         }

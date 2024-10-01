@@ -6,6 +6,7 @@ import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
@@ -95,5 +96,31 @@ object RetrofitClient {
                 .build()
 
         return retrofit.create(ApiService::class.java)
+    }
+
+    // Retrofit client to query DNS records
+    fun createDnsRecordApiService(): DnsRecordApiService {
+        val httpClient =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(logging)
+                .addInterceptor { chain ->
+                    val originalRequest = chain.request()
+                    val requestWithHeader =
+                        originalRequest
+                            .newBuilder()
+                            .header("accept", "application/dns-json")
+                            .build()
+                    chain.proceed(requestWithHeader)
+                }.build()
+        val retrofit =
+            Retrofit
+                .Builder()
+                .baseUrl("https://cloudflare-dns.com/") // Cloudflare DNS API endpoint
+                .addConverterFactory(GsonConverterFactory.create())
+                .client(httpClient)
+                .build()
+
+        return retrofit.create(DnsRecordApiService::class.java)
     }
 }

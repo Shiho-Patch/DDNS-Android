@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,12 +16,14 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.data.model.CloudflareDnsRecord
+import xyz.philei.ddnsupdater.data.model.DnsRecord
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
+import xyz.philei.ddnsupdater.util.DnsRecordJson
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.buildUrl
 import xyz.philei.ddnsupdater.util.resolveIpAddress
@@ -65,6 +68,17 @@ class MainViewModel
         private val _validationState = MutableStateFlow(ValidationState())
         val validationState: StateFlow<ValidationState> = _validationState
 
+    /*
+     * DNS Record State
+     * This state holds the DNS record for the host.
+     * It is used to update the UI accordingly.
+     */
+        private val _dnsRecordState = MutableStateFlow(DnsRecordState(emptyMap()))
+        val dnsRecordState: StateFlow<DnsRecordState> = _dnsRecordState
+
+    /*
+        Theme State
+     */
         val theme: StateFlow<Theme?> =
             getTheme().stateIn(
                 viewModelScope,
@@ -327,6 +341,62 @@ class MainViewModel
             }
         }
 
+        // Extension function to convert DnsRecordJson to DnsRecord
+        private fun DnsRecordJson.toDnsRecord(): DnsRecord = DnsRecord(type, record, ttl)
+
+        // Query DNS records
+        fun getDnsRecords(
+            hostname: String,
+            hostId: Long,
+        ) {
+            viewModelScope.launch {
+                try {
+                    // Fetch records concurrently using async
+                    val aRecordsDeferred =
+                        async {
+                            val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, "A")
+                            if (response.answer != null) {
+                                response.answer.filter { it.type == 1 }.map { it.toDnsRecord() }
+                            } else {
+                                emptyList()
+                            }
+                        }
+                    val aaaaRecordsDeferred =
+                        async {
+                            val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, "AAAA")
+                            if (response.answer != null) {
+                                response.answer.filter { it.type == 28 }.map { it.toDnsRecord() }
+                            } else {
+                                emptyList()
+                            }
+                        }
+                    val txtRecordsDeferred =
+                        async {
+                            val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, "TXT")
+                            if (response.answer != null) {
+                                response.answer.filter { it.type == 16 }.map { it.toDnsRecord() }
+                            } else {
+                                emptyList()
+                            }
+                        }
+
+                    // Await results and update state
+                    val aRecords = aRecordsDeferred.await()
+                    val aaaaRecords = aaaaRecordsDeferred.await()
+                    val txtRecords = txtRecordsDeferred.await()
+
+                    val hostDnsRecords = HostDnsRecords(hostId, aRecords, aaaaRecords, txtRecords)
+                    _dnsRecordState.value =
+                        DnsRecordState(
+                            hostDnsRecords = dnsRecordState.value.hostDnsRecords + (hostId to hostDnsRecords)
+                        )
+                } catch (e: Exception) {
+                    // Handle error
+                    Log.e("MainViewModel", "Error getting DNS records: ${e.message}")
+                }
+            }
+        }
+
         fun updateAllHosts() {
             viewModelScope.launch {
                 try {
@@ -364,4 +434,15 @@ data class ValidationState(
     val username: Boolean = true,
     val url: Boolean = true,
     val allRequired: Boolean = false,
+)
+
+data class HostDnsRecords(
+    val hostId: Long,
+    val aRecords: List<DnsRecord> = emptyList(),
+    val aaaaRecords: List<DnsRecord> = emptyList(),
+    val txtRecords: List<DnsRecord> = emptyList(),
+)
+
+data class DnsRecordState(
+    val hostDnsRecords: Map<Long, HostDnsRecords> = emptyMap(),
 )
