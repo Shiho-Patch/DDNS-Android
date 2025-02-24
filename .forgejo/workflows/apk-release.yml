@@ -3,7 +3,7 @@ name: Build & Publish Release APK
 on:
   push:
     tags:
-      - '*'
+      - 'v*'
 
 jobs:
   Gradle:
@@ -12,13 +12,16 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-      
-    - name: Setup JDK
+
+    - name: Set up JDK 17
       uses: https://github.com/actions/setup-java@v3
       with:
         java-version: '17'
         distribution: 'temurin'
         cache: gradle
+    
+    - name: Set up Android SDK
+      uses: https://github.com/android-actions/setup-android@v3
 
     - name: Make Gradle executable
       run: chmod +x ./gradlew
