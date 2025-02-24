@@ -27,4 +27,6 @@
     <string name="ok">OK</string>
     <string name="username">Username\n</string>
     <string name="url">URL</string>
+    <string name="update_all_hosts">Update all</string>
+    <string name="add_new_host">Add new host</string>
 </resources>

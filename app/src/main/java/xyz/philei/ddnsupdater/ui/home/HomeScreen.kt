@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
@@ -400,6 +401,25 @@ fun MultiFab(
         // AnimatedVisibility for the "Update all hosts" FAB
         AnimatedVisibility(visible = isFabExpanded) {
             Row(modifier = Modifier.padding(bottom = 8.dp)) {
+                Card(
+                    modifier =
+                        Modifier
+                            .padding(all = 8.dp)
+                            .align(
+                                Alignment.CenterVertically
+                            ),
+                    shape = MaterialTheme.shapes.small,
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer
+                        )
+                ) {
+                    Text(
+                        text = stringResource(R.string.update_all_hosts),
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp),
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
                 SmallFloatingActionButton(
                     onClick = {
                         onUpdateAllHosts()
@@ -416,6 +436,25 @@ fun MultiFab(
         // AnimatedVisibility for the "Add new host" FAB
         AnimatedVisibility(visible = isFabExpanded) {
             Row(modifier = Modifier.padding(bottom = 8.dp)) {
+                Card(
+                    modifier =
+                        Modifier
+                            .padding(all = 8.dp)
+                            .align(
+                                Alignment.CenterVertically
+                            ),
+                    shape = MaterialTheme.shapes.small,
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer
+                        )
+                ) {
+                    Text(
+                        text = stringResource(R.string.add_new_host),
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp),
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
                 SmallFloatingActionButton(
                     onClick = {
                         onAddNewHost()
