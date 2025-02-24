@@ -4,12 +4,3 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.android) apply false
     alias(libs.plugins.compose.compiler) apply false
 }
-
-// allprojects {
-//    gradle.projectsEvaluated {
-//
-//        tasks.withType<JavaCompile> {
-//            options.compilerArgs.addAll(arrayOf("-parameters", "-Xlint:deprecation"))
-//        }
-//    }
-// }

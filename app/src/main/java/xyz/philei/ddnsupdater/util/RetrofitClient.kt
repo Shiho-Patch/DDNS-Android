@@ -70,21 +70,6 @@ object RetrofitClient {
                         .build()
                 }
             httpClient.authenticator(authenticator)
-        } else if (host.name == Providers.CLOUDFLARE.toString()) {
-            // Bearer token auth with API token
-            Log.d("RetrofitClient", "CLOUDFLARE")
-            val authenticator =
-                Authenticator { _, response ->
-                    val credential = "Bearer ${host.domain}" // API Token as Bearer token
-                    response.request
-                        .newBuilder()
-                        .header("Authorization", credential)
-                        .header("Content-Type", "application/json")
-                        .header("X-Auth-Email", host.username ?: "") // Add X-Auth-Email header
-                        .header("X-Auth-Key", host.secret) // Add X-Auth-Key header
-                        .build()
-                }
-            httpClient.authenticator(authenticator)
         }
 
         val retrofit =

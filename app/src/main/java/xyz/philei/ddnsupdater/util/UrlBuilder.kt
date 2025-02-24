@@ -19,9 +19,6 @@ fun buildUrl(provider: HostSettings): String {
         Providers.CUSTOM.toString() -> {
             url = provider.url ?: ""
         }
-        Providers.CLOUDFLARE.toString() -> {
-            url = provider.url ?: ""
-        }
     }
     return url
 }

@@ -14,7 +14,7 @@ android {
         minSdk = 30
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.1-beta1"
+        versionName = "0.1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -60,11 +60,8 @@ dependencies {
     implementation(libs.converter.gson) // Gson converter for Retrofit (if using JSON)
     implementation(libs.minidns.hla) // MiniDNS library (assuming for DNS resolution)
 
-    // AndroidX Core
-    implementation(libs.androidx.core.ktx)
-    // Kotlin extensions for AndroidX
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    // Lifecycle runtime Kotlin extensions
+    implementation(libs.androidx.core.ktx) // AndroidX Core
+    implementation(libs.androidx.lifecycle.runtime.ktx) // Lifecycle runtime Kotlin extensions
     implementation(libs.androidx.activity.compose) // Activity integration with Compose
 
     // Jetpack Compose
@@ -85,11 +82,6 @@ dependencies {
 
     // DataStore
     implementation(libs.androidx.datastore.preferences) // Preferences DataStore library
-
-    // Dependency Injection (Hilt)
-//    implementation(libs.hilt.android) // Hilt for Android dependency injection
-//    kapt(libs.hilt.android.compiler) // Hilt annotation processor
-//    kapt(libs.androidx.hilt.compiler) // Hilt compiler for AndroidX
 
     // Dependency Injection (Koin)
     implementation(project.dependencies.platform(libs.koin.bom))
@@ -115,8 +107,7 @@ dependencies {
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.kotlinx.coroutines.test)
-//    testImplementation(libs.hilt.android.testing)
-//    kaptTest(libs.hilt.android.compiler)
+
     // Koin Test features
     testImplementation(libs.koin.test)
     // Koin for JUnit 4
