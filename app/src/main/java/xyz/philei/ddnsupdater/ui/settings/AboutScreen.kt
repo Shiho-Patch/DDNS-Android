@@ -61,7 +61,7 @@ fun AboutScreen(onDismiss: () -> Unit) {
                 AboutItem(
                     title = stringResource(R.string.author),
                     content = stringResource(R.string.author_name),
-                    onClick = { openUrl(context, authorWebsiteUrl) }
+                    onClick = { }
                 )
             }
         },
