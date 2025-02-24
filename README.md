@@ -28,7 +28,7 @@ More may be added in the future.
 
 ## Screenshots
 
-<img alt="Screenshot_20250224_172503.png" src="Screenshot_20250224_172503.png"/> <img alt="Screenshot_20250224_173313.png" src="Screenshot_20250224_173313.png"/>
+<img alt="screenshot of main screen" src="screenshots/img.png"/> <img alt="screenshot of tools screen" src="screenshots/img_1.png"/>
 
 ## Building and Running
 
