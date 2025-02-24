@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.android.annotation.KoinViewModel
-import xyz.philei.ddnsupdater.data.model.CloudflareDnsRecord
 import xyz.philei.ddnsupdater.data.model.DnsRecord
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
@@ -223,15 +222,7 @@ class MainViewModel
                     }
                 try {
                     var status = hostRepository.getHostStatusById(host.id).firstOrNull()
-                    val reply =
-                        if (host.name == Providers.CLOUDFLARE.toString()) {
-                            val comment = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-                            val dnsRecord =
-                                CloudflareDnsRecord(content = RetrofitClient.create().getIp("https://api.ipify.org"), comment = comment)
-                            RetrofitClient.create(host).updateIpCloudflare(buildUrl(host), dnsRecord)
-                        } else {
-                            RetrofitClient.create(host).updateIp(buildUrl(host))
-                        }
+                    val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
 
                     Log.d("MainViewModel", "Reply: $reply")
 

@@ -10,7 +10,6 @@ enum class Providers(
     DUCKDNS("Duck DNS", false, true, true, false),
     NSUPDATE("nsupdate.info", false, true, true, false),
     OPENDNS("OpenDNS", false, true, true, false),
-    CLOUDFLARE("Cloudflare", true, true, true, true),
     NOIP("No-IP", true, true, true, false),
     CUSTOM("Custom", false, true, false, true),
 }
