@@ -29,7 +29,7 @@ fun AboutScreen(onDismiss: () -> Unit) {
     val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
     val appVersion = packageInfo.versionName
     val repoUrl = stringResource(R.string.repo)
-    // val authorWebsiteUrl = stringResource(R.string.author_website)
+    val authorWebsiteUrl = stringResource(R.string.author_website)
 
     AlertDialog(
         onDismissRequest = onDismiss,
