@@ -1,15 +1,13 @@
 package xyz.philei.ddnsupdater.ui.tools
 
 import androidx.lifecycle.ViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
+import org.koin.android.annotation.KoinViewModel
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.repository.HostRepository
-import javax.inject.Inject
 
-@HiltViewModel
+@KoinViewModel
 class ToolsViewModel
-    @Inject
     constructor(
         private val hostRepository: HostRepository,
     ) : ViewModel() {

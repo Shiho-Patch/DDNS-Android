@@ -5,16 +5,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import org.koin.android.annotation.KoinViewModel
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.repository.HostSettingsDao
-import javax.inject.Inject
 
-@HiltViewModel
+@KoinViewModel
 class HostViewModel
-    @Inject
     constructor(
         private val hostSettingsDao: HostSettingsDao,
     ) : ViewModel() {

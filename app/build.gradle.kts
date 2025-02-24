@@ -1,19 +1,18 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
-    id("kotlin-kapt")
-    id("com.google.dagger.hilt.android")
-//    id("dagger.hilt.android.plugin")
+    alias(libs.plugins.compose.compiler)
+    id("com.google.devtools.ksp") version "2.1.0-1.0.29"
 }
 
 android {
     namespace = "xyz.philei.ddnsupdater"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "xyz.philei.ddnsupdater"
         minSdk = 30
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "0.1.1-beta1"
 
@@ -82,15 +81,28 @@ dependencies {
     implementation(libs.androidx.room.ktx) // Kotlin extensions for Room
     implementation(libs.androidx.room.runtime) // Room persistence library
     annotationProcessor(libs.androidx.room.compiler) // Room annotation processor
-    kapt(libs.androidx.room.compiler) // Room annotation processor
+    ksp(libs.androidx.room.compiler) // Room annotation processor
 
     // DataStore
     implementation(libs.androidx.datastore.preferences) // Preferences DataStore library
 
     // Dependency Injection (Hilt)
-    implementation("com.google.dagger:hilt-android:2.51.1") // Hilt for Android dependency injection
-    kapt("com.google.dagger:hilt-android-compiler:2.51.1") // Hilt annotation processor
-    kapt("androidx.hilt:hilt-compiler:1.2.0") // Hilt compiler for AndroidX
+//    implementation(libs.hilt.android) // Hilt for Android dependency injection
+//    kapt(libs.hilt.android.compiler) // Hilt annotation processor
+//    kapt(libs.androidx.hilt.compiler) // Hilt compiler for AndroidX
+
+    // Dependency Injection (Koin)
+    implementation(project.dependencies.platform(libs.koin.bom))
+    implementation(project.dependencies.platform(libs.koin.annotations.bom))
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    implementation(libs.koin.android)
+    implementation(libs.koin.annotations)
+    implementation(libs.koin.androidx.compose)
+    implementation(libs.koin.androidx.compose.navigation)
+    // Koin Annotations KSP Compiler
+    implementation(libs.koin.ksp.compiler)
+    ksp(libs.koin.ksp.compiler)
 
     // Testing
     testImplementation(libs.junit) // JUnit for unit testing
@@ -100,21 +112,13 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4) // Compose UI testing with JUnit4
     debugImplementation(libs.androidx.ui.tooling) // Compose UI tooling for debugging
     debugImplementation(libs.androidx.ui.test.manifest) // Compose UI test manifest
-    testImplementation("org.mockito:mockito-core:5.12.0")
-    testImplementation("org.mockito.kotlin:mockito-kotlin:5.0.0")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.1")
-    testImplementation("com.google.dagger:hilt-android-testing:2.51.1")
-    kaptTest("com.google.dagger:hilt-android-compiler:2.51.1")
-    // testImplementation("io.mockk:mockk:1.13.11")
+    testImplementation(libs.mockito.core)
+    testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.kotlinx.coroutines.test)
+//    testImplementation(libs.hilt.android.testing)
+//    kaptTest(libs.hilt.android.compiler)
+    // Koin Test features
+    testImplementation(libs.koin.test)
+    // Koin for JUnit 4
+    testImplementation(libs.koin.test.junit4)
 }
-
-kapt {
-    correctErrorTypes = true
-    arguments {
-        arg("room.schemaLocation", "$projectDir/schemas")
-    }
-}
-
-// hilt {
-//    enableAggregatingTask = true
-// }

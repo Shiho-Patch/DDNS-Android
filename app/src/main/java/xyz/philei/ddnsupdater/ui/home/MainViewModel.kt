@@ -5,7 +5,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.koin.android.annotation.KoinViewModel
 import xyz.philei.ddnsupdater.data.model.CloudflareDnsRecord
 import xyz.philei.ddnsupdater.data.model.DnsRecord
 import xyz.philei.ddnsupdater.data.model.HostSettings
@@ -29,11 +29,9 @@ import xyz.philei.ddnsupdater.util.buildUrl
 import xyz.philei.ddnsupdater.util.resolveIpAddress
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import javax.inject.Inject
 
-@HiltViewModel
+@KoinViewModel
 class MainViewModel
-    @Inject
     constructor(
         private val hostRepository: HostRepository,
         private val userPreferencesRepository: UserPreferencesRepository,

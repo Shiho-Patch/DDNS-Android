@@ -2,44 +2,33 @@ package xyz.philei.ddnsupdater.di
 
 import android.content.Context
 import androidx.room.Room
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Single
 import xyz.philei.ddnsupdater.data.repository.HostDatabase
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.HostSettingsDao
 import xyz.philei.ddnsupdater.data.repository.HostStatusDao
 import xyz.philei.ddnsupdater.data.repository.HostStatusLogDao
 import xyz.philei.ddnsupdater.util.Constants.DATABASE_NAME
-import javax.inject.Singleton
 
 @Module
-@InstallIn(SingletonComponent::class)
 object DatabaseModule {
-    @Singleton
-    @Provides
-    fun provideDatabase(
-        @ApplicationContext context: Context,
-    ) = Room
-        .databaseBuilder(context, HostDatabase::class.java, DATABASE_NAME)
-        .build()
+    @Single
+    fun provideDatabase(context: Context) =
+        Room
+            .databaseBuilder(context, HostDatabase::class.java, DATABASE_NAME)
+            .build()
 
-    @Singleton
-    @Provides
+    @Single
     fun provideHostSettingsDao(database: HostDatabase) = database.hostSettingsDao()
 
-    @Singleton
-    @Provides
+    @Single
     fun provideHostStatusDao(database: HostDatabase) = database.hostStatusDao()
 
-    @Singleton
-    @Provides
+    @Single
     fun provideHostStatusLogDao(database: HostDatabase) = database.hostStatusLogDao()
 
-    @Singleton
-    @Provides
+    @Single
     fun provideHostRepository(
         hostSettingsDao: HostSettingsDao,
         hostStatusDao: HostStatusDao,
