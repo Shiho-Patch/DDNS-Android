@@ -1,6 +1,5 @@
 package xyz.philei.ddnsupdater.ui.home
 
-import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -15,7 +14,6 @@ import org.mockito.kotlin.mock
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
 
-@HiltAndroidTest
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
     private lateinit var viewModel: MainViewModel
