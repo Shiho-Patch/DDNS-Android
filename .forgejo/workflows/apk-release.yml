@@ -27,10 +27,10 @@ jobs:
       run: chmod +x ./gradlew
 
     - name: Prepare keystore
-      run: echo $KEYSTORE_FILE | base64 -d > my.keystore
+      run: echo $KEYSTORE_FILE | base64 -d > my.keystore && echo $KEYSTORE_FILE
 
     - name: Build Release APK
-      run: ./gradlew assembleRelease
+      run: ./gradlew assembleRelease --no-daemon
         -Pandroid.injected.signing.store.file=$(pwd)/my.keystore
         -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }}
         -Pandroid.injected.signing.key.alias=$KEY_ALIAS
