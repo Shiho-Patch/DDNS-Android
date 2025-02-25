@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
+import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
@@ -50,6 +53,7 @@ fun HostsScreen(
     ) {
         val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
         var selectedHost by remember { mutableStateOf<HostSettings?>(null) }
+        var selectedTool by remember { mutableStateOf(Tools.DNS_RECORDS) }
 
         // Handle empty state
         if (configuredHosts.value.isNotEmpty()) {
@@ -70,15 +74,33 @@ fun HostsScreen(
                         selectedHost = host
                     }
                 )
-
-                RecordListItem(
-                    mainViewModel = mainViewModel,
-                    onEditClicked = { },
-                    onDeleteClicked = { },
-                    onUpdateClicked = { mainViewModel.getDnsRecords(selectedHost!!.domain, selectedHost!!.id) },
-                    provider = Providers.valueOf(selectedHost!!.name),
-                    selectedHost = selectedHost
+                ToolSelectionButton(
+                    selectedTool = selectedTool,
+                    onToolSelected = { tool ->
+                        selectedTool = tool
+                    }
                 )
+
+                if (selectedTool == Tools.DNS_RECORDS) {
+                    RecordListItem(
+                        mainViewModel = mainViewModel,
+                        onEditClicked = { },
+                        onDeleteClicked = { },
+                        onUpdateClicked = {
+                            mainViewModel.getDnsRecords(
+                                selectedHost!!.domain,
+                                selectedHost!!.id
+                            )
+                        },
+                        provider = Providers.valueOf(selectedHost!!.name),
+                        selectedHost = selectedHost
+                    )
+                } else if (selectedTool == Tools.LOG) {
+                    LogView(
+                        mainViewModel = mainViewModel,
+                        selectedHost = selectedHost
+                    )
+                }
             }
         } else {
             // Display a message or provide a way to add new hosts
@@ -127,6 +149,41 @@ fun HostSelectionButton(
 }
 
 @Composable
+fun ToolSelectionButton(
+    selectedTool: Tools,
+    onToolSelected: (Tools) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    OutlinedButton(
+        onClick = { expanded = true },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(all = 8.dp),
+        shape = RoundedCornerShape(4.dp),
+        border = BorderStroke(1.dp, Color.Gray)
+    ) {
+        Text(
+            text = selectedTool.displayName,
+            style = TextStyle(fontSize = 18.sp)
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            Tools.entries.forEach { tool ->
+                DropdownMenuItem(
+                    text = { Text(tool.toString()) },
+                    onClick = {
+                        onToolSelected(tool)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun RecordListItem(
     provider: Providers,
     mainViewModel: MainViewModel,
@@ -164,5 +221,57 @@ fun RecordListItem(
                 style = MaterialTheme.typography.titleMedium
             )
         }
+    }
+}
+
+@Composable
+fun LogView(
+    mainViewModel: MainViewModel,
+    selectedHost: HostSettings?,
+) {
+    val logListState by mainViewModel.getHostStatusLogById(selectedHost!!.id).collectAsState(initial = emptyList())
+    val loggingEnabledState by mainViewModel.loggingEnabled.collectAsState()
+
+    Card(
+        modifier =
+            Modifier
+                .padding(8.dp)
+                .fillMaxSize()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            if (loggingEnabledState == false) {
+                Text(
+                    text = "Logging disabled",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            } else {
+                LazyColumn {
+                    items(logListState) { logEntry ->
+                        LogEntryItem(logEntry = logEntry)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LogEntryItem(logEntry: HostStatusLog) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+    ) {
+        Text(
+            text = "[${logEntry.date}]",
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text(
+            text = "Message: ${logEntry.log}",
+            style = MaterialTheme.typography.bodyMedium
+        )
     }
 }

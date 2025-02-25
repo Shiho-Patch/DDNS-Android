@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_KEY_COLOR_SCHEME
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_KEY_THEME
+import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_LOGGING_ENABLED
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_NAME
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = PREFERENCES_NAME)
@@ -27,6 +28,7 @@ class UserPreferencesRepository(
     private object Keys {
         val theme = stringPreferencesKey(PREFERENCES_KEY_THEME)
         val dynamicColor = booleanPreferencesKey(PREFERENCES_KEY_COLOR_SCHEME)
+        val loggingEnabled = booleanPreferencesKey(PREFERENCES_LOGGING_ENABLED)
     }
 
     private val dataStore = context.dataStore
@@ -73,5 +75,25 @@ class UserPreferencesRepository(
             preferences[Keys.dynamicColor] = newValue
         }
         Log.d("UserPreferencesRepo", "toggleDynamicColor $newValue")
+    }
+
+    val loggingEnabled: Flow<Boolean?> =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    Log.e("UserPreferencesRepo", "Error reading preferences.", exception)
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }.map { preferences ->
+                preferences[Keys.loggingEnabled]
+            }.distinctUntilChanged()
+
+    suspend fun toggleLogging(newValue: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[Keys.loggingEnabled] = newValue
+        }
+        Log.d("UserPreferencesRepo", "toggleLogging $newValue")
     }
 }

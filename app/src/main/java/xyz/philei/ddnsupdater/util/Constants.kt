@@ -6,4 +6,5 @@ object Constants {
     const val PREFERENCES_NAME = "ddns.preferences"
     const val PREFERENCES_KEY_THEME = "theme"
     const val PREFERENCES_KEY_COLOR_SCHEME = "color_scheme"
+    const val PREFERENCES_LOGGING_ENABLED = "logging_enabled"
 }

@@ -41,6 +41,7 @@ fun SettingsScreen(
     val theme by mainViewModel.theme.collectAsState()
     val useDynamicColors by mainViewModel.dynamicColor.collectAsState()
     var showAboutDialog by remember { mutableStateOf(false) }
+    val loggingEnabled by mainViewModel.loggingEnabled.collectAsState()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -75,7 +76,11 @@ fun SettingsScreen(
 
             // Other settings
             SettingSubheader(text = stringResource(R.string.other))
-            SettingItem(text = stringResource(R.string.enable_logging), isChecked = false, onCheckedChange = { /*TODO*/ })
+            SettingItem(
+                text = stringResource(R.string.enable_logging),
+                isChecked = loggingEnabled ?: false,
+                onCheckedChange = { newValue -> mainViewModel.toggleLogging(newValue) }
+            )
 
             // Version information
             Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom

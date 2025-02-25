@@ -18,6 +18,7 @@ import org.koin.android.annotation.KoinViewModel
 import xyz.philei.ddnsupdater.data.model.DnsRecord
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
+import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.data.repository.HostRepository
@@ -35,11 +36,11 @@ class MainViewModel
         private val hostRepository: HostRepository,
         private val userPreferencesRepository: UserPreferencesRepository,
     ) : ViewModel() {
-    /*
-     * Update State
-     * This state holds information about the loading status, errors, and responses for updating IP addresses of hosts.
-     * It uses a map to track the status of each host individually.
-     */
+        /*
+         * Update State
+         * This state holds information about the loading status, errors, and responses for updating IP addresses of hosts.
+         * It uses a map to track the status of each host individually.
+         */
         private val _updateState = mutableStateOf<Map<Long, UpdateState>>(emptyMap())
         val updateState: State<Map<Long, UpdateState>> = _updateState
 
@@ -88,6 +89,16 @@ class MainViewModel
                 viewModelScope,
                 SharingStarted.Eagerly,
                 true
+            )
+
+    /*
+        Logging
+     */
+        val loggingEnabled: StateFlow<Boolean?> =
+            loggingEnabled().stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                false
             )
 
         fun validateInput() {
@@ -149,6 +160,14 @@ class MainViewModel
 
         private fun getDynamicColor(): Flow<Boolean?> = userPreferencesRepository.dynamicColor
 
+        private fun loggingEnabled(): Flow<Boolean?> = userPreferencesRepository.loggingEnabled
+
+        fun toggleLogging(newValue: Boolean) {
+            viewModelScope.launch {
+                userPreferencesRepository.toggleLogging(newValue)
+            }
+        }
+
         init {
             Log.d("MainViewModel", "ViewModel initialized")
             viewModelScope.launch {
@@ -162,13 +181,9 @@ class MainViewModel
             }
         }
 
-        private fun loadHostStatusData() {
-            viewModelScope.launch {
-                hostRepository.getAllHostStatus().collect { hostStatusList ->
-                    _hostStatusById.value = hostStatusList.associateBy { it.id }
-                }
-            }
-        }
+    /* ---------------------------------------------------------
+     * Host Data
+     --------------------------------------------------------- */
 
         var getAllHosts: Flow<List<HostSettings>> = hostRepository.getAllHosts()
 
@@ -205,15 +220,35 @@ class MainViewModel
             }
         }
 
+        /* ---------------------------------------------------------
+         * Host Status data
+         --------------------------------------------------------- */
         private fun addHostStatus(hostStatus: HostStatus) {
             viewModelScope.launch {
                 hostRepository.addHostStatus(hostStatus)
             }
         }
 
-        /*
+        private fun loadHostStatusData() {
+            viewModelScope.launch {
+                hostRepository.getAllHostStatus().collect { hostStatusList ->
+                    _hostStatusById.value = hostStatusList.associateBy { it.id }
+                }
+            }
+        }
+
+        /* ---------------------------------------------------------
+         * Host status logging
+         --------------------------------------------------------- */
+        private suspend fun logHostStatus(hostStatusLog: HostStatusLog) {
+            hostRepository.addHostStatusLog(hostStatusLog)
+        }
+
+        fun getHostStatusLogById(id: Long): Flow<List<HostStatusLog>> = hostRepository.getHostStatusLogByHostId(id)
+
+        /* ---------------------------------------------------------
          * IP Address Update and Retrieval
-         */
+         --------------------------------------------------------- */
         fun updateIp(host: HostSettings) {
             viewModelScope.launch {
                 _updateState.value =
@@ -245,6 +280,20 @@ class MainViewModel
                             status.copy(
                                 lastResponse = reply,
                                 lastUpdate =
+                                    LocalDateTime
+                                        .now()
+                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                            )
+                        )
+                    }
+
+                    if (loggingEnabled.value == true) {
+                        logHostStatus(
+                            HostStatusLog(
+                                id = 0L,
+                                hostId = host.id,
+                                log = reply,
+                                date =
                                     LocalDateTime
                                         .now()
                                         .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
