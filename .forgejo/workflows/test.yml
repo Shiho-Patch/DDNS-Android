@@ -17,6 +17,9 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
+    - name: Set up Android SDK
+      uses: https://github.com/android-actions/setup-android@v3
+
     - name: Prepare keystore
       run: echo ${{ vars.KEYSTORE_FILE }} | base64 -d > my.keystore
 
@@ -25,4 +28,4 @@ jobs:
         -Pandroid.injected.signing.store.file=$(pwd)/my.keystore
         -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }}
         -Pandroid.injected.signing.key.alias=${{ vars.KEY_ALIAS }}
-       -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
+        -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
