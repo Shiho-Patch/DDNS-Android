@@ -29,8 +29,14 @@ jobs:
     - name: Build Release APK
       run: ./gradlew assembleRelease
 
-    - name: Releasing using Hub
-      uses: https://github.com/sangatdesai/release-apk@main
-      env:
-       GITHUB_TOKEN: ${{ secrets.TOKEN }}
-       APP_FOLDER: app
+    - name: Push release
+      uses: actions/forgejo-release@v2
+      with:
+        direction: upload
+        url: "https://codeberg.org/"
+        repo: "phileix/ddns-android"
+        release-dir: dist/release
+        release-notes-assistant: true
+        token: ${{ secrets.TOKEN }}
+        tag: "${{ github.ref_name }}"
+        sha: "${{ github.sha }}"
