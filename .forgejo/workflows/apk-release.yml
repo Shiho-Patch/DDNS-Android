@@ -45,7 +45,7 @@ jobs:
         release-dir: app/build/outputs/apk/release
         release-notes-assistant: true
         token: ${{ secrets.TOKEN }}
-        tag: "${{ github.ref_name }}"
-        title: "${{ github.ref_name }}"
+        tag: "v0.1.3"
+        title: "v0.1.3"
         sha: "${{ github.sha }}"
         verbose: true
