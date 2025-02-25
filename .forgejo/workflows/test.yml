@@ -18,7 +18,7 @@ jobs:
         distribution: 'temurin'
 
     - name: Prepare keystore
-      run: echo $KEYSTORE_FILE | base64 -d > my.keystore && echo $KEYSTORE_FILE && echo $KEYSTORE_ALIAS && sha256sum my.keystore
+      run: echo ${{ vars.KEYSTORE_FILE }} | base64 -d > my.keystore && echo ${{ vars.KEYSTORE_FILE }} && echo ${{ vars.KEYSTORE_ALIAS }} && sha256sum my.keystore
 
 #    - name: Build Release APK
 #      run: ./gradlew assembleRelease --no-daemon
