@@ -21,8 +21,8 @@ jobs:
       with:
         path: ~/.android
         key: ${{ runner.os }}-android-sdk-${{ hashFiles('~/.android/platform-tools/source.properties') }}-${{ hashFiles('~/.android/tools/source.properties') }}
-        restore-keys:
-          - ${{ runner.os }}-android-sdk-
+        restore-keys: |
+          ${{ runner.os }}-android-sdk-
     
     - name: Set up Android SDK
       uses: https://github.com/android-actions/setup-android@v3
