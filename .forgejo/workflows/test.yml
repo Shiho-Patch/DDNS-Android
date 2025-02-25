@@ -18,11 +18,11 @@ jobs:
         distribution: 'temurin'
 
     - name: Prepare keystore
-      run: echo ${{ vars.KEYSTORE_FILE }} | base64 -d > my.keystore && echo ${{ vars.KEYSTORE_FILE }} && echo ${{ vars.KEYSTORE_ALIAS }} && sha256sum my.keystore
+      run: echo ${{ vars.KEYSTORE_FILE }} | base64 -d > my.keystore
 
-#    - name: Build Release APK
-#      run: ./gradlew assembleRelease --no-daemon
-#        -Pandroid.injected.signing.store.file=$(pwd)/my.keystore
-#        -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }}
-#        -Pandroid.injected.signing.key.alias=$KEY_ALIAS
-#        -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
+    - name: Build Release APK
+      run: ./gradlew assembleRelease --no-daemon
+        -Pandroid.injected.signing.store.file=$(pwd)/my.keystore
+        -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }}
+        -Pandroid.injected.signing.key.alias=${{ vars.KEY_ALIAS }}
+       -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
