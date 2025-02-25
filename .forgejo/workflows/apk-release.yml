@@ -24,7 +24,7 @@ jobs:
     - name: Set up Android SDK
       uses: https://github.com/android-actions/setup-android@v3
 
- - name: Cache Gradle Wrapper
+    - name: Cache Gradle Wrapper
       uses: actions/cache@v3
       with:
         path: ~/.gradle/wrapper
