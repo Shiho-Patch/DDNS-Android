@@ -1,9 +1,10 @@
 name: Build & Publish Release APK
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+#  push:
+ #   tags:
+ #     - 'v*'
 
 jobs:
   Gradle:
@@ -47,3 +48,4 @@ jobs:
         tag: "${{ github.ref_name }}"
         title: "${{ github.ref_name }}"
         sha: "${{ github.sha }}"
+        verbose: true
