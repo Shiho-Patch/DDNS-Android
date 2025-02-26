@@ -24,6 +24,11 @@ android {
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
         }
+
+        dependenciesInfo {
+            includeInApk = false
+            includeInBundle = false
+        }
     }
 
     buildTypes {
