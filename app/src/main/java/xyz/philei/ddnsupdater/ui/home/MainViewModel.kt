@@ -26,6 +26,7 @@ import xyz.philei.ddnsupdater.util.DnsRecordJson
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.UpdateService
 import xyz.philei.ddnsupdater.util.resolveIpAddress
+import kotlin.text.set
 
 @KoinViewModel
 class MainViewModel
@@ -238,13 +239,6 @@ class MainViewModel
             }
         }
 
-        /* ---------------------------------------------------------
-         * Host status logging
-         --------------------------------------------------------- */
-        private suspend fun logHostStatus(hostStatusLog: HostStatusLog) {
-            hostRepository.addHostStatusLog(hostStatusLog)
-        }
-
         fun getHostStatusLogById(id: Long): Flow<List<HostStatusLog>> = hostRepository.getHostStatusLogByHostId(id)
 
         /* ---------------------------------------------------------
@@ -252,13 +246,72 @@ class MainViewModel
          --------------------------------------------------------- */
         fun updateIp(host: HostSettings) {
             viewModelScope.launch {
-                updateService.updateIp(host)
+                _updateState.value =
+                    _updateState.value.toMutableMap().apply {
+                        this[host.id] = UpdateState(loading = true, id = host.id)
+                    }
+                updateService.updateIp(listOf(host)) { result, hostId ->
+                    viewModelScope.launch {
+                        _updateState.value =
+                            _updateState.value.toMutableMap().apply {
+                                this[hostId] =
+                                    when (result.isSuccess) {
+                                        true ->
+                                            UpdateState(
+                                                loading = false,
+                                                id = hostId,
+                                                response = result.getOrNull()
+                                            )
+
+                                        false ->
+                                            UpdateState(
+                                                loading = false,
+                                                id = hostId,
+                                                error = result.exceptionOrNull()?.message ?: "Unknown error"
+                                            )
+                                    }
+                            }
+                    }
+                }
             }
         }
 
         fun updateAllHosts() {
             viewModelScope.launch {
-                updateService.updateAllHosts()
+                try {
+                    val hosts = getAllHosts.first()
+                    _updateState.value =
+                        _updateState.value.toMutableMap().apply {
+                            hosts.forEach { host ->
+                                this[host.id] = UpdateState(loading = true, id = host.id)
+                            }
+                        }
+                    updateService.updateIp(hosts) { result, hostId ->
+                        viewModelScope.launch {
+                            _updateState.value =
+                                _updateState.value.toMutableMap().apply {
+                                    this[hostId] =
+                                        when (result.isSuccess) {
+                                            true ->
+                                                UpdateState(
+                                                    loading = false,
+                                                    id = hostId,
+                                                    response = result.getOrNull()
+                                                )
+
+                                            false ->
+                                                UpdateState(
+                                                    loading = false,
+                                                    id = hostId,
+                                                    error = result.exceptionOrNull()?.message ?: "Unknown error"
+                                                )
+                                        }
+                                }
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.e("MainViewModel", "Error updating all hosts: ${e.message}")
+                }
             }
         }
 

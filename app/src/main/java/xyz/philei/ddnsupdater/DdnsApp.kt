@@ -22,7 +22,7 @@ class DdnsApp : Application() {
             single { database.hostStatusLogDao() }
             single { HostRepository(get(), get(), get()) }
             single { UserPreferencesRepository(this@DdnsApp) }
-            single { UpdateService(get()) }
+            single { UpdateService(get(), get()) }
             viewModel { MainViewModel(get(), get(), get()) }
         }
 
