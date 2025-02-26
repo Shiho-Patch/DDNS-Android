@@ -1,10 +1,9 @@
 name: Build & Publish Release APK
 
 on:
-  workflow_dispatch:
-#  push:
- #   tags:
- #     - 'v*'
+  push:
+    tags:
+      - 'v*'
 
 jobs:
   Gradle:
