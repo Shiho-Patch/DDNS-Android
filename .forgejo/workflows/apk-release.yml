@@ -37,7 +37,7 @@ jobs:
         -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
 
     - name: Move APK
-      run: mkdir app/release/apk && mv app/release/app-release.apk app/release/apk/app-release.apk
+      run: mkdir -p app/release && mv build/outputs/apk/release/app-release.apk app/release
 
     - name: Push release
       uses: actions/forgejo-release@v2
@@ -45,7 +45,7 @@ jobs:
         direction: upload
         url: "https://codeberg.org/"
         repo: "phileix/ddns-android"
-        release-dir: app/release/apk
+        release-dir: app/release
         release-notes-assistant: true
         token: ${{ secrets.TOKEN }}
         tag: "${{ github.REF_NAME }}"
