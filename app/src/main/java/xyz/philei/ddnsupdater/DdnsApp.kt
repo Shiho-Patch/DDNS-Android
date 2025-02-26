@@ -10,6 +10,7 @@ import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
 import xyz.philei.ddnsupdater.di.DatabaseModule
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
+import xyz.philei.ddnsupdater.util.UpdateService
 
 class DdnsApp : Application() {
     private val database by lazy { DatabaseModule.provideDatabase(this) }
@@ -21,7 +22,8 @@ class DdnsApp : Application() {
             single { database.hostStatusLogDao() }
             single { HostRepository(get(), get(), get()) }
             single { UserPreferencesRepository(this@DdnsApp) }
-            viewModel { MainViewModel(get(), get()) }
+            single { UpdateService(get()) }
+            viewModel { MainViewModel(get(), get(), get()) }
         }
 
     override fun onCreate() {

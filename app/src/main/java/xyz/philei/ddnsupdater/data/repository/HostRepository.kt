@@ -53,6 +53,8 @@ class HostRepository(
         hostStatusDao.deleteHostStatus(hostStatus)
     }
 
+    fun observeAllHostStatus(): Flow<List<HostStatus>> = hostStatusDao.getAllHostStatus()
+
     /** HostStatusLog
      * this section is for the host status log table
      * **/
