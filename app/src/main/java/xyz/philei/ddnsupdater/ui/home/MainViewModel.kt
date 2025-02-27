@@ -26,7 +26,6 @@ import xyz.philei.ddnsupdater.util.DnsRecordJson
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.UpdateService
 import xyz.philei.ddnsupdater.util.resolveIpAddress
-import kotlin.text.set
 
 @KoinViewModel
 class MainViewModel
@@ -100,6 +99,23 @@ class MainViewModel
                 false
             )
 
+    /*
+        Periodic update worker
+     */
+        val workerEnabled: StateFlow<Boolean?> =
+            workerEnabled().stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                false
+            )
+
+        val workerInterval: StateFlow<Long?> =
+            getUpdateWorkerInterval().stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                15
+            )
+
         fun validateInput() {
             val provider = Providers.valueOf(_inputState.value.name) // Get the selected provider
 
@@ -164,6 +180,22 @@ class MainViewModel
         fun toggleLogging(newValue: Boolean) {
             viewModelScope.launch {
                 userPreferencesRepository.toggleLogging(newValue)
+            }
+        }
+
+        private fun workerEnabled(): Flow<Boolean?> = userPreferencesRepository.workerEnabled
+
+        fun toggleWorker(newValue: Boolean) {
+            viewModelScope.launch {
+                userPreferencesRepository.toggleWorker(newValue)
+            }
+        }
+
+        private fun getUpdateWorkerInterval(): Flow<Long?> = userPreferencesRepository.updateWorkerInterval
+
+        fun setUpdateWorkerInterval(newInterval: Long) {
+            viewModelScope.launch {
+                userPreferencesRepository.setUpdateWorkerInterval(newInterval)
             }
         }
 

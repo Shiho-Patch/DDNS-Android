@@ -39,4 +39,6 @@
     <string name="author_website">https://yourwebsite.com</string>
     <string name="close">Close</string>
     <string name="about_app">About App</string>
+    <string name="enable_worker">Enable periodic updates</string>
+    <string name="worker_interval">Update interval</string>
 </resources>
