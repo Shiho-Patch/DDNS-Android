@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.android.annotation.KoinViewModel
 import xyz.philei.ddnsupdater.data.model.DnsRecord
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
@@ -30,7 +29,6 @@ import xyz.philei.ddnsupdater.util.resolveIpAddress
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-@KoinViewModel
 class MainViewModel
     constructor(
         private val hostRepository: HostRepository,
