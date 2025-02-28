@@ -2,6 +2,9 @@ package xyz.philei.ddnsupdater.di
 
 import android.content.Context
 import androidx.room.Room
+import org.kodein.di.DI
+import org.kodein.di.bindSingleton
+import org.kodein.di.instance
 import xyz.philei.ddnsupdater.data.repository.HostDatabase
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.HostSettingsDao
@@ -26,4 +29,12 @@ object DatabaseModule {
         hostStatusDao: HostStatusDao,
         hostStatusLogDao: HostStatusLogDao,
     ): HostRepository = HostRepository(hostSettingsDao, hostStatusDao, hostStatusLogDao)
+
+    val module =
+        DI.Module("DatabaseModule") {
+            bindSingleton<HostDatabase> { provideDatabase(instance()) }
+            bindSingleton<HostSettingsDao> { instance<HostDatabase>().hostSettingsDao() }
+            bindSingleton<HostStatusDao> { instance<HostDatabase>().hostStatusDao() }
+            bindSingleton<HostStatusLogDao> { instance<HostDatabase>().hostStatusLogDao() }
+        }
 }
