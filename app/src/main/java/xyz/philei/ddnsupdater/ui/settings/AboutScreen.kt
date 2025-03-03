@@ -92,7 +92,11 @@ fun AboutItem(
             fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.padding(2.dp))
-        Text(text = content, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = content,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1
+        )
     }
 }
 
