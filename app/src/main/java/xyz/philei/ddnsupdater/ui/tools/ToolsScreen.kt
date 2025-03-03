@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -24,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +52,13 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
     if (configuredHosts.value.isNotEmpty()) {
         selectedHost = selectedHost ?: configuredHosts.value.first()
 
+        // Trigger DNS record fetch when selectedHost changes or initially
+        LaunchedEffect(selectedHost) {
+            if (selectedHost != null && selectedTool == Tools.DNS_RECORDS) {
+                mainViewModel.getDnsRecords(selectedHost!!.domain, selectedHost!!.id)
+            }
+        }
+
         Column(
             modifier =
                 Modifier
@@ -73,19 +82,25 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
             )
 
             if (selectedTool == Tools.DNS_RECORDS) {
-                RecordListItem(
-                    mainViewModel = mainViewModel,
-                    onEditClicked = { },
-                    onDeleteClicked = { },
-                    onUpdateClicked = {
-                        mainViewModel.getDnsRecords(
-                            selectedHost!!.domain,
-                            selectedHost!!.id
-                        )
-                    },
-                    provider = Providers.valueOf(selectedHost!!.name),
-                    selectedHost = selectedHost
-                )
+                if (mainViewModel.dnsUpdateState.value) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                } else {
+                    RecordListItem(
+                        mainViewModel = mainViewModel,
+                        onEditClicked = { },
+                        onDeleteClicked = { },
+                        onUpdateClicked = {
+                            mainViewModel.getDnsRecords(
+                                selectedHost!!.domain,
+                                selectedHost!!.id
+                            )
+                        },
+                        provider = Providers.valueOf(selectedHost!!.name),
+                        selectedHost = selectedHost
+                    )
+                }
             } else if (selectedTool == Tools.LOG) {
                 LogView(
                     mainViewModel = mainViewModel,
@@ -94,7 +109,6 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
             }
         }
     } else {
-        // Display a message or provide a way to add new hosts
         Text("No hosts configured yet.")
     }
 }
