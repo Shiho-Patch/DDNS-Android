@@ -15,8 +15,8 @@ data class BottomNavigationItem(
     val outlinedIcon: ImageVector = Icons.Outlined.Home,
     val route: String = "",
 ) {
-    fun bottomNavigationItems(): List<BottomNavigationItem> {
-        return listOf(
+    fun bottomNavigationItems(): List<BottomNavigationItem> =
+        listOf(
             BottomNavigationItem(
                 label = "Home",
                 filledIcon = Icons.Default.Home,
@@ -27,7 +27,7 @@ data class BottomNavigationItem(
                 label = "Tools",
                 filledIcon = Icons.Default.Build,
                 outlinedIcon = Icons.Outlined.Build,
-                route = Screens.Hosts.route
+                route = Screens.Tools.route
             ),
             BottomNavigationItem(
                 label = "Settings",
@@ -36,5 +36,4 @@ data class BottomNavigationItem(
                 route = Screens.Settings.route
             )
         )
-    }
 }

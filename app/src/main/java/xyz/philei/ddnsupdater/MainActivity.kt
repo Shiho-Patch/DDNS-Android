@@ -16,7 +16,7 @@ import org.kodein.di.DIAware
 import org.kodein.di.android.closestDI
 import org.kodein.di.instance
 import xyz.philei.ddnsupdater.data.model.Theme
-import xyz.philei.ddnsupdater.ui.common.BottomNavigationBar
+import xyz.philei.ddnsupdater.ui.common.MainNavigation
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
@@ -50,7 +50,7 @@ class MainActivity :
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    BottomNavigationBar(
+                    MainNavigation(
                         mainViewModel = mainViewModel
                     )
                 }

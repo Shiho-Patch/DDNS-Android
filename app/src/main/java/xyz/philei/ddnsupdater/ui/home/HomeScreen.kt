@@ -34,7 +34,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,7 +58,6 @@ import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.navigation.Screens
-import xyz.philei.ddnsupdater.ui.common.AppBarView
 
 @Composable
 fun HomeScreen(
@@ -68,72 +66,54 @@ fun HomeScreen(
 ) {
     val viewState by mainViewModel.updateState
 
-    Scaffold(
-        modifier =
-            Modifier
-                .fillMaxSize(),
-        topBar = {
-            AppBarView(
-                title = "Dynamic DNS Updater",
-                onBackNavClicked = { navController.popBackStack() }
-            )
-        },
-        floatingActionButton = {
-            MultiFab(
-                onUpdateAllHosts = { mainViewModel.updateAllHosts() },
-                onAddNewHost = { navController.navigate(Screens.AddHost.route + "/0") }
-            )
-        }
-    ) { innerPadding ->
-        val hostList =
-            mainViewModel.getAllHosts
-                .collectAsState(initial = listOf())
+    val hostList =
+        mainViewModel.getAllHosts
+            .collectAsState(initial = listOf())
 
-        Column(
-            Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
+    Column(
+        Modifier
+            .padding(8.dp)
+            .fillMaxSize()
+    ) {
+        ElevatedCard(
+            onClick = { mainViewModel.getCurrentDeviceIp() },
+            modifier =
+                Modifier
+                    .padding(20.dp)
+                    .fillMaxWidth()
         ) {
-            ElevatedCard(
-                onClick = { mainViewModel.getCurrentDeviceIp() },
-                modifier =
-                    Modifier
-                        .padding(20.dp)
-                        .fillMaxWidth()
-            ) {
-                Row {
-                    Text(
-                        if (viewState[0]?.ip != null) {
-                            stringResource(R.string.current_ip) + viewState[0]?.ip
-                        } else {
-                            stringResource(R.string.tap_to_get_current_ip)
-                        },
-                        modifier = Modifier.padding(20.dp),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+            Row {
+                Text(
+                    if (viewState[0]?.ip != null) {
+                        stringResource(R.string.current_ip) + viewState[0]?.ip
+                    } else {
+                        stringResource(R.string.tap_to_get_current_ip)
+                    },
+                    modifier = Modifier.padding(20.dp),
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
+        }
 
-            LazyColumn(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-            ) {
-                items(hostList.value, key = { it.id }) { host ->
-                    ProviderListItem(
-                        mainViewModel = mainViewModel,
-                        host = host,
-                        onUpdateClick = {
-                            mainViewModel.updateIp(host = host)
-                            // mainViewModel.getCurrentIp(host = host)
-                        },
-                        onEditClick = {
-                            val id = host.id
-                            navController.navigate(Screens.AddHost.route + "/$id")
-                        },
-                        onDeleteClick = { mainViewModel.deleteHost(host) }
-                    )
-                }
+        LazyColumn(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+        ) {
+            items(hostList.value, key = { it.id }) { host ->
+                ProviderListItem(
+                    mainViewModel = mainViewModel,
+                    host = host,
+                    onUpdateClick = {
+                        mainViewModel.updateIp(host = host)
+                        // mainViewModel.getCurrentIp(host = host)
+                    },
+                    onEditClick = {
+                        val id = host.id
+                        navController.navigate(Screens.UpdateHost.route + "/$id")
+                    },
+                    onDeleteClick = { mainViewModel.deleteHost(host) }
+                )
             }
         }
     }

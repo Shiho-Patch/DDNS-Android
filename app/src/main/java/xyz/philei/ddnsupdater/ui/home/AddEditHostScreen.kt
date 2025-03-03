@@ -18,7 +18,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +43,6 @@ import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
-import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.common.ProviderSelectionButton
 
 @Composable
@@ -77,122 +75,106 @@ fun AddEditHostScreen(
         viewModel.onHostUsernameChanged("")
     }
 
-    Scaffold(
-        topBar = {
-            AppBarView(
-                title =
-                    if (id != 0L) {
-                        stringResource(id = R.string.update_host)
-                    } else {
-                        stringResource(id = R.string.add_host)
-                    },
-                onBackNavClicked = { navController.popBackStack() }
-            )
-        },
-        modifier = Modifier.fillMaxSize(),
-        contentColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        val provider by remember { derivedStateOf { Providers.valueOf(inputState.value.name) } } // Get the selected provider
+    val provider by remember { derivedStateOf { Providers.valueOf(inputState.value.name) } } // Get the selected provider
 
-        Surface(
+    Surface(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Column(
             modifier =
                 Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-            color = MaterialTheme.colorScheme.background
+                    .padding(8.dp)
+                    .wrapContentSize()
+                    .fillMaxHeight()
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = {
+                                focusManager.clearFocus()
+                                viewModel.validateInput()
+                            }
+                        )
+                    },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
         ) {
-            Column(
-                modifier =
-                    Modifier
-                        .padding(8.dp)
-                        .wrapContentSize()
-                        .fillMaxHeight()
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onTap = {
-                                    focusManager.clearFocus()
-                                    viewModel.validateInput()
-                                }
-                            )
-                        },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Top
-            ) {
-                ProviderSelectionButton(
-                    viewModel = viewModel,
-                    selectedProvider = provider
+            ProviderSelectionButton(
+                viewModel = viewModel,
+                selectedProvider = provider
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+
+            if (provider.domainRequired && provider.secretRequired) {
+                StandardFields(viewModel = viewModel)
+            } else if (provider.domainRequired) {
+                HostTextField(
+                    label = stringResource(R.string.domain),
+                    value = inputState.value.domain,
+                    onValueChanged = {
+                        viewModel.onHostDomainChanged(it)
+                        viewModel.validateInput()
+                    },
+                    isError = !validationState.value.domain
                 )
-                Spacer(modifier = Modifier.height(10.dp))
-
-                if (provider.domainRequired && provider.secretRequired) {
-                    StandardFields(viewModel = viewModel)
-                } else if (provider.domainRequired) {
-                    HostTextField(
-                        label = stringResource(R.string.domain),
-                        value = inputState.value.domain,
-                        onValueChanged = {
-                            viewModel.onHostDomainChanged(it)
-                            viewModel.validateInput()
-                        },
-                        isError = !validationState.value.domain
+                if (!validationState.value.domain) {
+                    Text(
+                        text = "Domain is required",
+                        style = TextStyle(color = MaterialTheme.colorScheme.error)
                     )
-                    if (!validationState.value.domain) {
-                        Text(
-                            text = "Domain is required",
-                            style = TextStyle(color = MaterialTheme.colorScheme.error)
-                        )
-                    }
                 }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                if (provider.usernameRequired) {
-                    UserNameField(
-                        label = stringResource(R.string.username),
-                        value = inputState.value.username,
-                        onValueChanged = {
-                            viewModel.onHostUsernameChanged(it)
-                            viewModel.validateInput()
-                        },
-                        isError = !validationState.value.username
-                    )
-                    if (!validationState.value.username) {
-                        Text(
-                            text = "Username is required",
-                            style = TextStyle(color = MaterialTheme.colorScheme.error)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                if (provider.urlRequired) {
-                    HostTextField(
-                        label = stringResource(R.string.url),
-                        value = inputState.value.url,
-                        onValueChanged = {
-                            viewModel.onHostUrlChanged(it)
-                            viewModel.validateInput()
-                        },
-                        isError = !validationState.value.url
-                    )
-                    if (!validationState.value.url) {
-                        Text(
-                            text = "URL is required",
-                            style = TextStyle(color = MaterialTheme.colorScheme.error)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                AddHostButton(
-                    viewModel = viewModel,
-                    id = id,
-                    navController = navController,
-                    scope = scope
-                )
             }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            if (provider.usernameRequired) {
+                UserNameField(
+                    label = stringResource(R.string.username),
+                    value = inputState.value.username,
+                    onValueChanged = {
+                        viewModel.onHostUsernameChanged(it)
+                        viewModel.validateInput()
+                    },
+                    isError = !validationState.value.username
+                )
+                if (!validationState.value.username) {
+                    Text(
+                        text = "Username is required",
+                        style = TextStyle(color = MaterialTheme.colorScheme.error)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            if (provider.urlRequired) {
+                HostTextField(
+                    label = stringResource(R.string.url),
+                    value = inputState.value.url,
+                    onValueChanged = {
+                        viewModel.onHostUrlChanged(it)
+                        viewModel.validateInput()
+                    },
+                    isError = !validationState.value.url
+                )
+                if (!validationState.value.url) {
+                    Text(
+                        text = "URL is required",
+                        style = TextStyle(color = MaterialTheme.colorScheme.error)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            AddHostButton(
+                viewModel = viewModel,
+                id = id,
+                navController = navController,
+                scope = scope
+            )
         }
     }
 }

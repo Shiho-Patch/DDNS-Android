@@ -14,7 +14,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -25,87 +24,70 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
-import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import xyz.philei.ddnsupdater.data.model.Providers
-import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
 @Composable
-fun ToolsScreen(
-    navController: NavController,
-    mainViewModel: MainViewModel,
-) {
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            AppBarView(
-                title = stringResource(R.string.tools),
-                onBackNavClicked = { navController.popBackStack() }
-            )
-        }
-    ) {
-        val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
-        var selectedHost by remember { mutableStateOf<HostSettings?>(null) }
-        var selectedTool by remember { mutableStateOf(Tools.DNS_RECORDS) }
+fun ToolsScreen(mainViewModel: MainViewModel) {
+    val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
+    var selectedHost by remember { mutableStateOf<HostSettings?>(null) }
+    var selectedTool by remember { mutableStateOf(Tools.DNS_RECORDS) }
 
-        // Handle empty state
-        if (configuredHosts.value.isNotEmpty()) {
-            selectedHost = selectedHost ?: configuredHosts.value.first() // Initialize if null
+    // Handle empty state
+    if (configuredHosts.value.isNotEmpty()) {
+        selectedHost = selectedHost ?: configuredHosts.value.first() // Initialize if null
 
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(it),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                HostSelectionButton(
-                    viewModel = mainViewModel,
-                    selectedHost = selectedHost,
-                    onHostSelected = { host ->
-                        selectedHost = host
-                    }
-                )
-                ToolSelectionButton(
-                    selectedTool = selectedTool,
-                    onToolSelected = { tool ->
-                        selectedTool = tool
-                    }
-                )
-
-                if (selectedTool == Tools.DNS_RECORDS) {
-                    RecordListItem(
-                        mainViewModel = mainViewModel,
-                        onEditClicked = { },
-                        onDeleteClicked = { },
-                        onUpdateClicked = {
-                            mainViewModel.getDnsRecords(
-                                selectedHost!!.domain,
-                                selectedHost!!.id
-                            )
-                        },
-                        provider = Providers.valueOf(selectedHost!!.name),
-                        selectedHost = selectedHost
-                    )
-                } else if (selectedTool == Tools.LOG) {
-                    LogView(
-                        mainViewModel = mainViewModel,
-                        selectedHost = selectedHost
-                    )
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            HostSelectionButton(
+                viewModel = mainViewModel,
+                selectedHost = selectedHost,
+                onHostSelected = { host ->
+                    selectedHost = host
                 }
+            )
+            ToolSelectionButton(
+                selectedTool = selectedTool,
+                onToolSelected = { tool ->
+                    selectedTool = tool
+                }
+            )
+
+            if (selectedTool == Tools.DNS_RECORDS) {
+                RecordListItem(
+                    mainViewModel = mainViewModel,
+                    onEditClicked = { },
+                    onDeleteClicked = { },
+                    onUpdateClicked = {
+                        mainViewModel.getDnsRecords(
+                            selectedHost!!.domain,
+                            selectedHost!!.id
+                        )
+                    },
+                    provider = Providers.valueOf(selectedHost!!.name),
+                    selectedHost = selectedHost
+                )
+            } else if (selectedTool == Tools.LOG) {
+                LogView(
+                    mainViewModel = mainViewModel,
+                    selectedHost = selectedHost
+                )
             }
-        } else {
-            // Display a message or provide a way to add new hosts
-            Text("No hosts configured yet.")
         }
+    } else {
+        // Display a message or provide a way to add new hosts
+        Text("No hosts configured yet.")
     }
 }
 
