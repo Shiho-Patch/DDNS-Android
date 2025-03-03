@@ -23,7 +23,7 @@ import xyz.philei.ddnsupdater.ui.home.AddEditHostScreen
 import xyz.philei.ddnsupdater.ui.home.HomeScreen
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.ui.settings.SettingsScreen
-import xyz.philei.ddnsupdater.ui.tools.HostsScreen
+import xyz.philei.ddnsupdater.ui.tools.ToolsScreen
 
 @Composable
 fun BottomNavigationBar(mainViewModel: MainViewModel) {
@@ -85,7 +85,7 @@ fun BottomNavigationBar(mainViewModel: MainViewModel) {
                 )
             }
             composable(Screens.Hosts.route) {
-                HostsScreen(
+                ToolsScreen(
                     navController = navController,
                     mainViewModel = mainViewModel
                 )

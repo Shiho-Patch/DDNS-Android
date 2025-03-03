@@ -38,7 +38,7 @@ import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
 @Composable
-fun HostsScreen(
+fun ToolsScreen(
     navController: NavController,
     mainViewModel: MainViewModel,
 ) {
