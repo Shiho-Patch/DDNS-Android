@@ -92,19 +92,6 @@ dependencies {
     // DataStore
     implementation(libs.androidx.datastore.preferences) // Preferences DataStore library
 
-//    // Dependency Injection (Koin)
-//    implementation(project.dependencies.platform(libs.koin.bom))
-//    implementation(project.dependencies.platform(libs.koin.annotations.bom))
-//    implementation(libs.koin.core)
-//    implementation(libs.koin.android)
-//    implementation(libs.koin.android)
-//    implementation(libs.koin.annotations)
-//    implementation(libs.koin.androidx.compose)
-//    implementation(libs.koin.androidx.compose.navigation)
-//    // Koin Annotations KSP Compiler
-//    implementation(libs.koin.ksp.compiler)
-//    ksp(libs.koin.ksp.compiler)
-
     // Dependency Injection (Kodein)
     implementation(libs.kodein.di)
     implementation(libs.x.x2.x)
@@ -120,9 +107,4 @@ dependencies {
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.kotlinx.coroutines.test)
-
-    // Koin Test features
-    testImplementation(libs.koin.test)
-    // Koin for JUnit 4
-    testImplementation(libs.koin.test.junit4)
 }
