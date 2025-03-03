@@ -24,21 +24,26 @@ Planned features:
 * nsupdate.info
 * No-IP
 * Any provider that can be updated via URL
+
 More may be added in the future.
 
 ## Installation
+<a href="">
+    <img alt="Get it on IzzyOnDroid" src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="60">
+</a> &nbsp;&nbsp;&nbsp;
 <a href="https://codeberg.org/phileix/ddns-android/releases">
     <img alt="Get it on Codeberg" src="https://get-it-on.codeberg.org/get-it-on-blue-on-white.png" height="60">
-</a>
+</a> &nbsp;&nbsp;&nbsp;
 <a href="https://obtainium.imranr.dev/">
     <img alt="Get it on Obtanium" src="https://github.com/ImranR98/Obtainium/blob/main/assets/graphics/badge_obtainium.png?raw=true" height="60">
 </a>
 
+
 ## Screenshots
 
-<!--suppress CheckImageSize -->
-<img width="300" alt="screenshot of main screen" src="screenshots/img.png"/> <!--suppress CheckImageSize -->
+<img width="300" alt="screenshot of main screen" src="screenshots/img.png"/> &nbsp;&nbsp;&nbsp;
 <img width="300" alt="screenshot of tools screen" src="screenshots/img_1.png"/>
+
 
 ## Building and Running
 
