@@ -1,12 +1,10 @@
 package xyz.philei.ddnsupdater.data.repository
 
 import kotlinx.coroutines.flow.Flow
-import org.koin.core.annotation.Single
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.HostStatusLog
 
-@Single
 class HostRepository(
     private val hostSettingsDao: HostSettingsDao,
     private val hostStatusDao: HostStatusDao,

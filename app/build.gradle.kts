@@ -13,7 +13,7 @@ android {
         applicationId = "xyz.philei.ddnsupdater"
         minSdk = 30
         targetSdk = 35
-        versionCode = 2
+        versionCode = 3
         versionName = "0.1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -92,18 +92,22 @@ dependencies {
     // DataStore
     implementation(libs.androidx.datastore.preferences) // Preferences DataStore library
 
-    // Dependency Injection (Koin)
-    implementation(project.dependencies.platform(libs.koin.bom))
-    implementation(project.dependencies.platform(libs.koin.annotations.bom))
-    implementation(libs.koin.core)
-    implementation(libs.koin.android)
-    implementation(libs.koin.android)
-    implementation(libs.koin.annotations)
-    implementation(libs.koin.androidx.compose)
-    implementation(libs.koin.androidx.compose.navigation)
-    // Koin Annotations KSP Compiler
-    implementation(libs.koin.ksp.compiler)
-    ksp(libs.koin.ksp.compiler)
+//    // Dependency Injection (Koin)
+//    implementation(project.dependencies.platform(libs.koin.bom))
+//    implementation(project.dependencies.platform(libs.koin.annotations.bom))
+//    implementation(libs.koin.core)
+//    implementation(libs.koin.android)
+//    implementation(libs.koin.android)
+//    implementation(libs.koin.annotations)
+//    implementation(libs.koin.androidx.compose)
+//    implementation(libs.koin.androidx.compose.navigation)
+//    // Koin Annotations KSP Compiler
+//    implementation(libs.koin.ksp.compiler)
+//    ksp(libs.koin.ksp.compiler)
+
+    // Dependency Injection (Kodein)
+    implementation(libs.kodein.di)
+    implementation(libs.x.x2.x)
 
     // Testing
     testImplementation(libs.junit) // JUnit for unit testing

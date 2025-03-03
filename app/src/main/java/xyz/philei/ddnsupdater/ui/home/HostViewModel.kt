@@ -7,11 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import org.koin.android.annotation.KoinViewModel
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.repository.HostSettingsDao
 
-@KoinViewModel
 class HostViewModel
     constructor(
         private val hostSettingsDao: HostSettingsDao,

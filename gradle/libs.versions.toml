@@ -1,6 +1,7 @@
 [versions]
 agp = "8.8.1"
 converterScalars = "2.9.0"
+kodeinDi = "7.25.0"
 koin-bom = "4.0.2"
 koin-annotations-bom = "1.4.0"
 kotlin = "2.1.0"
@@ -32,6 +33,7 @@ androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref =
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 converter-scalars = { module = "com.squareup.retrofit2:converter-scalars", version.ref = "converterScalars" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+kodein-di = { module = "org.kodein.di:kodein-di", version.ref = "kodeinDi" }
 koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose" }
 koin-androidx-compose-navigation = { module = "io.insert-koin:koin-androidx-compose-navigation" }
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin-bom" }
@@ -66,6 +68,7 @@ androidx-navigation-compose = { group = "androidx.navigation", name = "navigatio
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "roomKtx" }
 androidx-ui-text-google-fonts = { group = "androidx.compose.ui", name = "ui-text-google-fonts", version.ref = "uiTextGoogleFonts" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastorePreferences" }
+x-x2-x = { module = "org.kodein.di:kodein-di-framework-android-x-viewmodel", version.ref = "kodeinDi" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

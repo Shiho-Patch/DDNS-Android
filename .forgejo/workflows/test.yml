@@ -10,6 +10,8 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        ref: 'kodein-test'
 
     - name: Set up JDK 17
       uses: https://github.com/actions/setup-java@v3
@@ -41,8 +43,4 @@ jobs:
         token: ${{ secrets.TOKEN }}
         tag: "kodein-test"
         title: "kodein-test"
-        sha: "${{ github.sha }}"
         verbose: true
-
-
-   
