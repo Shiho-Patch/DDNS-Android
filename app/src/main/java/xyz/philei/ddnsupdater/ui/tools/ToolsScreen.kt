@@ -1,7 +1,10 @@
 package xyz.philei.ddnsupdater.ui.tools
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,11 +12,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -40,7 +48,7 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
 
     // Handle empty state
     if (configuredHosts.value.isNotEmpty()) {
-        selectedHost = selectedHost ?: configuredHosts.value.first() // Initialize if null
+        selectedHost = selectedHost ?: configuredHosts.value.first()
 
         Column(
             modifier =
@@ -100,22 +108,46 @@ fun HostSelectionButton(
     var expanded by remember { mutableStateOf(false) }
     val configuredHosts = viewModel.getAllHosts.collectAsState(initial = emptyList())
 
-    OutlinedButton(
-        onClick = { expanded = true },
+    Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(all = 8.dp),
-        shape = RoundedCornerShape(4.dp),
-        border = BorderStroke(1.dp, Color.Gray)
+                .padding(8.dp)
     ) {
-        Text(
-            text = selectedHost?.domain ?: "Select Host", // Display selected host or placeholder
-            style = TextStyle(fontSize = 18.sp)
+        OutlinedTextField(
+            value = selectedHost?.domain ?: "Please select",
+            onValueChange = { },
+            readOnly = true,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(0.dp)
+                    .clickable { expanded = !expanded },
+            label = { Text(text = "Host") },
+            trailingIcon = {
+                Icon(
+                    Icons.Filled.ArrowDropDown,
+                    "Select Host"
+                )
+            },
+            enabled = false,
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                    disabledBorderColor = MaterialTheme.colorScheme.outline,
+                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
         )
+
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            modifier =
+                Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .align(Alignment.TopEnd)
         ) {
             configuredHosts.value.forEach { host ->
                 DropdownMenuItem(
@@ -147,7 +179,7 @@ fun ToolSelectionButton(
     ) {
         Text(
             text = selectedTool.displayName,
-            style = TextStyle(fontSize = 18.sp)
+            style = TextStyle(fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
         )
         DropdownMenu(
             expanded = expanded,

@@ -41,39 +41,35 @@ fun ProviderSelectionButton(
                 .fillMaxWidth()
                 .padding(8.dp)
     ) {
-        Box(
+        OutlinedTextField(
+            value = selectedProvider.displayName,
+            onValueChange = { },
+            readOnly = true,
             modifier =
-                Modifier.clickable(
-                    interactionSource = interactionSource,
-                    indication = null
-                ) { expanded = !expanded }
-        ) {
-            OutlinedTextField(
-                value = selectedProvider.displayName,
-                onValueChange = { },
-                readOnly = true,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(0.dp),
-                label = { Text(text = "Provider") },
-                trailingIcon = {
-                    Icon(
-                        Icons.Filled.ArrowDropDown,
-                        "Select Provider"
-                    )
-                },
-                enabled = false,
-                colors =
-                    OutlinedTextFieldDefaults.colors(
-                        disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                        disabledBorderColor = MaterialTheme.colorScheme.outline,
-                        disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-            )
-        }
+                Modifier
+                    .fillMaxWidth()
+                    .padding(0.dp)
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null
+                    ) { expanded = !expanded },
+            label = { Text(text = "Provider") },
+            trailingIcon = {
+                Icon(
+                    Icons.Filled.ArrowDropDown,
+                    "Select Provider"
+                )
+            },
+            enabled = false,
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                    disabledBorderColor = MaterialTheme.colorScheme.outline,
+                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+        )
 
         DropdownMenu(
             expanded = expanded,
