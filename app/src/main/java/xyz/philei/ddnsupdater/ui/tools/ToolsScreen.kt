@@ -282,7 +282,7 @@ fun LogView(
                         .padding(16.dp)
                         .fillMaxSize()
             ) {
-                items(logListState) { logEntry ->
+                items(logListState.reversed()) { logEntry ->
                     LogEntryItem(logEntry = logEntry)
                 }
             }
