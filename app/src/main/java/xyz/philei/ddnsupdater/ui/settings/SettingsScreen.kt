@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,71 +26,56 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.Theme
-import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
 @Composable
-fun SettingsScreen(
-    navController: NavController,
-    mainViewModel: MainViewModel,
-) {
+fun SettingsScreen(mainViewModel: MainViewModel) {
     val theme by mainViewModel.theme.collectAsState()
     val useDynamicColors by mainViewModel.dynamicColor.collectAsState()
     var showAboutDialog by remember { mutableStateOf(false) }
     val loggingEnabled by mainViewModel.loggingEnabled.collectAsState()
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            AppBarView(
-                title = stringResource(R.string.settings),
-                onBackNavClicked = { navController.popBackStack() }
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+        horizontalAlignment = Alignment.Start
+    ) {
+        // Theme settings
+        SettingSubheader(text = stringResource(R.string.theme))
+        theme?.let {
+            ThemeSettingItem(
+                text = stringResource(R.string.dark_mode),
+                selectedTheme = it,
+                onThemeChange = { newTheme -> mainViewModel.changeTheme(newTheme) }
             )
         }
-    ) { innerPadding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-            horizontalAlignment = Alignment.Start
-        ) {
-            // Theme settings
-            SettingSubheader(text = stringResource(R.string.theme))
-            theme?.let {
-                ThemeSettingItem(
-                    text = stringResource(R.string.dark_mode),
-                    selectedTheme = it,
-                    onThemeChange = { newTheme -> mainViewModel.changeTheme(newTheme) }
-                )
-            }
-            SettingItem(
-                text = stringResource(R.string.use_dynamic_colors_material_you),
-                isChecked = useDynamicColors ?: true,
-                onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
-            )
+        SettingItem(
+            text = stringResource(R.string.use_dynamic_colors_material_you),
+            isChecked = useDynamicColors ?: true,
+            onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
+        )
 
-            // Other settings
-            SettingSubheader(text = stringResource(R.string.other))
-            SettingItem(
-                text = stringResource(R.string.enable_logging),
-                isChecked = loggingEnabled ?: false,
-                onCheckedChange = { newValue -> mainViewModel.toggleLogging(newValue) }
-            )
+        // Other settings
+        SettingSubheader(text = stringResource(R.string.other))
+        SettingItem(
+            text = stringResource(R.string.enable_logging),
+            isChecked = loggingEnabled ?: false,
+            onCheckedChange = { newValue -> mainViewModel.toggleLogging(newValue) }
+        )
 
-            // Version information
-            Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom
-            AboutItem(
-                text = stringResource(R.string.about_app),
-                isChecked = false,
-                onCheckedChange = { showAboutDialog = true }
-            )
-            if (showAboutDialog) {
-                AboutScreen(onDismiss = { showAboutDialog = false })
-            }
+        // Version information
+        Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom
+        AboutItem(
+            text = stringResource(R.string.about_app),
+            isChecked = false,
+            onCheckedChange = { showAboutDialog = true }
+        )
+        if (showAboutDialog) {
+            AboutScreen(onDismiss = { showAboutDialog = false })
         }
     }
 }

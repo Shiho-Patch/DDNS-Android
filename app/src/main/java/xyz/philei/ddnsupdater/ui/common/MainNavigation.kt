@@ -83,7 +83,6 @@ fun MainNavigation(mainViewModel: MainViewModel) {
             }
             composable(Screens.Settings.route) {
                 SettingsScreen(
-                    navController = navController,
                     mainViewModel = mainViewModel
                 )
             }

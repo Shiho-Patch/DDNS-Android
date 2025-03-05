@@ -93,8 +93,8 @@ fun ScrollBar(
     AnimatedVisibility(visible = isShownScrollBar, enter = fadeIn(), exit = fadeOut()) {
         Canvas(
             modifier =
-                Modifier
-                    .size(width = columnSize.width.dp, height = columnSize.height.dp),
+            Modifier
+                .size(width = columnSize.width.dp, height = columnSize.height.dp),
             onDraw = {
                 drawRect(
                     color,
