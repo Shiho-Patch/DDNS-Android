@@ -1,0 +1,46 @@
+name: Build & Publish Release APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  Gradle:
+    runs-on: docker
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        ref: 'kodein-test'
+
+    - name: Set up JDK 17
+      uses: https://github.com/actions/setup-java@v3
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Set up Android SDK
+      uses: https://github.com/android-actions/setup-android@v3
+
+    - name: Prepare keystore
+      run: echo ${{ vars.KEYSTORE_FILE }} | base64 -d > my.keystore && echo "${{ github.ref_name }}" && echo ${{ github.ref_name }}
+    
+    - name: Build Release APK
+      run: ./gradlew assembleRelease --no-daemon
+        -Pandroid.injected.signing.store.file=$(pwd)/my.keystore
+        -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }}
+        -Pandroid.injected.signing.key.alias=${{ vars.KEY_ALIAS }}
+        -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
+
+    - name: Push release
+      uses: actions/forgejo-release@v2
+      with:
+        direction: upload
+        url: "https://codeberg.org/"
+        repo: "phileix/ddns-android"
+        release-dir: app/build/outputs/apk/release
+        release-notes-assistant: true
+        token: ${{ secrets.TOKEN }}
+        tag: "kodein-test"
+        title: "kodein-test"
+        verbose: true

@@ -1,0 +1,1 @@
+the signing key was changed for technical reasons; if you have the first release installed, you'll need to uninstall and re-install to update.
