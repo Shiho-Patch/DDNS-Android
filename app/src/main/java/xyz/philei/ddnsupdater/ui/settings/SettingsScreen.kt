@@ -18,7 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,18 +33,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.Theme
-import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.util.scheduleIpUpdateWorker
 
 @Composable
-fun SettingsScreen(
-    navController: NavController,
-    mainViewModel: MainViewModel,
-) {
+fun SettingsScreen(mainViewModel: MainViewModel) {
     val theme by mainViewModel.theme.collectAsState()
     val useDynamicColors by mainViewModel.dynamicColor.collectAsState()
     var showAboutDialog by remember { mutableStateOf(false) }
@@ -53,20 +48,12 @@ fun SettingsScreen(
     val updateWorkerInterval by mainViewModel.workerInterval.collectAsState()
     val context = LocalContext.current
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            AppBarView(
-                title = stringResource(R.string.settings),
-                onBackNavClicked = { navController.popBackStack() }
-            )
-        }
-    ) { innerPadding ->
+    Surface {
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(8.dp),
             horizontalAlignment = Alignment.Start
         ) {
             // Theme settings

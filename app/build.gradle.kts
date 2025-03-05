@@ -85,7 +85,8 @@ dependencies {
 
     // Persistence (Room)
     implementation(libs.androidx.room.ktx) // Kotlin extensions for Room
-    implementation(libs.androidx.room.runtime) // Room persistence library
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.work.runtime.ktx) // Room persistence library
     annotationProcessor(libs.androidx.room.compiler) // Room annotation processor
     ksp(libs.androidx.room.compiler) // Room annotation processor
 

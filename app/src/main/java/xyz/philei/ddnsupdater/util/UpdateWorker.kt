@@ -7,19 +7,15 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import kotlin.getValue
 
 class UpdateWorker(
     context: Context,
     workerParams: WorkerParameters,
-) : CoroutineWorker(context, workerParams),
-    KoinComponent {
-    private val updateService: UpdateService by inject()
-    private val hostRepository: HostRepository by inject()
-
+    private val hostRepository: HostRepository,
+    private val updateService: UpdateService,
+) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result =
         withContext(Dispatchers.IO) {
             Log.d("UpdateWorker", "Starting background IP update")

@@ -11,6 +11,7 @@ object ViewModelModule {
             bindProvider {
                 MainViewModel(
                     instance(),
+                    instance(),
                     instance()
                 )
             }
