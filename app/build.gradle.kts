@@ -14,7 +14,7 @@ android {
         minSdk = 30
         targetSdk = 35
         versionCode = 3
-        versionName = "0.1.3"
+        versionName = "0.1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -85,26 +85,16 @@ dependencies {
 
     // Persistence (Room)
     implementation(libs.androidx.room.ktx) // Kotlin extensions for Room
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.work.runtime.ktx) // Room persistence library
+    implementation(libs.androidx.room.runtime) // Room persistence library
     annotationProcessor(libs.androidx.room.compiler) // Room annotation processor
     ksp(libs.androidx.room.compiler) // Room annotation processor
 
     // DataStore
     implementation(libs.androidx.datastore.preferences) // Preferences DataStore library
 
-    // Dependency Injection (Koin)
-    implementation(project.dependencies.platform(libs.koin.bom))
-    implementation(project.dependencies.platform(libs.koin.annotations.bom))
-    implementation(libs.koin.core)
-    implementation(libs.koin.android)
-    implementation(libs.koin.android)
-    implementation(libs.koin.annotations)
-    implementation(libs.koin.androidx.compose)
-    implementation(libs.koin.androidx.compose.navigation)
-    // Koin Annotations KSP Compiler
-    implementation(libs.koin.ksp.compiler)
-    ksp(libs.koin.ksp.compiler)
+    // Dependency Injection (Kodein)
+    implementation(libs.kodein.di)
+    implementation(libs.x.x2.x)
 
     // Testing
     testImplementation(libs.junit) // JUnit for unit testing
@@ -117,9 +107,4 @@ dependencies {
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.kotlinx.coroutines.test)
-
-    // Koin Test features
-    testImplementation(libs.koin.test)
-    // Koin for JUnit 4
-    testImplementation(libs.koin.test.junit4)
 }

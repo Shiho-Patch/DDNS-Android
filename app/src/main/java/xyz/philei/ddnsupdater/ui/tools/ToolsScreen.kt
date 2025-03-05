@@ -1,22 +1,32 @@
 package xyz.philei.ddnsupdater.ui.tools
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,63 +35,60 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
-import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import xyz.philei.ddnsupdater.data.model.Providers
-import xyz.philei.ddnsupdater.ui.common.AppBarView
+import xyz.philei.ddnsupdater.ui.common.ScrollBar
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
 @Composable
-fun HostsScreen(
-    navController: NavController,
-    mainViewModel: MainViewModel,
-) {
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            AppBarView(
-                title = stringResource(R.string.tools),
-                onBackNavClicked = { navController.popBackStack() }
-            )
+fun ToolsScreen(mainViewModel: MainViewModel) {
+    val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
+    var selectedHost by remember { mutableStateOf<HostSettings?>(null) }
+    var selectedTool by remember { mutableStateOf(Tools.DNS_RECORDS) }
+
+    // Handle empty state
+    if (configuredHosts.value.isNotEmpty()) {
+        selectedHost = selectedHost ?: configuredHosts.value.first()
+
+        // Trigger DNS record fetch when selectedHost changes or initially
+        LaunchedEffect(selectedHost) {
+            if (selectedHost != null && selectedTool == Tools.DNS_RECORDS) {
+                mainViewModel.getDnsRecords(selectedHost!!.domain, selectedHost!!.id)
+            }
         }
-    ) {
-        val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
-        var selectedHost by remember { mutableStateOf<HostSettings?>(null) }
-        var selectedTool by remember { mutableStateOf(Tools.DNS_RECORDS) }
 
-        // Handle empty state
-        if (configuredHosts.value.isNotEmpty()) {
-            selectedHost = selectedHost ?: configuredHosts.value.first() // Initialize if null
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            HostSelectionButton(
+                viewModel = mainViewModel,
+                selectedHost = selectedHost,
+                onHostSelected = { host ->
+                    selectedHost = host
+                }
+            )
+            ToolSelectionButton(
+                selectedTool = selectedTool,
+                onToolSelected = { tool ->
+                    selectedTool = tool
+                }
+            )
 
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(it),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                HostSelectionButton(
-                    viewModel = mainViewModel,
-                    selectedHost = selectedHost,
-                    onHostSelected = { host ->
-                        selectedHost = host
+            if (selectedTool == Tools.DNS_RECORDS) {
+                if (mainViewModel.dnsUpdateState.value) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
                     }
-                )
-                ToolSelectionButton(
-                    selectedTool = selectedTool,
-                    onToolSelected = { tool ->
-                        selectedTool = tool
-                    }
-                )
-
-                if (selectedTool == Tools.DNS_RECORDS) {
+                } else {
                     RecordListItem(
                         mainViewModel = mainViewModel,
                         onEditClicked = { },
@@ -95,17 +102,16 @@ fun HostsScreen(
                         provider = Providers.valueOf(selectedHost!!.name),
                         selectedHost = selectedHost
                     )
-                } else if (selectedTool == Tools.LOG) {
-                    LogView(
-                        mainViewModel = mainViewModel,
-                        selectedHost = selectedHost
-                    )
                 }
+            } else if (selectedTool == Tools.LOG) {
+                LogView(
+                    mainViewModel = mainViewModel,
+                    selectedHost = selectedHost
+                )
             }
-        } else {
-            // Display a message or provide a way to add new hosts
-            Text("No hosts configured yet.")
         }
+    } else {
+        Text("No hosts configured yet.")
     }
 }
 
@@ -118,22 +124,46 @@ fun HostSelectionButton(
     var expanded by remember { mutableStateOf(false) }
     val configuredHosts = viewModel.getAllHosts.collectAsState(initial = emptyList())
 
-    OutlinedButton(
-        onClick = { expanded = true },
+    Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(all = 8.dp),
-        shape = RoundedCornerShape(4.dp),
-        border = BorderStroke(1.dp, Color.Gray)
+                .padding(8.dp)
     ) {
-        Text(
-            text = selectedHost?.domain ?: "Select Host", // Display selected host or placeholder
-            style = TextStyle(fontSize = 18.sp)
+        OutlinedTextField(
+            value = selectedHost?.domain ?: "Please select",
+            onValueChange = { },
+            readOnly = true,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(0.dp)
+                    .clickable { expanded = !expanded },
+            label = { Text(text = "Host") },
+            trailingIcon = {
+                Icon(
+                    Icons.Filled.ArrowDropDown,
+                    "Select Host"
+                )
+            },
+            enabled = false,
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                    disabledBorderColor = MaterialTheme.colorScheme.outline,
+                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
         )
+
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            modifier =
+                Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .align(Alignment.TopEnd)
         ) {
             configuredHosts.value.forEach { host ->
                 DropdownMenuItem(
@@ -165,7 +195,7 @@ fun ToolSelectionButton(
     ) {
         Text(
             text = selectedTool.displayName,
-            style = TextStyle(fontSize = 18.sp)
+            style = TextStyle(fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
         )
         DropdownMenu(
             expanded = expanded,
@@ -231,6 +261,7 @@ fun LogView(
 ) {
     val logListState by mainViewModel.getHostStatusLogById(selectedHost!!.id).collectAsState(initial = emptyList())
     val loggingEnabledState by mainViewModel.loggingEnabled.collectAsState()
+    val lazyListState = rememberLazyListState()
 
     Card(
         modifier =
@@ -238,21 +269,24 @@ fun LogView(
                 .padding(8.dp)
                 .fillMaxSize()
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            if (loggingEnabledState == false) {
-                Text(
-                    text = "Logging disabled",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            } else {
-                LazyColumn {
-                    items(logListState) { logEntry ->
-                        LogEntryItem(logEntry = logEntry)
-                    }
+        if (loggingEnabledState == false) {
+            Text(
+                text = "Logging disabled",
+                style = MaterialTheme.typography.titleMedium
+            )
+        } else {
+            LazyColumn(
+                state = lazyListState,
+                modifier =
+                    Modifier
+                        .padding(16.dp)
+                        .fillMaxSize()
+            ) {
+                items(logListState.reversed()) { logEntry ->
+                    LogEntryItem(logEntry = logEntry)
                 }
             }
+            ScrollBar(lazyListState = lazyListState)
         }
     }
 }

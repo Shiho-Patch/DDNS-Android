@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.android.annotation.KoinViewModel
@@ -26,7 +27,13 @@ import xyz.philei.ddnsupdater.util.DnsRecordJson
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.UpdateService
 import xyz.philei.ddnsupdater.util.resolveIpAddress
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
+class MainViewModel(
+    private val hostRepository: HostRepository,
+    private val userPreferencesRepository: UserPreferencesRepository,
+) : ViewModel() {
 @KoinViewModel
 class MainViewModel
     constructor(
@@ -39,8 +46,11 @@ class MainViewModel
          * This state holds information about the loading status, errors, and responses for updating IP addresses of hosts.
          * It uses a map to track the status of each host individually.
          */
-        private val _updateState = mutableStateOf<Map<Long, UpdateState>>(emptyMap())
-        val updateState: State<Map<Long, UpdateState>> = _updateState
+    private val _updateState = mutableStateOf<Map<Long, UpdateState>>(emptyMap())
+    val updateState: State<Map<Long, UpdateState>> = _updateState
+
+    private val _dnsUpdateState = mutableStateOf<Boolean>(false)
+    val dnsUpdateState: State<Boolean> = _dnsUpdateState
 
     /*
      * Host Status State
@@ -269,6 +279,13 @@ class MainViewModel
                     _hostStatusById.value = hostStatusList.associateBy { it.id }
                 }
             }
+        }
+
+        /* ---------------------------------------------------------
+         * Host status logging
+         --------------------------------------------------------- */
+        private suspend fun logHostStatus(hostStatusLog: HostStatusLog) {
+            hostRepository.addHostStatusLog(hostStatusLog)
         }
 
         fun getHostStatusLogById(id: Long): Flow<List<HostStatusLog>> = hostRepository.getHostStatusLogByHostId(id)

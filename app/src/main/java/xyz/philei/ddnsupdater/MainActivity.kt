@@ -11,14 +11,20 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.kodein.di.DI
+import org.kodein.di.DIAware
+import org.kodein.di.android.closestDI
+import org.kodein.di.instance
 import xyz.philei.ddnsupdater.data.model.Theme
-import xyz.philei.ddnsupdater.ui.common.BottomNavigationBar
+import xyz.philei.ddnsupdater.ui.common.MainNavigation
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.ui.theme.DDNSUpdaterTheme
 
-class MainActivity : ComponentActivity() {
-    private val mainViewModel: MainViewModel by viewModel()
+class MainActivity :
+    ComponentActivity(),
+    DIAware {
+    override val di: DI by closestDI()
+    private val mainViewModel: MainViewModel by instance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +50,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    BottomNavigationBar(
+                    MainNavigation(
                         mainViewModel = mainViewModel
                     )
                 }

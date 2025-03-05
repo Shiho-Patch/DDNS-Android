@@ -7,6 +7,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,7 +34,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,16 +47,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.navigation.Screens
-import xyz.philei.ddnsupdater.ui.common.AppBarView
 
 @Composable
 fun HomeScreen(
@@ -64,72 +66,54 @@ fun HomeScreen(
 ) {
     val viewState by mainViewModel.updateState
 
-    Scaffold(
-        modifier =
-            Modifier
-                .fillMaxSize(),
-        topBar = {
-            AppBarView(
-                title = "Dynamic DNS Updater",
-                onBackNavClicked = { navController.popBackStack() }
-            )
-        },
-        floatingActionButton = {
-            MultiFab(
-                onUpdateAllHosts = { mainViewModel.updateAllHosts() },
-                onAddNewHost = { navController.navigate(Screens.AddHost.route + "/0") }
-            )
-        }
-    ) { innerPadding ->
-        val hostList =
-            mainViewModel.getAllHosts
-                .collectAsState(initial = listOf())
+    val hostList =
+        mainViewModel.getAllHosts
+            .collectAsState(initial = listOf())
 
-        Column(
-            Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
+    Column(
+        Modifier
+            .padding(8.dp)
+            .fillMaxSize()
+    ) {
+        ElevatedCard(
+            onClick = { mainViewModel.getCurrentDeviceIp() },
+            modifier =
+                Modifier
+                    .padding(20.dp)
+                    .fillMaxWidth()
         ) {
-            ElevatedCard(
-                onClick = { mainViewModel.getCurrentDeviceIp() },
-                modifier =
-                    Modifier
-                        .padding(20.dp)
-                        .fillMaxWidth()
-            ) {
-                Row {
-                    Text(
-                        if (viewState[0]?.ip != null) {
-                            stringResource(R.string.current_ip) + viewState[0]?.ip
-                        } else {
-                            stringResource(R.string.tap_to_get_current_ip)
-                        },
-                        modifier = Modifier.padding(20.dp),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+            Row {
+                Text(
+                    if (viewState[0]?.ip != null) {
+                        stringResource(R.string.current_ip) + viewState[0]?.ip
+                    } else {
+                        stringResource(R.string.tap_to_get_current_ip)
+                    },
+                    modifier = Modifier.padding(20.dp),
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
+        }
 
-            LazyColumn(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-            ) {
-                items(hostList.value, key = { it.id }) { host ->
-                    ProviderListItem(
-                        mainViewModel = mainViewModel,
-                        host = host,
-                        onUpdateClick = {
-                            mainViewModel.updateIp(host = host)
-                            // mainViewModel.getCurrentIp(host = host)
-                        },
-                        onEditClick = {
-                            val id = host.id
-                            navController.navigate(Screens.AddHost.route + "/$id")
-                        },
-                        onDeleteClick = { mainViewModel.deleteHost(host) }
-                    )
-                }
+        LazyColumn(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+        ) {
+            items(hostList.value, key = { it.id }) { host ->
+                ProviderListItem(
+                    mainViewModel = mainViewModel,
+                    host = host,
+                    onUpdateClick = {
+                        mainViewModel.updateIp(host = host)
+                        // mainViewModel.getCurrentIp(host = host)
+                    },
+                    onEditClick = {
+                        val id = host.id
+                        navController.navigate(Screens.UpdateHost.route + "/$id")
+                    },
+                    onDeleteClick = { mainViewModel.deleteHost(host) }
+                )
             }
         }
     }
@@ -391,6 +375,36 @@ fun MultiFab(
     onAddNewHost: () -> Unit,
 ) {
     var isFabExpanded by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val viewConfiguration = LocalViewConfiguration.current
+
+    LaunchedEffect(interactionSource) {
+        var isLongClick = false
+        interactionSource.interactions.collectLatest { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    isLongClick = false
+                    delay(viewConfiguration.longPressTimeoutMillis)
+                    isLongClick = true
+                }
+
+                is PressInteraction.Release -> {
+                    if (isLongClick) {
+                        isFabExpanded = !isFabExpanded
+                    } else if (isFabExpanded) {
+                        isFabExpanded = false
+                    } else {
+                        onAddNewHost()
+                    }
+                    isLongClick = false
+                }
+
+                is PressInteraction.Cancel -> {
+                    isLongClick = false
+                }
+            }
+        }
+    }
 
     Column(
         horizontalAlignment = Alignment.End
@@ -405,9 +419,7 @@ fun MultiFab(
                     modifier =
                         Modifier
                             .padding(all = 8.dp)
-                            .align(
-                                Alignment.CenterVertically
-                            ),
+                            .align(Alignment.CenterVertically),
                     shape = MaterialTheme.shapes.small,
                     colors =
                         CardDefaults.cardColors(
@@ -440,9 +452,7 @@ fun MultiFab(
                     modifier =
                         Modifier
                             .padding(all = 8.dp)
-                            .align(
-                                Alignment.CenterVertically
-                            ),
+                            .align(Alignment.CenterVertically),
                     shape = MaterialTheme.shapes.small,
                     colors =
                         CardDefaults.cardColors(
@@ -467,9 +477,10 @@ fun MultiFab(
                 }
             }
         }
-
-        // The main FAB
-        FloatingActionButton(onClick = { isFabExpanded = !isFabExpanded }) {
+        FloatingActionButton(
+            onClick = {},
+            interactionSource = interactionSource
+        ) {
             Icon(
                 imageVector = if (isFabExpanded) Icons.Default.Close else Icons.Default.Add,
                 contentDescription = if (isFabExpanded) "Close" else "Add new host"

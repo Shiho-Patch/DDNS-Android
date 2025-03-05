@@ -33,7 +33,7 @@
     <string name="app_description">A simple app to update your dynamic DNS records.</string>
     <string name="version">Version</string>
     <string name="source_code">Source Code</string>
-    <string name="repo">https://codeberg.org/phileix/ddns-android/</string>
+    <string name="repo">https://codeberg.org/phileix/ddns-android</string>
     <string name="author">Author</string>
     <string name="author_name">Philip Leis (phileix)</string>
     <string name="author_website">https://yourwebsite.com</string>

@@ -18,7 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -43,7 +43,6 @@ import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
-import xyz.philei.ddnsupdater.ui.common.AppBarView
 import xyz.philei.ddnsupdater.ui.common.ProviderSelectionButton
 
 @Composable
@@ -76,27 +75,19 @@ fun AddEditHostScreen(
         viewModel.onHostUsernameChanged("")
     }
 
-    Scaffold(
-        topBar = {
-            AppBarView(
-                title =
-                    if (id != 0L) {
-                        stringResource(id = R.string.update_host)
-                    } else {
-                        stringResource(id = R.string.add_host)
-                    },
-                onBackNavClicked = { navController.popBackStack() }
-            )
-        },
-        modifier = Modifier.fillMaxSize(),
-        contentColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        val provider by remember { derivedStateOf { Providers.valueOf(inputState.value.name) } } // Get the selected provider
+    val provider by remember { derivedStateOf { Providers.valueOf(inputState.value.name) } } // Get the selected provider
 
+    Surface(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+        color = MaterialTheme.colorScheme.background
+    ) {
         Column(
             modifier =
                 Modifier
-                    .padding(innerPadding)
+                    .padding(8.dp)
                     .wrapContentSize()
                     .fillMaxHeight()
                     .pointerInput(Unit) {
@@ -157,6 +148,7 @@ fun AddEditHostScreen(
             }
 
             Spacer(modifier = Modifier.height(10.dp))
+
             if (provider.urlRequired) {
                 HostTextField(
                     label = stringResource(R.string.url),
@@ -175,7 +167,14 @@ fun AddEditHostScreen(
                 }
             }
 
-            AddHostButton(viewModel = viewModel, id = id, navController = navController, scope = scope)
+            Spacer(modifier = Modifier.height(10.dp))
+
+            AddHostButton(
+                viewModel = viewModel,
+                id = id,
+                navController = navController,
+                scope = scope
+            )
         }
     }
 }
