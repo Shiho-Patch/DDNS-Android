@@ -1,0 +1,1 @@
+<ul><li>Migrated from Koin to Kodein for DI to facilitate reproducible builds.</li><li>UI tweaks</li>
