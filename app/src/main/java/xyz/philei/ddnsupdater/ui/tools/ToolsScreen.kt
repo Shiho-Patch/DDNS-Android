@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import xyz.philei.ddnsupdater.data.model.Providers
+import xyz.philei.ddnsupdater.ui.common.ScrollBar
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
 @Composable
@@ -259,6 +261,7 @@ fun LogView(
 ) {
     val logListState by mainViewModel.getHostStatusLogById(selectedHost!!.id).collectAsState(initial = emptyList())
     val loggingEnabledState by mainViewModel.loggingEnabled.collectAsState()
+    val lazyListState = rememberLazyListState()
 
     Card(
         modifier =
@@ -266,21 +269,24 @@ fun LogView(
                 .padding(8.dp)
                 .fillMaxSize()
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            if (loggingEnabledState == false) {
-                Text(
-                    text = "Logging disabled",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            } else {
-                LazyColumn {
-                    items(logListState) { logEntry ->
-                        LogEntryItem(logEntry = logEntry)
-                    }
+        if (loggingEnabledState == false) {
+            Text(
+                text = "Logging disabled",
+                style = MaterialTheme.typography.titleMedium
+            )
+        } else {
+            LazyColumn(
+                state = lazyListState,
+                modifier =
+                    Modifier
+                        .padding(16.dp)
+                        .fillMaxSize()
+            ) {
+                items(logListState) { logEntry ->
+                    LogEntryItem(logEntry = logEntry)
                 }
             }
+            ScrollBar(lazyListState = lazyListState)
         }
     }
 }
