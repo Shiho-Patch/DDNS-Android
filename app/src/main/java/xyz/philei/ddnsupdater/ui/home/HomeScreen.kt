@@ -59,6 +59,11 @@ import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.navigation.Screens
 
+/**
+ * HomeScreen is the screen that displays the list of configured hosts.
+ * @param navController The navigation controller for the app.
+ * @param mainViewModel The main view model for the app.
+ */
 @Composable
 fun HomeScreen(
     navController: NavController,
@@ -119,6 +124,14 @@ fun HomeScreen(
     }
 }
 
+/**
+ * ProviderListItem is a list item that displays a configured host.
+ * @param mainViewModel The main view model for the app.
+ * @param host The host to display.
+ * @param onUpdateClick The callback to be invoked when the update button is clicked.
+ * @param onEditClick The callback to be invoked when the edit button is clicked.
+ * @param onDeleteClick The callback to be invoked when the delete button is clicked.
+ */
 @Composable
 fun ProviderListItem(
     mainViewModel: MainViewModel,
@@ -277,6 +290,11 @@ fun ProviderListItem(
     }
 }
 
+/**
+ * HostActions is a row of buttons that allows the user to edit and delete a host.
+ * @param onEditClick The callback to be invoked when the edit button is clicked.
+ * @param onDeleteClick The callback to be invoked when the delete button is clicked.
+ */
 @Composable
 fun HostActions(
     host: HostSettings,
@@ -323,6 +341,11 @@ fun HostActions(
     }
 }
 
+/**
+ * AnimatedUpdateButton is a button that updates the IP address of a host.
+ * @param isUpdating State to control animation.
+ * @param onUpdateClick The callback to be invoked when the update button is clicked.
+ */
 @Composable
 fun AnimatedUpdateButton(
     isUpdating: Boolean, // State to control animation
@@ -354,6 +377,11 @@ fun AnimatedUpdateButton(
     }
 }
 
+/**
+ * InfoDialog is a dialog that displays the last response of a host.
+ * @param hostStatus The status of the host.
+ * @param onDismiss The callback to be invoked when the dialog is dismissed.
+ */
 @Composable
 fun InfoDialog(
     hostStatus: HostStatus,
@@ -369,6 +397,11 @@ fun InfoDialog(
     )
 }
 
+/**
+ * MultiFab is a floating action button that allows the user to add a new host, or to update all hosts.
+ * @param onUpdateAllHosts The callback to be invoked when the update all hosts button is clicked.
+ * @param onAddNewHost The callback to be invoked when the add new host button is clicked.
+ */
 @Composable
 fun MultiFab(
     onUpdateAllHosts: () -> Unit,

@@ -44,6 +44,10 @@ import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.ui.common.ScrollBar
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
+/**
+ * ToolsScreen is the screen that displays various DNS tools.
+ * @param mainViewModel The main view model for the app.
+ */
 @Composable
 fun ToolsScreen(mainViewModel: MainViewModel) {
     val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
@@ -115,6 +119,12 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
     }
 }
 
+/**
+ * HostSelectionButton is a button that allows the user to select a host.
+ * @param viewModel The main view model for the app.
+ * @param selectedHost The currently selected host.
+ * @param onHostSelected The callback to be invoked when a host is selected.
+ */
 @Composable
 fun HostSelectionButton(
     viewModel: MainViewModel,
@@ -178,6 +188,11 @@ fun HostSelectionButton(
     }
 }
 
+/**
+ * ToolSelectionButton is a button that allows the user to select a DNS tool.
+ * @param selectedTool The currently selected DNS tool.
+ * @param onToolSelected The callback to be invoked when a DNS tool is selected.
+ */
 @Composable
 fun ToolSelectionButton(
     selectedTool: Tools,
@@ -213,6 +228,14 @@ fun ToolSelectionButton(
     }
 }
 
+/**
+ * RecordListItem is a composable that displays a DNS record.
+ * @param provider The provider of the DNS record.
+ * @param mainViewModel The main view model for the app.
+ * @param selectedHost The currently selected host.
+ * @param onEditClicked The callback to be invoked when the edit button is clicked.
+ * @param onDeleteClicked The callback to be invoked when the delete button is clicked.
+ */
 @Composable
 fun RecordListItem(
     provider: Providers,
@@ -254,6 +277,11 @@ fun RecordListItem(
     }
 }
 
+/**
+ * LogView is a composable that displays the logs for a host.
+ * @param mainViewModel The main view model for the app.
+ * @param selectedHost The currently selected host.
+ */
 @Composable
 fun LogView(
     mainViewModel: MainViewModel,
@@ -291,6 +319,10 @@ fun LogView(
     }
 }
 
+/**
+ * LogEntryItem is a composable that displays a single log entry.
+ * @param logEntry The log entry to display.
+ */
 @Composable
 fun LogEntryItem(logEntry: HostStatusLog) {
     Column(

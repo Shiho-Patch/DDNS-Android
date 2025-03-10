@@ -23,7 +23,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-// Thanks to f2janyway https://gist.github.com/f2janyway/b8dfafe995f152dcf0882587eb775665
+/**
+ * ScrollBar is a composable that displays a scroll bar for a LazyList.
+ * @param lazyListState The state of the LazyList.
+ * @param hidable Whether the scroll bar should be hidable.
+ * @param color The color of the scroll bar.
+ * @param width The width of the scroll bar.
+ * @param modifier The modifier for the scroll bar.
+ */
 @Composable
 fun ScrollBar(
     lazyListState: LazyListState,
@@ -32,6 +39,8 @@ fun ScrollBar(
     width: Int = 10,
     modifier: Modifier = Modifier,
 ) {
+    // thanks to f2janyway https://gist.github.com/f2janyway/b8dfafe995f152dcf0882587eb775665
+
     val height by remember(lazyListState) {
         derivedStateOf {
             val columnHeight = lazyListState.layoutInfo.viewportSize.height
@@ -93,8 +102,8 @@ fun ScrollBar(
     AnimatedVisibility(visible = isShownScrollBar, enter = fadeIn(), exit = fadeOut()) {
         Canvas(
             modifier =
-            Modifier
-                .size(width = columnSize.width.dp, height = columnSize.height.dp),
+                Modifier
+                    .size(width = columnSize.width.dp, height = columnSize.height.dp),
             onDraw = {
                 drawRect(
                     color,

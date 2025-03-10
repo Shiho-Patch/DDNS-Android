@@ -26,7 +26,11 @@ import androidx.compose.ui.unit.dp
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
-// Provider selection button
+/**
+ * ProviderSelectionButton is a button that allows the user to select a DNS provider.
+ * @param viewModel The main view model for the app.
+ * @param selectedProvider The currently selected DNS provider.
+ */
 @Composable
 fun ProviderSelectionButton(
     viewModel: MainViewModel,

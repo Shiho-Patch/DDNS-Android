@@ -11,6 +11,10 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import xyz.philei.ddnsupdater.navigation.BottomNavigationItem
 
+/**
+ * BottomNavigationBar is a composable that displays a bottom navigation bar.
+ * @param navController The navigation controller for the app.
+ */
 @Composable
 fun BottomNavigationBar(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()

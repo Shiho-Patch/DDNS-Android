@@ -23,6 +23,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xyz.philei.ddnsupdater.R
 
+/**
+ * AboutScreen is the screen that displays information about the app.
+ * @param onDismiss The callback to be invoked when the dialog is dismissed.
+ */
 @Composable
 fun AboutScreen(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -73,6 +77,12 @@ fun AboutScreen(onDismiss: () -> Unit) {
     )
 }
 
+/**
+ * AboutItem is a composable that displays a single item in the about screen.
+ * @param title The title of the item.
+ * @param content The content of the item.
+ * @param onClick The callback to be invoked when the item is clicked.
+ */
 @Composable
 fun AboutItem(
     title: String,
@@ -100,6 +110,11 @@ fun AboutItem(
     }
 }
 
+/**
+ * Opens a URL in the default browser.
+ * @param context The context of the activity.
+ * @param url The URL to open.
+ */
 fun openUrl(
     context: Context,
     url: String,
