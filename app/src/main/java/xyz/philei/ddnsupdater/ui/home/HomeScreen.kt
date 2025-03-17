@@ -47,12 +47,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
@@ -410,29 +414,42 @@ fun MultiFab(
     var isFabExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val viewConfiguration = LocalViewConfiguration.current
+    val haptic = LocalHapticFeedback.current
 
     LaunchedEffect(interactionSource) {
         var isLongClick = false
+        var pressJob: Job? = null
         interactionSource.interactions.collectLatest { interaction ->
             when (interaction) {
                 is PressInteraction.Press -> {
                     isLongClick = false
-                    delay(viewConfiguration.longPressTimeoutMillis)
-                    isLongClick = true
+                    pressJob?.cancel()
+                    pressJob =
+                        launch {
+                            delay(viewConfiguration.longPressTimeoutMillis)
+                            isLongClick = true
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            // Simulate a Release after long press
+                            isFabExpanded = !isFabExpanded
+                        }
                 }
 
                 is PressInteraction.Release -> {
-                    if (isLongClick) {
-                        isFabExpanded = !isFabExpanded
-                    } else if (isFabExpanded) {
-                        isFabExpanded = false
-                    } else {
-                        onAddNewHost()
+                    pressJob?.cancel()
+                    pressJob = null
+                    if (!isLongClick) {
+                        if (!isFabExpanded) {
+                            onAddNewHost()
+                        } else {
+                            isFabExpanded = false
+                        }
                     }
                     isLongClick = false
                 }
 
                 is PressInteraction.Cancel -> {
+                    pressJob?.cancel()
+                    pressJob = null
                     isLongClick = false
                 }
             }
@@ -447,7 +464,7 @@ fun MultiFab(
 
         // AnimatedVisibility for the "Update all hosts" FAB
         AnimatedVisibility(visible = isFabExpanded) {
-            Row(modifier = Modifier.padding(bottom = 8.dp)) {
+            Row(modifier = Modifier.padding(bottom = 8.dp, end = 4.dp)) {
                 Card(
                     modifier =
                         Modifier
@@ -461,7 +478,7 @@ fun MultiFab(
                 ) {
                     Text(
                         text = stringResource(R.string.update_all_hosts),
-                        modifier = Modifier.padding(start = 8.dp, end = 8.dp),
+                        modifier = Modifier.padding(start = 6.dp, end = 6.dp),
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
@@ -480,7 +497,7 @@ fun MultiFab(
 
         // AnimatedVisibility for the "Add new host" FAB
         AnimatedVisibility(visible = isFabExpanded) {
-            Row(modifier = Modifier.padding(bottom = 8.dp)) {
+            Row(modifier = Modifier.padding(bottom = 8.dp, end = 4.dp)) {
                 Card(
                     modifier =
                         Modifier
@@ -494,7 +511,7 @@ fun MultiFab(
                 ) {
                     Text(
                         text = stringResource(R.string.add_new_host),
-                        modifier = Modifier.padding(start = 8.dp, end = 8.dp),
+                        modifier = Modifier.padding(start = 6.dp, end = 6.dp),
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
@@ -510,6 +527,7 @@ fun MultiFab(
                 }
             }
         }
+
         FloatingActionButton(
             onClick = {},
             interactionSource = interactionSource
