@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -22,6 +23,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +33,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -123,6 +126,11 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
                     mainViewModel = mainViewModel,
                     selectedHost = selectedHost
                 )
+                DisposableEffect(Unit) {
+                    onDispose {
+                        mainViewModel.resetLogPageSize()
+                    }
+                }
             }
         }
     } else {
@@ -319,6 +327,7 @@ fun LogView(
             if (!it) {
                 DisplayLoggingDisabledMessage()
             } else {
+                val pageSize by mainViewModel.logPageSize.collectAsState()
                 Box(
                     modifier = Modifier.fillMaxSize()
                 ) {
@@ -326,7 +335,9 @@ fun LogView(
                         logListState = logListState,
                         lazyListState = lazyListState,
                         onSizeChanged = { size -> lazyColumnSize = size },
-                        modifier = Modifier.matchParentSize()
+                        modifier = Modifier.matchParentSize(),
+                        onLoadMore = { mainViewModel.loadMoreLogs(selectedHost!!.id) },
+                        pageSize = pageSize
                     )
                     ScrollBar(
                         lazyListState = lazyListState,
@@ -377,6 +388,8 @@ fun LogContent(
     lazyListState: LazyListState,
     modifier: Modifier = Modifier,
     onSizeChanged: (IntSize) -> Unit,
+    onLoadMore: () -> Unit,
+    pageSize: Int,
 ) {
     Layout(
         content = {
@@ -384,10 +397,34 @@ fun LogContent(
                 state = lazyListState,
                 modifier = Modifier.padding(16.dp)
             ) {
-                items(logListState.reversed()) { logEntry ->
+                items(logListState.reversed().take(pageSize)) { logEntry ->
                     LogEntryItem(logEntry = logEntry)
                 }
+                if (logListState.size > pageSize) {
+                    item {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outline,
+                            modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
+                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "Showing $pageSize of ${logListState.size} log entries.",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            TextButton(onClick = onLoadMore) {
+                                Text(stringResource(R.string.load_more))
+                            }
+                        }
+                    }
+                }
             }
+//            InfiniteListHandler(listState = lazyListState) {
+//                onLoadMore()
+//            }
         },
         modifier = modifier
     ) { measurables, constraints ->

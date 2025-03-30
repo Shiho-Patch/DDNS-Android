@@ -582,6 +582,18 @@ class MainViewModel(
             }
         }
     }
+
+    // TODO: move to separate ViewModel
+    private val _logPageSize = MutableStateFlow(10)
+    val logPageSize: StateFlow<Int> = _logPageSize
+
+    fun loadMoreLogs(lng: Long) {
+        _logPageSize.value += 10
+    }
+
+    fun resetLogPageSize() {
+        _logPageSize.value = 10
+    }
 }
 
 data class UpdateState(
