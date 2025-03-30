@@ -564,6 +564,24 @@ class MainViewModel(
             }
         }
     }
+
+    /**
+     * Clears all logs for a specific host.
+     * @param lng The ID of the host to clear logs for.
+     */
+    fun clearLogsForHost(lng: Long) {
+        viewModelScope.launch {
+            Log.d("MainViewModel", "Clearing logs for host: $lng")
+            val logToClear = hostRepository.getAllHostStatusLog()
+            logToClear.collect { logs ->
+                logs.forEach { log ->
+                    if (log.hostId == lng) {
+                        hostRepository.deleteHostStatusLog(log)
+                    }
+                }
+            }
+        }
+    }
 }
 
 data class UpdateState(

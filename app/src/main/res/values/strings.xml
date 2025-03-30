@@ -39,4 +39,10 @@
     <string name="author_website">https://yourwebsite.com</string>
     <string name="close">Close</string>
     <string name="about_app">About App</string>
+    <string name="logging_disabled_message">Logging disabled</string>
+    <string name="clear_logs">Clear logs\n</string>
+    <string name="confirm_clear_logs_title">Clear Logs\n</string>
+    <string name="confirm_clear_logs_message">Are you sure you want to clear the logs for this host?\n</string>
+    <string name="clear">Clear\n</string>
+    <string name="cancel">Cancel\n</string>
 </resources>

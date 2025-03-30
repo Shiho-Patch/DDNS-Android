@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -38,28 +39,30 @@ fun ScrollBar(
     color: Color = Color.LightGray,
     width: Int = 10,
     modifier: Modifier = Modifier,
+    columnSize: IntSize = IntSize.Zero,
 ) {
     // thanks to f2janyway https://gist.github.com/f2janyway/b8dfafe995f152dcf0882587eb775665
 
-    val height by remember(lazyListState) {
+    val height by remember(lazyListState, columnSize) {
+        // Use columnSize as a key
         derivedStateOf {
-            val columnHeight = lazyListState.layoutInfo.viewportSize.height
+            val columnHeight = columnSize.height // Use passed height
             val totalCnt = lazyListState.layoutInfo.totalItemsCount.takeIf { it > 0 } ?: 1
             val visibleLastIndex = lazyListState.layoutInfo.visibleItemsInfo.lastIndex
 
-//            (visibleLastIndex + 1) *
             (columnHeight.toFloat() / totalCnt)
         }
     }
 
-    val topOffset by remember(lazyListState) {
+    val topOffset by remember(lazyListState, columnSize) {
+        // Use columnSize as a key
         derivedStateOf {
             val totalCnt = lazyListState.layoutInfo.totalItemsCount.takeIf { it > 0 } ?: 1
             val visibleCnt =
                 lazyListState.layoutInfo.visibleItemsInfo
                     .count()
                     .takeIf { it > 0 } ?: 1
-            val columnHeight = lazyListState.layoutInfo.viewportSize.height
+            val columnHeight = columnSize.height
             val firstVisibleIndex = lazyListState.firstVisibleItemIndex
             val scrollItemHeight = (columnHeight.toFloat() / totalCnt)
             val realItemHeight = (columnHeight.toFloat() / visibleCnt)
@@ -67,9 +70,10 @@ fun ScrollBar(
             val firstItemOffset =
                 lazyListState.firstVisibleItemScrollOffset / realItemHeight * scrollItemHeight
 
-            offset + firstItemOffset - columnHeight
+            offset + firstItemOffset + (scrollItemHeight / 2)
         }
     }
+
     val scope = rememberCoroutineScope()
     var isShownScrollBar by remember(lazyListState) {
         mutableStateOf(true)
@@ -102,7 +106,7 @@ fun ScrollBar(
     AnimatedVisibility(visible = isShownScrollBar, enter = fadeIn(), exit = fadeOut()) {
         Canvas(
             modifier =
-                Modifier
+                modifier
                     .size(width = columnSize.width.dp, height = columnSize.height.dp),
             onDraw = {
                 drawRect(
