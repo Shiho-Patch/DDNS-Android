@@ -31,26 +31,30 @@ jobs:
     - name: Extract Version Code
       id: extract_version_code
       run: |
-        VERSION_CODE=$(grep -oP 'versionCode \K\d+' app/build.gradle.kts) # Adjust path if needed
+        VERSION_CODE=$(sed -n 's/.*versionCode[^0-9]*\([0-9]\+\).*/\1/p' app/build.gradle.kts)
         echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_OUTPUT
         echo "Extracted Version Code: $VERSION_CODE"
 
-        - name: Read Changelog
-          id: read_changelog
-          run: |
-            CHANGELOG_FILE="fastlane/metadata/en-US/changelogs/${{ steps.extract_version_code.outputs.VERSION_CODE }}.txt"
-            if [ -f "$CHANGELOG_FILE" ]; then
-              CHANGELOG=$(cat "$CHANGELOG_FILE")
-              echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
-              echo "$CHANGELOG" >> $GITHUB_OUTPUT
-              echo "EOF" >> $GITHUB_OUTPUT
-              echo "Changelog found and read from: $CHANGELOG_FILE"
-            else
-              echo "Changelog file not found: $CHANGELOG_FILE"
-              echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
-              echo "No changelog found for this version." >> $GITHUB_OUTPUT
-              echo "EOF" >> $GITHUB_OUTPUT
-            fi
+    - name: Install Pandoc
+      run: apt-get update && apt-get install -y pandoc
+
+    - name: Read and Convert Changelog
+      id: read_changelog
+      run: |
+        CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/${{ steps.extract_version_code.outputs.VERSION_CODE }}.txt"
+        if [ -f "$CHANGELOG_FILE" ]; then
+          # Convert HTML to Markdown using pandoc
+          MARKDOWN_CHANGELOG=$(pandoc -f html -t markdown "$CHANGELOG_FILE")
+          echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+          echo "$MARKDOWN_CHANGELOG" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          echo "Changelog found, converted to Markdown, and read from: $CHANGELOG_FILE"
+        else
+          echo "Changelog file not found: $CHANGELOG_FILE"
+          echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+          echo "No changelog found for this version." >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+        fi
 
     - name: Build Release APK
       run: ./gradlew assembleRelease --no-daemon
