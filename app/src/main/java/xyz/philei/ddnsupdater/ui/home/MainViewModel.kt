@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.data.model.DnsRecord
@@ -28,6 +29,8 @@ import xyz.philei.ddnsupdater.util.buildUrl
 import xyz.philei.ddnsupdater.util.resolveIpAddress
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import kotlin.collections.get
+import kotlin.text.get
 
 private const val A = "A"
 private const val AAAA = "AAAA"
@@ -358,6 +361,10 @@ class MainViewModel(
                 var status = hostRepository.getHostStatusById(host.id).firstOrNull()
                 val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
 
+                // parse IP address from reply
+                val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
+                val ip = ipRegex.find(reply)?.value
+
                 Log.d("MainViewModel", "Reply: $reply")
 
                 if (status == null) {
@@ -365,6 +372,7 @@ class MainViewModel(
                         HostStatus(
                             id = host.id,
                             lastResponse = reply,
+                            currentIP = ip,
                             lastUpdate =
                                 LocalDateTime
                                     .now()
@@ -378,6 +386,7 @@ class MainViewModel(
                         host.id,
                         status.copy(
                             lastResponse = reply,
+                            currentIP = ip,
                             lastUpdate =
                                 LocalDateTime
                                     .now()
@@ -400,7 +409,7 @@ class MainViewModel(
                     )
                 }
 
-                getCurrentIp(host)
+                // getCurrentIp(host)
 
                 _updateState.value =
                     _updateState.value.toMutableMap().apply {
@@ -430,17 +439,20 @@ class MainViewModel(
      * Retrieves the current IP address of a host.
      * @param host The host to retrieve the IP address for.
      */
-    private fun getCurrentIp(host: HostSettings) {
+    fun getCurrentIp(host: HostSettings) {
         viewModelScope.launch {
             try {
                 val reply = resolveIpAddress(host.domain).first()
-                val status = hostRepository.getHostStatusById(host.id).first()
+                val status = hostStatusById.value[host.id] ?: HostStatus(id = host.id)
+                Log.d("MainViewModel", "Before updateHostStatus: ${status.copy(currentIP = reply)}")
                 updateHostStatus(
                     host.id,
                     status.copy(
                         currentIP = reply
                     )
                 )
+                val updatedStatus = hostStatusById.value[host.id]
+                Log.d("MainViewModel", "After updateHostStatus: $updatedStatus")
             } catch (e: Exception) {
                 _updateState.value =
                     _updateState.value.toMutableMap().apply {
@@ -587,13 +599,22 @@ class MainViewModel(
     private val _logPageSize = MutableStateFlow(10)
     val logPageSize: StateFlow<Int> = _logPageSize
 
-    fun loadMoreLogs(lng: Long) {
+    fun loadMoreLogs() {
         _logPageSize.value += 10
     }
 
     fun resetLogPageSize() {
         _logPageSize.value = 10
     }
+
+    fun getHostStatusById(id: Long): StateFlow<HostStatus> =
+        hostStatusById
+            .map { it[id] ?: HostStatus(id = id) }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                HostStatus(id = id)
+            )
 }
 
 data class UpdateState(

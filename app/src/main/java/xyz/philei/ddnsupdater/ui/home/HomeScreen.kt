@@ -144,10 +144,11 @@ fun ProviderListItem(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
-    val status by mainViewModel.hostStatusById.collectAsState(initial = emptyMap())
-    val hostStatus = status[host.id] ?: HostStatus(0)
+    val hostStatus by mainViewModel.getHostStatusById(host.id).collectAsState(initial = HostStatus(0))
     val viewState by mainViewModel.updateState
     var showDialog by remember { mutableStateOf(false) }
+
+    mainViewModel.getCurrentIp(host = host)
 
     Card(
         modifier =

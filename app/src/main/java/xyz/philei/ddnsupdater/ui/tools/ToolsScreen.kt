@@ -336,7 +336,7 @@ fun LogView(
                         lazyListState = lazyListState,
                         onSizeChanged = { size -> lazyColumnSize = size },
                         modifier = Modifier.matchParentSize(),
-                        onLoadMore = { mainViewModel.loadMoreLogs(selectedHost!!.id) },
+                        onLoadMore = { mainViewModel.loadMoreLogs() },
                         pageSize = pageSize
                     )
                     ScrollBar(
