@@ -32,22 +32,22 @@ jobs:
           echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_OUTPUT
           echo "Extracted Version Code: $VERSION_CODE"
           
-          - name: Read Changelog
-            id: read_changelog
-            run: |
-              CHANGELOG_FILE="fastlane/metadata/en-US/changelogs/${{ steps.extract_version_code.outputs.VERSION_CODE }}.txt"
-              if [ -f "$CHANGELOG_FILE" ]; then
-                CHANGELOG=$(cat "$CHANGELOG_FILE")
-                echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
-                echo "$CHANGELOG" >> $GITHUB_OUTPUT
-                echo "EOF" >> $GITHUB_OUTPUT
-                echo "Changelog found and read from: $CHANGELOG_FILE"
-              else
-                echo "Changelog file not found: $CHANGELOG_FILE"
-                echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
-                echo "No changelog found for this version." >> $GITHUB_OUTPUT
-                echo "EOF" >> $GITHUB_OUTPUT
-              fi
+      - name: Read Changelog
+        id: read_changelog
+        run: |
+          CHANGELOG_FILE="fastlane/metadata/en-US/changelogs/${{ steps.extract_version_code.outputs.VERSION_CODE }}.txt"
+          if [ -f "$CHANGELOG_FILE" ]; then
+            CHANGELOG=$(cat "$CHANGELOG_FILE")
+            echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+            echo "$CHANGELOG" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+            echo "Changelog found and read from: $CHANGELOG_FILE"
+          else
+            echo "Changelog file not found: $CHANGELOG_FILE"
+            echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+            echo "No changelog found for this version." >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          fi
 
       - name: Build Release APK
         run: ./gradlew assembleRelease --no-daemon
