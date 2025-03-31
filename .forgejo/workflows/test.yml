@@ -35,7 +35,7 @@ jobs:
       - name: Read Changelog
         id: read_changelog
         run: |
-          CHANGELOG_FILE="fastlane/metadata/en-US/changelogs/${{ steps.extract_version_code.outputs.VERSION_CODE }}.txt"
+          CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/${{ steps.extract_version_code.outputs.VERSION_CODE }}.txt"
           if [ -f "$CHANGELOG_FILE" ]; then
             CHANGELOG=$(cat "$CHANGELOG_FILE")
             echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
