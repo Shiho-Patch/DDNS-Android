@@ -258,8 +258,16 @@ fun AddHostButton(
                             viewModel.inputState.value.name
                                 .trim(),
                         domain =
-                            viewModel.inputState.value.domain
-                                .trim(),
+                            // check if entered hosts includes the providers domain and, if not, add it ad the end, only for duckdns
+                            if (viewModel.inputState.value.name == Providers.DUCKDNS.name &&
+                                !viewModel.inputState.value.domain
+                                    .contains(Providers.DUCKDNS.domain)
+                            ) {
+                                "${viewModel.inputState.value.domain}.${Providers.DUCKDNS.domain}"
+                            } else {
+                                viewModel.inputState.value.domain
+                                    .trim()
+                            },
                         secret =
                             viewModel.inputState.value.secret
                                 .trim(),
@@ -280,8 +288,16 @@ fun AddHostButton(
                             viewModel.inputState.value.name
                                 .trim(),
                         domain =
-                            viewModel.inputState.value.domain
-                                .trim(),
+                            // check if entered hosts includes the providers domain and, if not, add it ad the end, only for duckdns
+                            if (viewModel.inputState.value.name == Providers.DUCKDNS.name &&
+                                !viewModel.inputState.value.domain
+                                    .contains(Providers.DUCKDNS.domain)
+                            ) {
+                                "${viewModel.inputState.value.domain}.${Providers.DUCKDNS.domain}"
+                            } else {
+                                viewModel.inputState.value.domain
+                                    .trim()
+                            },
                         secret =
                             viewModel.inputState.value.secret
                                 .trim(),
