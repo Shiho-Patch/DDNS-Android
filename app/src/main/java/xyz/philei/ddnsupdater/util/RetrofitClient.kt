@@ -101,7 +101,7 @@ object RetrofitClient {
         val retrofit =
             Retrofit
                 .Builder()
-                .baseUrl("https://cloudflare-dns.com/") // Cloudflare DNS API endpoint
+                .baseUrl("https://1.1.1.1/")
                 .addConverterFactory(GsonConverterFactory.create())
                 .client(httpClient)
                 .build()

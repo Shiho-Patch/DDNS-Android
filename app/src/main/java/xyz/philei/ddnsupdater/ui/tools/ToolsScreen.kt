@@ -6,9 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import xyz.philei.ddnsupdater.R
+import xyz.philei.ddnsupdater.data.model.DnsRecordType
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import xyz.philei.ddnsupdater.data.model.Providers
@@ -85,7 +87,7 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
                     .fillMaxSize()
                     .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Top
         ) {
             HostSelectionButton(
                 viewModel = mainViewModel,
@@ -102,10 +104,8 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
             )
 
             if (selectedTool == Tools.DNS_RECORDS) {
-                if (mainViewModel.dnsUpdateState.value) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
+                if (selectedHost!!.name == Providers.DUCKDNS.name) {
+                    DnsRecordView(mainViewModel, selectedHost)
                 } else {
                     RecordListItem(
                         mainViewModel = mainViewModel,
@@ -249,6 +249,9 @@ fun ToolSelectionButton(
 
 /**
  * RecordListItem is a composable that displays a DNS record.
+ * This is a non-interactive view for those providers that do not
+ * (yet) support direct editing of DNS records.
+ *
  * @param provider The provider of the DNS record.
  * @param mainViewModel The main view model for the app.
  * @param selectedHost The currently selected host.
@@ -487,5 +490,114 @@ fun LogEntryItem(logEntry: HostStatusLog) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface // Use theme colors
         )
+    }
+}
+
+/**
+ * View for displaying and directly modifying DNS records.
+ * Currently only supports DuckDNS.
+ *
+ * @param mainViewModel
+ * @param selectedHost
+ */
+@Composable
+fun DnsRecordView(
+    mainViewModel: MainViewModel,
+    selectedHost: HostSettings?,
+) {
+    if (mainViewModel.dnsUpdateState.value) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+    } else {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            val dnsRecordState by mainViewModel.dnsRecordState.collectAsState()
+            val dnsRecord = dnsRecordState.hostDnsRecords[selectedHost!!.id]
+
+            val aRecords = dnsRecord?.aRecords
+            val aaaaRecords = dnsRecord?.aaaaRecords
+            val txtRecords = dnsRecord?.txtRecords
+            val dnsRecords = listOf(aRecords, aaaaRecords, txtRecords)
+
+            if (dnsRecord != null) {
+                if (dnsRecord.errors.isNotEmpty()) {
+                    Column {
+                        Text("Errors:")
+                        dnsRecord.errors.forEach { error ->
+                            Text(error)
+                        }
+                    }
+                } else {
+                    dnsRecords.forEach {
+                        it?.forEach { record ->
+                            DnsRecordItem(
+                                type =
+                                    when (record.type) {
+                                        DnsRecordType.A.code -> DnsRecordType.A.displayName
+                                        DnsRecordType.AAAA.code -> DnsRecordType.AAAA.displayName
+                                        DnsRecordType.TXT.code -> DnsRecordType.TXT.displayName
+                                        else -> "Unknown"
+                                    },
+                                value = record.record,
+                                ttl = record.ttl.toString(),
+                                onEdit = { },
+                                onDelete = { }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Displays a single interactive DNS Record.
+ *
+ * @param type
+ * @param value
+ * @param onEdit
+ * @param onDelete
+ */
+@Composable
+fun DnsRecordItem(
+    type: String,
+    value: String,
+    ttl: String,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+    ) {
+        Row {
+            Column(
+                modifier =
+                    Modifier
+                        .padding(16.dp)
+            ) {
+                Text(text = "Type: $type", style = MaterialTheme.typography.titleMedium)
+                Text(text = value, style = MaterialTheme.typography.bodyMedium)
+                Text(text = "TTL: $ttl", style = MaterialTheme.typography.bodyMedium)
+            }
+            Column {
+                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                    IconButton(onClick = onEdit) {
+                        Icon(Icons.Filled.Edit, contentDescription = "Edit")
+                    }
+                    IconButton(onClick = onDelete) {
+                        Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                    }
+                }
+            }
+        }
     }
 }

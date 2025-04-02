@@ -5,7 +5,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,8 +28,6 @@ import xyz.philei.ddnsupdater.util.buildUrl
 import xyz.philei.ddnsupdater.util.resolveIpAddress
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import kotlin.collections.get
-import kotlin.text.get
 
 private const val A = "A"
 private const val AAAA = "AAAA"
@@ -514,49 +511,44 @@ class MainViewModel(
         viewModelScope.launch {
             try {
                 _dnsUpdateState.value = true
-                // Fetch records concurrently using async
-                val aRecordsDeferred =
-                    async {
-                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, A)
-                        if (response.answer != null) {
-                            response.answer.filter { it.type == 1 }.map { it.toDnsRecord() }
-                        } else {
-                            emptyList()
-                        }
-                    }
-                val aaaaRecordsDeferred =
-                    async {
-                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, AAAA)
-                        if (response.answer != null) {
-                            response.answer.filter { it.type == 28 }.map { it.toDnsRecord() }
-                        } else {
-                            emptyList()
-                        }
-                    }
-                val txtRecordsDeferred =
-                    async {
-                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, TXT)
-                        if (response.answer != null) {
-                            response.answer.filter { it.type == 16 }.map { it.toDnsRecord() }
-                        } else {
-                            emptyList()
-                        }
-                    }
+                val recordTypes = listOf(A, AAAA, TXT)
+                val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, recordTypes)
 
-                // Await results and update state
-                val aRecords = aRecordsDeferred.await()
-                val aaaaRecords = aaaaRecordsDeferred.await()
-                val txtRecords = txtRecordsDeferred.await()
+                val aRecords = mutableListOf<DnsRecord>()
+                val aaaaRecords = mutableListOf<DnsRecord>()
+                val txtRecords = mutableListOf<DnsRecord>()
+                val errors = mutableListOf<String>()
 
-                val hostDnsRecords = HostDnsRecords(hostId, aRecords, aaaaRecords, txtRecords)
+                if (response.answer != null) {
+                    response.answer.forEach { recordJson ->
+                        when (recordJson.type) {
+                            1 -> recordJson.toDnsRecord().let { aRecords.add(it) }
+                            28 -> recordJson.toDnsRecord().let { aaaaRecords.add(it) }
+                            16 -> recordJson.toDnsRecord().let { txtRecords.add(it) }
+                        }
+                    }
+                } else if (response.comment != null) {
+                    errors.addAll(response.comment)
+                } else if (response.status != 0) {
+                    errors.add("DNS query failed with status: ${response.status}")
+                } else {
+                    errors.add("No records found for $hostname")
+                }
+
+                val hostDnsRecords = HostDnsRecords(hostId, aRecords, aaaaRecords, txtRecords, errors) // Pass errors
                 _dnsRecordState.value =
                     DnsRecordState(
                         hostDnsRecords = dnsRecordState.value.hostDnsRecords + (hostId to hostDnsRecords)
                     )
                 _dnsUpdateState.value = false
             } catch (e: Exception) {
-                // Handle error
                 Log.e("MainViewModel", "Error getting DNS records: ${e.message}")
+                val hostDnsRecords = HostDnsRecords(hostId, emptyList(), emptyList(), emptyList(), listOf(e.message ?: "Unknown error"))
+                _dnsRecordState.value =
+                    DnsRecordState(
+                        hostDnsRecords = dnsRecordState.value.hostDnsRecords + (hostId to hostDnsRecords)
+                    )
+                _dnsUpdateState.value = false
             }
         }
     }
@@ -647,6 +639,7 @@ data class HostDnsRecords(
     val aRecords: List<DnsRecord> = emptyList(),
     val aaaaRecords: List<DnsRecord> = emptyList(),
     val txtRecords: List<DnsRecord> = emptyList(),
+    val errors: List<String> = emptyList(),
 )
 
 data class DnsRecordState(
