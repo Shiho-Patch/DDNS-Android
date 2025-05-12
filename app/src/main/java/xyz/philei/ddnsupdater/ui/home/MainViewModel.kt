@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.data.model.DnsRecord
@@ -25,56 +27,60 @@ import xyz.philei.ddnsupdater.util.DnsRecordJson
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.UpdateService
 import xyz.philei.ddnsupdater.util.resolveIpAddress
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import kotlin.collections.get
+import kotlin.text.get
 
 class MainViewModel(
     private val hostRepository: HostRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val updateService: UpdateService,
 ) : ViewModel() {
-        /*
-         * Update State
-         * This state holds information about the loading status, errors, and responses for updating IP addresses of hosts.
-         * It uses a map to track the status of each host individually.
-         */
+    /*
+     * Update State
+     * This state holds information about the loading status, errors, and responses for updating IP addresses of hosts.
+     * It uses a map to track the status of each host individually.
+     */
     private val _updateState = mutableStateOf<Map<Long, UpdateState>>(emptyMap())
     val updateState: State<Map<Long, UpdateState>> = _updateState
 
     private val _dnsUpdateState = mutableStateOf<Boolean>(false)
     val dnsUpdateState: State<Boolean> = _dnsUpdateState
 
-        /*
-         * Host Status State
-         * This state holds the status of each host.
-         */
+    /*
+     * Host Status State
+     * This state holds the status of each host.
+     */
     private val _hostStatusById = MutableStateFlow<Map<Long, HostStatus>>(emptyMap())
     val hostStatusById: StateFlow<Map<Long, HostStatus>> = _hostStatusById
 
-        /*
-         * Input State
-         * This state holds the current input values for the host fields.
-         */
+    /*
+     * Input State
+     * This state holds the current input values for the host fields.
+     */
     private val _inputState = MutableStateFlow(InputState())
     val inputState: StateFlow<InputState> = _inputState
 
-        /*
-         * Validation State
-         * This state holds the validation state for the host fields.
-         * It is used to update the UI accordingly.
-         */
+    /*
+     * Validation State
+     * This state holds the validation state for the host fields.
+     * It is used to update the UI accordingly.
+     */
     private val _validationState = MutableStateFlow(ValidationState())
     val validationState: StateFlow<ValidationState> = _validationState
 
-        /*
-         * DNS Record State
-         * This state holds the DNS record for the host.
-         * It is used to update the UI accordingly.
-         */
+    /*
+     * DNS Record State
+     * This state holds the DNS record for the host.
+     * It is used to update the UI accordingly.
+     */
     private val _dnsRecordState = MutableStateFlow(DnsRecordState(emptyMap()))
     val dnsRecordState: StateFlow<DnsRecordState> = _dnsRecordState
 
-        /*
+    /*
         Theme State
-         */
+     */
     val theme: StateFlow<Theme?> =
         getTheme().stateIn(
             viewModelScope,
@@ -89,9 +95,9 @@ class MainViewModel(
             true
         )
 
-        /*
+    /*
         Logging
-         */
+     */
     val loggingEnabled: StateFlow<Boolean?> =
         loggingEnabled().stateIn(
             viewModelScope,
@@ -99,6 +105,9 @@ class MainViewModel(
             false
         )
 
+    /**
+     * Validates the input fields based on the selected provider.
+     */
         /*
         Periodic update worker
          */
@@ -139,44 +148,85 @@ class MainViewModel(
             )
     }
 
+    /**
+     * Updates the input state with the new name of the host.
+     * @param newName The new name for the host.
+     */
     fun onHostNameChanged(newName: String) {
         _inputState.value = inputState.value.copy(name = newName)
     }
 
+    /**
+     * Updates the input state with the new domain of the host.
+     * @param newDomain The new domain for the host.
+     */
     fun onHostDomainChanged(newDomain: String) {
         _inputState.value = inputState.value.copy(domain = newDomain)
     }
 
+    /**
+     * Updates the input state with the new secret of the host.
+     * @param newSecret The new secret for the host.
+     */
     fun onHostSecretChanged(newSecret: String) {
         _inputState.value = inputState.value.copy(secret = newSecret)
     }
 
+    /**
+     * Updates the input state with the new username of the host.
+     * @param newUsername The new username for the host.
+     */
     fun onHostUsernameChanged(newUsername: String) {
         _inputState.value = inputState.value.copy(username = newUsername)
     }
 
+    /**
+     * Updates the input state with the new URL of the host.
+     * @param newUrl The new URL for the host.
+     */
     fun onHostUrlChanged(newUrl: String) {
         _inputState.value = inputState.value.copy(url = newUrl)
     }
 
+    /**
+     * Changes the theme of the application.
+     * @param newTheme The new theme to set.
+     */
     fun changeTheme(newTheme: Theme) {
         viewModelScope.launch {
             userPreferencesRepository.changeTheme(newTheme) // Set the new theme directly
         }
     }
 
+    /**
+     * Retrieves the current theme of the application.
+     */
     private fun getTheme(): Flow<Theme?> = userPreferencesRepository.theme
 
+    /**
+     * Changes the dynamic color setting of the application.
+     * @param newValue The new dynamic color setting to set.
+     */
     fun toggleDynamicColor(newValue: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.toggleDynamicColor(newValue)
         }
     }
 
+    /**
+     * Retrieves the current dynamic color setting of the application.
+     */
     private fun getDynamicColor(): Flow<Boolean?> = userPreferencesRepository.dynamicColor
 
+    /**
+     * Retrieves the current logging setting of the application.
+     */
     private fun loggingEnabled(): Flow<Boolean?> = userPreferencesRepository.loggingEnabled
 
+    /**
+     * Changes the logging setting of the application.
+     * @param newValue The new logging setting to set.
+     */
     fun toggleLogging(newValue: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.toggleLogging(newValue)
@@ -200,7 +250,6 @@ class MainViewModel(
     }
 
     init {
-        Log.d("MainViewModel", "ViewModel initialized")
         viewModelScope.launch {
             try {
                 getCurrentDeviceIp()
@@ -215,32 +264,56 @@ class MainViewModel(
         }
     }
 
-        /* ---------------------------------------------------------
-         * Host Data
-     --------------------------------------------------------- */
+    // ---------------------------------------------------------
+    // Host Data
+    // ---------------------------------------------------------
 
+    /**
+     * Retrieves all hosts from the repository.
+     */
     var getAllHosts: Flow<List<HostSettings>> = hostRepository.getAllHosts()
 
+    /**
+     * Updates the host settings in the repository.
+     * @param hostSettings The host settings to update.
+     */
     fun updateHost(hostSettings: HostSettings) {
         viewModelScope.launch {
             hostRepository.updateHost(hostSettings)
         }
     }
 
+    /**
+     * Adds a new host to the repository.
+     * @param hostSettings The host settings to add.
+     */
     fun addHost(hostSettings: HostSettings) {
         viewModelScope.launch {
             hostRepository.addHost(hostSettings)
         }
     }
 
+    /**
+     * Deletes a host from the repository.
+     * @param hostSettings The host settings to delete.
+     */
     fun deleteHost(hostSettings: HostSettings) {
         viewModelScope.launch {
             hostRepository.deleteHost(hostSettings)
         }
     }
 
+    /**
+     * Retrieves a host by its ID from the repository.
+     * @param id The ID of the host to retrieve.
+     */
     fun getHostById(id: Long): Flow<HostSettings> = hostRepository.getHostById(id)
 
+    /**
+     * Updates the status of a host in the repository.
+     * @param id The ID of the host to update.
+     * @param newStatus The new status to set.
+     */
     private fun updateHostStatus(
         id: Long,
         newStatus: HostStatus,
@@ -254,15 +327,23 @@ class MainViewModel(
         }
     }
 
-        /* ---------------------------------------------------------
-         * Host Status data
-         --------------------------------------------------------- */
+    // ---------------------------------------------------------
+    // Host Status data
+    // ---------------------------------------------------------
+
+    /**
+     * Adds a new host status to the repository.
+     * @param hostStatus The host status to add.
+     */
     private fun addHostStatus(hostStatus: HostStatus) {
         viewModelScope.launch {
             hostRepository.addHostStatus(hostStatus)
         }
     }
 
+    /**
+     * Loads all host status data from the repository.
+     */
     private fun loadHostStatusData() {
         viewModelScope.launch {
             hostRepository.getAllHostStatus().collect { hostStatusList ->
@@ -271,18 +352,32 @@ class MainViewModel(
         }
     }
 
-        /* ---------------------------------------------------------
-         * Host status logging
-         --------------------------------------------------------- */
+    // ---------------------------------------------------------
+    // Host status logging
+    // ---------------------------------------------------------
+
+    /**
+     * Adds a new host status log to the repository.
+     * @param hostStatusLog The host status log to add.
+     */
     private suspend fun logHostStatus(hostStatusLog: HostStatusLog) {
         hostRepository.addHostStatusLog(hostStatusLog)
     }
 
+    /**
+     * Retrieves all host status logs for a specific host.
+     * @param id The ID of the host to retrieve logs for.
+     */
     fun getHostStatusLogById(id: Long): Flow<List<HostStatusLog>> = hostRepository.getHostStatusLogByHostId(id)
 
-        /* ---------------------------------------------------------
-         * IP Address Update and Retrieval
-         --------------------------------------------------------- */
+    // ---------------------------------------------------------
+    // IP Address Update and Retrieval
+    // ---------------------------------------------------------
+
+    /**
+     * Updates the IP address of a host.
+     * @param host The host to update.
+     */
     fun updateIp(host: HostSettings) {
         viewModelScope.launch {
             _updateState.value =
@@ -326,6 +421,70 @@ class MainViewModel(
                         hosts.forEach { host ->
                             this[host.id] = UpdateState(loading = true, id = host.id)
                         }
+
+            try {
+                var status = hostRepository.getHostStatusById(host.id).firstOrNull()
+                val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
+
+                // parse IP address from reply
+                val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
+                val ip = ipRegex.find(reply)?.value
+
+                Log.d("MainViewModel", "Reply: $reply")
+
+                if (status == null) {
+                    addHostStatus(
+                        HostStatus(
+                            id = host.id,
+                            lastResponse = reply,
+                            currentIP = ip,
+                            lastUpdate =
+                                LocalDateTime
+                                    .now()
+                                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                        )
+                    )
+                    status = hostRepository.getHostStatusById(host.id).first()
+                    updateHost(host.copy(status = status.id))
+                } else {
+                    updateHostStatus(
+                        host.id,
+                        status.copy(
+                            lastResponse = reply,
+                            currentIP = ip,
+                            lastUpdate =
+                                LocalDateTime
+                                    .now()
+                                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                        )
+                    )
+                }
+
+                if (loggingEnabled.value == true) {
+                    logHostStatus(
+                        HostStatusLog(
+                            id = 0L,
+                            hostId = host.id,
+                            log = reply,
+                            date =
+                                LocalDateTime
+                                    .now()
+                                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                        )
+                    )
+                }
+
+                // getCurrentIp(host)
+
+                _updateState.value =
+                    _updateState.value.toMutableMap().apply {
+                        this[host.id] =
+                            UpdateState(
+                                loading = false,
+                                id = host.id,
+                                error = null,
+                                response = reply
+                            )
                     }
                 updateService.updateIp(hosts) { result, hostId ->
                     viewModelScope.launch {
@@ -351,9 +510,6 @@ class MainViewModel(
                                     }
                             }
                     }
-                }
-            } catch (e: Exception) {
-                Log.e("MainViewModel", "Error updating all hosts: ${e.message}")
             }
         }
     }
@@ -369,6 +525,8 @@ class MainViewModel(
                         currentIP = reply
                     )
                 )
+                val updatedStatus = hostStatusById.value[host.id]
+                Log.d("MainViewModel", "After updateHostStatus: $updatedStatus")
             } catch (e: Exception) {
                 _updateState.value =
                     _updateState.value.toMutableMap().apply {
@@ -383,6 +541,9 @@ class MainViewModel(
         }
     }
 
+    /**
+     * Retrieves the current IP address of the device.
+     */
     fun getCurrentDeviceIp() {
         viewModelScope.launch {
             try {
@@ -410,16 +571,23 @@ class MainViewModel(
         }
     }
 
-    // Extension function to convert DnsRecordJson to DnsRecord
+    /**
+     * Converts a DnsRecordJson object to a DnsRecord object.
+     */
     private fun DnsRecordJson.toDnsRecord(): DnsRecord = DnsRecord(type, record, ttl)
 
-    // Query DNS records
+    /**
+     * Retrieves the DNS records for a specific hostname.
+     * @param hostname The hostname to retrieve DNS records for.
+     * @param hostId The ID of the host to retrieve DNS records for.
+     */
     fun getDnsRecords(
         hostname: String,
         hostId: Long,
     ) {
         viewModelScope.launch {
             try {
+                _dnsUpdateState.value = true
                 // Fetch records concurrently using async
                 val aRecordsDeferred =
                     async {
@@ -468,12 +636,68 @@ class MainViewModel(
                     DnsRecordState(
                         hostDnsRecords = dnsRecordState.value.hostDnsRecords + (hostId to hostDnsRecords)
                     )
+                _dnsUpdateState.value = false
             } catch (e: Exception) {
                 // Handle error
                 Log.e("MainViewModel", "Error getting DNS records: ${e.message}")
             }
         }
     }
+
+    /**
+     * Updates the IP address of all configured hosts.
+     */
+    fun updateAllHosts() {
+        viewModelScope.launch {
+            try {
+                val hosts = getAllHosts.first()
+                hosts.forEach { host ->
+                    updateIp(host = host)
+                }
+            } catch (e: Exception) {
+                Log.e("MainViewModel", "Error updating all hosts: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Clears all logs for a specific host.
+     * @param lng The ID of the host to clear logs for.
+     */
+    fun clearLogsForHost(lng: Long) {
+        viewModelScope.launch {
+            Log.d("MainViewModel", "Clearing logs for host: $lng")
+            val logToClear = hostRepository.getAllHostStatusLog()
+            logToClear.collect { logs ->
+                logs.forEach { log ->
+                    if (log.hostId == lng) {
+                        hostRepository.deleteHostStatusLog(log)
+                    }
+                }
+            }
+        }
+    }
+
+    // TODO: move to separate ViewModel
+    private val _logPageSize = MutableStateFlow(10)
+    val logPageSize: StateFlow<Int> = _logPageSize
+
+    fun loadMoreLogs() {
+        _logPageSize.value += 10
+    }
+
+    fun resetLogPageSize() {
+        _logPageSize.value = 10
+    }
+
+    fun getHostStatusById(id: Long): StateFlow<HostStatus> =
+        hostStatusById
+            .map { it[id] ?: HostStatus(id = id) }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                HostStatus(id = id)
+            )
 }
 
 data class UpdateState(

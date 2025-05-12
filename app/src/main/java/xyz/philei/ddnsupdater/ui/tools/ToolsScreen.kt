@@ -8,24 +8,32 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,15 +43,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.ui.common.ScrollBar
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 
+/**
+ * ToolsScreen is the screen that displays various DNS tools.
+ * @param mainViewModel The main view model for the app.
+ */
 @Composable
 fun ToolsScreen(mainViewModel: MainViewModel) {
     val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
@@ -108,6 +126,11 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
                     mainViewModel = mainViewModel,
                     selectedHost = selectedHost
                 )
+                DisposableEffect(Unit) {
+                    onDispose {
+                        mainViewModel.resetLogPageSize()
+                    }
+                }
             }
         }
     } else {
@@ -115,6 +138,12 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
     }
 }
 
+/**
+ * HostSelectionButton is a button that allows the user to select a host.
+ * @param viewModel The main view model for the app.
+ * @param selectedHost The currently selected host.
+ * @param onHostSelected The callback to be invoked when a host is selected.
+ */
 @Composable
 fun HostSelectionButton(
     viewModel: MainViewModel,
@@ -178,6 +207,11 @@ fun HostSelectionButton(
     }
 }
 
+/**
+ * ToolSelectionButton is a button that allows the user to select a DNS tool.
+ * @param selectedTool The currently selected DNS tool.
+ * @param onToolSelected The callback to be invoked when a DNS tool is selected.
+ */
 @Composable
 fun ToolSelectionButton(
     selectedTool: Tools,
@@ -213,6 +247,14 @@ fun ToolSelectionButton(
     }
 }
 
+/**
+ * RecordListItem is a composable that displays a DNS record.
+ * @param provider The provider of the DNS record.
+ * @param mainViewModel The main view model for the app.
+ * @param selectedHost The currently selected host.
+ * @param onEditClicked The callback to be invoked when the edit button is clicked.
+ * @param onDeleteClicked The callback to be invoked when the delete button is clicked.
+ */
 @Composable
 fun RecordListItem(
     provider: Providers,
@@ -254,14 +296,26 @@ fun RecordListItem(
     }
 }
 
+/**
+ * Displays the logs for a selected host.
+ *
+ * @param mainViewModel The application's main view model.
+ * @param selectedHost The currently selected host, or null if no host is selected.
+ */
 @Composable
 fun LogView(
     mainViewModel: MainViewModel,
     selectedHost: HostSettings?,
 ) {
-    val logListState by mainViewModel.getHostStatusLogById(selectedHost!!.id).collectAsState(initial = emptyList())
+    val logListFlow: Flow<List<HostStatusLog>> =
+        remember(selectedHost) {
+            selectedHost?.let { mainViewModel.getHostStatusLogById(it.id) } ?: flowOf(emptyList())
+        }
+    val logListState by logListFlow.collectAsState(initial = emptyList())
     val loggingEnabledState by mainViewModel.loggingEnabled.collectAsState()
     val lazyListState = rememberLazyListState()
+    var showClearLogsDialog by remember { mutableStateOf(false) }
+    var lazyColumnSize by remember { mutableStateOf(IntSize.Zero) }
 
     Card(
         modifier =
@@ -269,28 +323,152 @@ fun LogView(
                 .padding(8.dp)
                 .fillMaxSize()
     ) {
-        if (loggingEnabledState == false) {
-            Text(
-                text = "Logging disabled",
-                style = MaterialTheme.typography.titleMedium
-            )
-        } else {
-            LazyColumn(
-                state = lazyListState,
-                modifier =
-                    Modifier
-                        .padding(16.dp)
-                        .fillMaxSize()
-            ) {
-                items(logListState.reversed()) { logEntry ->
-                    LogEntryItem(logEntry = logEntry)
+        loggingEnabledState?.let {
+            if (!it) {
+                DisplayLoggingDisabledMessage()
+            } else {
+                val pageSize by mainViewModel.logPageSize.collectAsState()
+                Box(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    LogContent(
+                        logListState = logListState,
+                        lazyListState = lazyListState,
+                        onSizeChanged = { size -> lazyColumnSize = size },
+                        modifier = Modifier.matchParentSize(),
+                        onLoadMore = { mainViewModel.loadMoreLogs() },
+                        pageSize = pageSize
+                    )
+                    ScrollBar(
+                        lazyListState = lazyListState,
+                        modifier = Modifier.align(Alignment.CenterEnd),
+                        columnSize = lazyColumnSize
+                    )
+                    IconButton(
+                        onClick = { showClearLogsDialog = true },
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(16.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = stringResource(R.string.clear_logs)
+                        )
+                    }
                 }
             }
-            ScrollBar(lazyListState = lazyListState)
+        }
+    }
+
+    if (showClearLogsDialog) {
+        ClearLogsConfirmationDialog(
+            onConfirm = {
+                selectedHost?.let { mainViewModel.clearLogsForHost(it.id) }
+                showClearLogsDialog = false
+            },
+            onDismiss = { showClearLogsDialog = false }
+        )
+    }
+}
+
+@Composable
+fun DisplayLoggingDisabledMessage() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(
+            text = stringResource(R.string.logging_disabled_message),
+            style = MaterialTheme.typography.titleMedium
+        )
+    }
+}
+
+@Composable
+fun LogContent(
+    logListState: List<HostStatusLog>,
+    lazyListState: LazyListState,
+    modifier: Modifier = Modifier,
+    onSizeChanged: (IntSize) -> Unit,
+    onLoadMore: () -> Unit,
+    pageSize: Int,
+) {
+    Layout(
+        content = {
+            LazyColumn(
+                state = lazyListState,
+                modifier = Modifier.padding(16.dp)
+            ) {
+                items(logListState.reversed().take(pageSize)) { logEntry ->
+                    LogEntryItem(logEntry = logEntry)
+                }
+                if (logListState.size > pageSize) {
+                    item {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outline,
+                            modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
+                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "Showing $pageSize of ${logListState.size} log entries.",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            TextButton(onClick = onLoadMore) {
+                                Text(stringResource(R.string.load_more))
+                            }
+                        }
+                    }
+                }
+            }
+//            InfiniteListHandler(listState = lazyListState) {
+//                onLoadMore()
+//            }
+        },
+        modifier = modifier
+    ) { measurables, constraints ->
+        val placeable = measurables.first().measure(constraints)
+        onSizeChanged(IntSize(placeable.width, placeable.height)) // Report size
+        layout(placeable.width, placeable.height) {
+            placeable.place(0, 0)
         }
     }
 }
 
+@Composable
+fun ClearLogsConfirmationDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.confirm_clear_logs_title)) },
+        text = { Text(stringResource(R.string.confirm_clear_logs_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    stringResource(R.string.clear),
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    stringResource(R.string.cancel),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    )
+}
+
+/**
+ * Displays a single log entry.
+ *
+ * @param logEntry The log entry to display.
+ */
 @Composable
 fun LogEntryItem(logEntry: HostStatusLog) {
     Column(
@@ -301,11 +479,13 @@ fun LogEntryItem(logEntry: HostStatusLog) {
     ) {
         Text(
             text = "[${logEntry.date}]",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant // Use theme colors
         )
         Text(
             text = "Message: ${logEntry.log}",
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface // Use theme colors
         )
     }
 }

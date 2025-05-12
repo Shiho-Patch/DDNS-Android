@@ -1,46 +1,83 @@
 name: Build & Publish Release APK
 
-on:
-  workflow_dispatch:
+on: workflow_dispatch
 
 jobs:
   Gradle:
     runs-on: docker
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        ref: 'kodein-test'
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up JDK 17
-      uses: https://github.com/actions/setup-java@v3
-      with:
-        java-version: '17'
-        distribution: 'temurin'
+      - name: Set up JDK 17
+        uses: https://github.com/actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
 
-    - name: Set up Android SDK
-      uses: https://github.com/android-actions/setup-android@v3
+      - name: Set up Android SDK
+        uses: https://github.com/android-actions/setup-android@v3
 
-    - name: Prepare keystore
-      run: echo ${{ vars.KEYSTORE_FILE }} | base64 -d > my.keystore && echo "${{ github.ref_name }}" && echo ${{ github.ref_name }}
-    
-    - name: Build Release APK
-      run: ./gradlew assembleRelease --no-daemon
-        -Pandroid.injected.signing.store.file=$(pwd)/my.keystore
-        -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }}
-        -Pandroid.injected.signing.key.alias=${{ vars.KEY_ALIAS }}
-        -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
+      - name: Make Gradle executable
+        run: chmod +x ./gradlew
 
-    - name: Push release
-      uses: actions/forgejo-release@v2
-      with:
-        direction: upload
-        url: "https://codeberg.org/"
-        repo: "phileix/ddns-android"
-        release-dir: app/build/outputs/apk/release
-        release-notes-assistant: true
-        token: ${{ secrets.TOKEN }}
-        tag: "kodein-test"
-        title: "kodein-test"
-        verbose: true
+      - name: Prepare keystore
+        run: echo ${{ vars.KEYSTORE_FILE }} | base64 -d > my.keystore && echo "Successfully prepared keystore."
+
+      - name: Extract Version Code
+        id: extract_version_code
+        run: |
+          VERSION_CODE=$(sed -n 's/.*versionCode[^0-9]*\([0-9]\+\).*/\1/p' app/build.gradle.kts)
+          echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_OUTPUT
+          echo "Extracted Version Code: $VERSION_CODE"
+          
+      - name: Install Pandoc
+        run: apt-get update && apt-get install -y pandoc
+
+      - name: Read and Convert Changelog
+        id: read_changelog
+        run: |
+          CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/${{ steps.extract_version_code.outputs.VERSION_CODE }}.txt"
+          if [ -f "$CHANGELOG_FILE" ]; then
+            # Convert HTML to Markdown using pandoc
+            MARKDOWN_CHANGELOG=$(pandoc -f html -t markdown "$CHANGELOG_FILE")
+            echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+            echo "$MARKDOWN_CHANGELOG" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+            echo "Changelog found, converted to Markdown, and read from: $CHANGELOG_FILE"
+          else
+            echo "Changelog file not found: $CHANGELOG_FILE"
+            echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+            echo "No changelog found for this version." >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          fi
+
+      - name: print release log for testing
+        run: echo "${{ steps.read_changelog.outputs.CHANGELOG }}"
+
+      - name: Build Release APK
+        run: ./gradlew assembleRelease --no-daemon
+          -Pandroid.injected.signing.store.file=$(pwd)/my.keystore
+          -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }}
+          -Pandroid.injected.signing.key.alias=${{ vars.KEY_ALIAS }}
+          -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
+
+      - name: Move APK
+        run: mkdir -p app/release && mv app/build/outputs/apk/release/app-release.apk app/release/ddns-updater-${{ github.REF_NAME }}.apk
+
+
+
+#    - name: Push release
+#      uses: actions/forgejo-release@v2
+#      with:
+#        direction: upload
+#        url: "https://codeberg.org/"
+#        repo: "phileix/ddns-android"
+#        release-dir: app/release
+#        release-notes: ${{ steps.read_changelog.outputs.CHANGELOG }}
+#        token: ${{ secrets.TOKEN }}
+#        tag: "${{ github.REF_NAME }}"
+#        title: "${{ github.REF_NAME }}"
+#        sha: "${{ github.SHA }}"
+#        verbose: true

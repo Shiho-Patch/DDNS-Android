@@ -30,6 +30,10 @@ import xyz.philei.ddnsupdater.ui.home.MultiFab
 import xyz.philei.ddnsupdater.ui.settings.SettingsScreen
 import xyz.philei.ddnsupdater.ui.tools.ToolsScreen
 
+/**
+ * MainNavigation is the main navigation for the app.
+ * @param mainViewModel The main view model for the app.
+ */
 @Composable
 fun MainNavigation(mainViewModel: MainViewModel) {
     val navController = rememberNavController()
@@ -118,6 +122,11 @@ fun MainNavigation(mainViewModel: MainViewModel) {
     }
 }
 
+/**
+ * AppBarView is the app bar for the app.
+ * @param title The title of the app.
+ * @param onBackNavClicked The callback to be invoked when the back navigation button is clicked.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppBarView(

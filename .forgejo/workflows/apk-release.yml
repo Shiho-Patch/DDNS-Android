@@ -26,7 +26,35 @@ jobs:
       run: chmod +x ./gradlew
 
     - name: Prepare keystore
-      run: echo ${{ vars.KEYSTORE_FILE }} | base64 -d > my.keystore && echo "Success!"
+      run: echo ${{ vars.KEYSTORE_FILE }} | base64 -d > my.keystore && echo "Successfully prepared keystore."
+
+    - name: Extract Version Code
+      id: extract_version_code
+      run: |
+        VERSION_CODE=$(sed -n 's/.*versionCode[^0-9]*\([0-9]\+\).*/\1/p' app/build.gradle.kts)
+        echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_OUTPUT
+        echo "Extracted Version Code: $VERSION_CODE"
+
+    - name: Install Pandoc
+      run: apt-get update && apt-get install -y pandoc
+
+    - name: Read and Convert Changelog
+      id: read_changelog
+      run: |
+        CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/${{ steps.extract_version_code.outputs.VERSION_CODE }}.txt"
+        if [ -f "$CHANGELOG_FILE" ]; then
+          # Convert HTML to Markdown using pandoc
+          MARKDOWN_CHANGELOG=$(pandoc -f html -t markdown "$CHANGELOG_FILE")
+          echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+          echo "$MARKDOWN_CHANGELOG" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          echo "Changelog found, converted to Markdown, and read from: $CHANGELOG_FILE"
+        else
+          echo "Changelog file not found: $CHANGELOG_FILE"
+          echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+          echo "No changelog found for this version." >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+        fi
 
     - name: Build Release APK
       run: ./gradlew assembleRelease --no-daemon
@@ -36,7 +64,7 @@ jobs:
         -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
 
     - name: Move APK
-      run: mkdir -p app/release && mv app/build/outputs/apk/release/app-release.apk app/release
+      run: mkdir -p app/release && mv app/build/outputs/apk/release/app-release.apk app/release/ddns-updater-${{ github.REF_NAME }}.apk
 
     - name: Push release
       uses: actions/forgejo-release@v2
@@ -45,7 +73,7 @@ jobs:
         url: "https://codeberg.org/"
         repo: "phileix/ddns-android"
         release-dir: app/release
-        release-notes-assistant: true
+        release-notes: ${{ steps.read_changelog.outputs.CHANGELOG }}
         token: ${{ secrets.TOKEN }}
         tag: "${{ github.REF_NAME }}"
         title: "${{ github.REF_NAME }}"

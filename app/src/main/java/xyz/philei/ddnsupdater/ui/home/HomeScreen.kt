@@ -47,18 +47,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.navigation.Screens
 
+/**
+ * HomeScreen is the screen that displays the list of configured hosts.
+ * @param navController The navigation controller for the app.
+ * @param mainViewModel The main view model for the app.
+ */
 @Composable
 fun HomeScreen(
     navController: NavController,
@@ -119,6 +128,14 @@ fun HomeScreen(
     }
 }
 
+/**
+ * ProviderListItem is a list item that displays a configured host.
+ * @param mainViewModel The main view model for the app.
+ * @param host The host to display.
+ * @param onUpdateClick The callback to be invoked when the update button is clicked.
+ * @param onEditClick The callback to be invoked when the edit button is clicked.
+ * @param onDeleteClick The callback to be invoked when the delete button is clicked.
+ */
 @Composable
 fun ProviderListItem(
     mainViewModel: MainViewModel,
@@ -127,10 +144,11 @@ fun ProviderListItem(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
-    val status by mainViewModel.hostStatusById.collectAsState(initial = emptyMap())
-    val hostStatus = status[host.id] ?: HostStatus(0)
+    val hostStatus by mainViewModel.getHostStatusById(host.id).collectAsState(initial = HostStatus(0))
     val viewState by mainViewModel.updateState
     var showDialog by remember { mutableStateOf(false) }
+
+    mainViewModel.getCurrentIp(host = host)
 
     Card(
         modifier =
@@ -277,6 +295,11 @@ fun ProviderListItem(
     }
 }
 
+/**
+ * HostActions is a row of buttons that allows the user to edit and delete a host.
+ * @param onEditClick The callback to be invoked when the edit button is clicked.
+ * @param onDeleteClick The callback to be invoked when the delete button is clicked.
+ */
 @Composable
 fun HostActions(
     host: HostSettings,
@@ -323,6 +346,11 @@ fun HostActions(
     }
 }
 
+/**
+ * AnimatedUpdateButton is a button that updates the IP address of a host.
+ * @param isUpdating State to control animation.
+ * @param onUpdateClick The callback to be invoked when the update button is clicked.
+ */
 @Composable
 fun AnimatedUpdateButton(
     isUpdating: Boolean, // State to control animation
@@ -354,6 +382,11 @@ fun AnimatedUpdateButton(
     }
 }
 
+/**
+ * InfoDialog is a dialog that displays the last response of a host.
+ * @param hostStatus The status of the host.
+ * @param onDismiss The callback to be invoked when the dialog is dismissed.
+ */
 @Composable
 fun InfoDialog(
     hostStatus: HostStatus,
@@ -369,6 +402,11 @@ fun InfoDialog(
     )
 }
 
+/**
+ * MultiFab is a floating action button that allows the user to add a new host, or to update all hosts.
+ * @param onUpdateAllHosts The callback to be invoked when the update all hosts button is clicked.
+ * @param onAddNewHost The callback to be invoked when the add new host button is clicked.
+ */
 @Composable
 fun MultiFab(
     onUpdateAllHosts: () -> Unit,
@@ -377,29 +415,42 @@ fun MultiFab(
     var isFabExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val viewConfiguration = LocalViewConfiguration.current
+    val haptic = LocalHapticFeedback.current
 
     LaunchedEffect(interactionSource) {
         var isLongClick = false
+        var pressJob: Job? = null
         interactionSource.interactions.collectLatest { interaction ->
             when (interaction) {
                 is PressInteraction.Press -> {
                     isLongClick = false
-                    delay(viewConfiguration.longPressTimeoutMillis)
-                    isLongClick = true
+                    pressJob?.cancel()
+                    pressJob =
+                        launch {
+                            delay(viewConfiguration.longPressTimeoutMillis)
+                            isLongClick = true
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            // Simulate a Release after long press
+                            isFabExpanded = !isFabExpanded
+                        }
                 }
 
                 is PressInteraction.Release -> {
-                    if (isLongClick) {
-                        isFabExpanded = !isFabExpanded
-                    } else if (isFabExpanded) {
-                        isFabExpanded = false
-                    } else {
-                        onAddNewHost()
+                    pressJob?.cancel()
+                    pressJob = null
+                    if (!isLongClick) {
+                        if (!isFabExpanded) {
+                            onAddNewHost()
+                        } else {
+                            isFabExpanded = false
+                        }
                     }
                     isLongClick = false
                 }
 
                 is PressInteraction.Cancel -> {
+                    pressJob?.cancel()
+                    pressJob = null
                     isLongClick = false
                 }
             }
@@ -414,7 +465,7 @@ fun MultiFab(
 
         // AnimatedVisibility for the "Update all hosts" FAB
         AnimatedVisibility(visible = isFabExpanded) {
-            Row(modifier = Modifier.padding(bottom = 8.dp)) {
+            Row(modifier = Modifier.padding(bottom = 8.dp, end = 4.dp)) {
                 Card(
                     modifier =
                         Modifier
@@ -428,7 +479,7 @@ fun MultiFab(
                 ) {
                     Text(
                         text = stringResource(R.string.update_all_hosts),
-                        modifier = Modifier.padding(start = 8.dp, end = 8.dp),
+                        modifier = Modifier.padding(start = 6.dp, end = 6.dp),
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
@@ -447,7 +498,7 @@ fun MultiFab(
 
         // AnimatedVisibility for the "Add new host" FAB
         AnimatedVisibility(visible = isFabExpanded) {
-            Row(modifier = Modifier.padding(bottom = 8.dp)) {
+            Row(modifier = Modifier.padding(bottom = 8.dp, end = 4.dp)) {
                 Card(
                     modifier =
                         Modifier
@@ -461,7 +512,7 @@ fun MultiFab(
                 ) {
                     Text(
                         text = stringResource(R.string.add_new_host),
-                        modifier = Modifier.padding(start = 8.dp, end = 8.dp),
+                        modifier = Modifier.padding(start = 6.dp, end = 6.dp),
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
@@ -477,6 +528,7 @@ fun MultiFab(
                 }
             }
         }
+
         FloatingActionButton(
             onClick = {},
             interactionSource = interactionSource

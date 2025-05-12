@@ -26,7 +26,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -45,6 +44,12 @@ import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.ui.common.ProviderSelectionButton
 
+/**
+ * AddEditHostScreen is the screen that allows the user to add or edit a host.
+ * @param id The id of the host to edit.
+ * @param viewModel The view model for the app.
+ * @param navController The navigation controller for the app.
+ */
 @Composable
 fun AddEditHostScreen(
     id: Long,
@@ -180,7 +185,8 @@ fun AddEditHostScreen(
 }
 
 /**
- * Standard fields that are common to all providers
+ * StandardFields is a composable that displays the standard fields that are shared by all providers.
+ * @param viewModel The view model for the app.
  */
 @Composable
 fun StandardFields(viewModel: MainViewModel) {
@@ -223,6 +229,14 @@ fun StandardFields(viewModel: MainViewModel) {
     Spacer(modifier = Modifier.height(10.dp))
 }
 
+/**
+ * AddHostButton is a button that adds or updates a host.
+ * @param viewModel The view model for the app.
+ * @param id The id of the host to add or update.
+ * @param navController The navigation controller for the app.
+ * @param scope The coroutine scope for the app.
+ * @param context The context for the app.
+ */
 @Composable
 fun AddHostButton(
     viewModel: MainViewModel,
@@ -244,8 +258,16 @@ fun AddHostButton(
                             viewModel.inputState.value.name
                                 .trim(),
                         domain =
-                            viewModel.inputState.value.domain
-                                .trim(),
+                            // check if entered hosts includes the providers domain and, if not, add it ad the end, only for duckdns
+                            if (viewModel.inputState.value.name == Providers.DUCKDNS.name &&
+                                !viewModel.inputState.value.domain
+                                    .contains(Providers.DUCKDNS.domain)
+                            ) {
+                                "${viewModel.inputState.value.domain}.${Providers.DUCKDNS.domain}"
+                            } else {
+                                viewModel.inputState.value.domain
+                                    .trim()
+                            },
                         secret =
                             viewModel.inputState.value.secret
                                 .trim(),
@@ -266,8 +288,16 @@ fun AddHostButton(
                             viewModel.inputState.value.name
                                 .trim(),
                         domain =
-                            viewModel.inputState.value.domain
-                                .trim(),
+                            // check if entered hosts includes the providers domain and, if not, add it ad the end, only for duckdns
+                            if (viewModel.inputState.value.name == Providers.DUCKDNS.name &&
+                                !viewModel.inputState.value.domain
+                                    .contains(Providers.DUCKDNS.domain)
+                            ) {
+                                "${viewModel.inputState.value.domain}.${Providers.DUCKDNS.domain}"
+                            } else {
+                                viewModel.inputState.value.domain
+                                    .trim()
+                            },
                         secret =
                             viewModel.inputState.value.secret
                                 .trim(),
@@ -300,6 +330,13 @@ fun AddHostButton(
     }
 }
 
+/**
+ * HostTextField is a text input field for adding or editing hosts.
+ * @param label The label for the text field.
+ * @param value The value of the text field.
+ * @param onValueChanged The callback to be invoked when the value of the text field changes.
+ * @param isError Whether the text field is in an error state.
+ */
 @Composable
 fun HostTextField(
     label: String,
@@ -323,6 +360,9 @@ fun HostTextField(
     )
 }
 
+/**
+ * UserNameField is a text input field for adding or editing hosts.
+ */
 @Composable
 fun UserNameField(
     label: String,

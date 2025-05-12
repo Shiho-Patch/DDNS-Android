@@ -28,8 +28,8 @@ Planned features:
 More may be added in the future.
 
 ## Installation
-<a href="">
-    <img alt="Get it on IzzyOnDroid" src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="60">
+<a href="https://apt.izzysoft.de/fdroid/index/apk/xyz.philei.ddnsupdater">
+    <img alt="Get it on IzzyOnDroid" src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButton.svg" height="60">
 </a> &nbsp;&nbsp;&nbsp;
 <a href="https://codeberg.org/phileix/ddns-android/releases">
     <img alt="Get it on Codeberg" src="https://get-it-on.codeberg.org/get-it-on-blue-on-white.png" height="60">

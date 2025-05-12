@@ -38,38 +38,38 @@ import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.util.scheduleIpUpdateWorker
 
+/**
+ * Composable for the settings screen.
+ * @param mainViewModel The main view model.
+ */
 @Composable
 fun SettingsScreen(mainViewModel: MainViewModel) {
     val theme by mainViewModel.theme.collectAsState()
     val useDynamicColors by mainViewModel.dynamicColor.collectAsState()
     var showAboutDialog by remember { mutableStateOf(false) }
     val loggingEnabled by mainViewModel.loggingEnabled.collectAsState()
-    val workerEnabled by mainViewModel.workerEnabled.collectAsState()
-    val updateWorkerInterval by mainViewModel.workerInterval.collectAsState()
-    val context = LocalContext.current
 
-    Surface {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(8.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            // Theme settings
-            SettingSubheader(text = stringResource(R.string.theme))
-            theme?.let {
-                ThemeSettingItem(
-                    text = stringResource(R.string.dark_mode),
-                    selectedTheme = it,
-                    onThemeChange = { newTheme -> mainViewModel.changeTheme(newTheme) }
-                )
-            }
-            SettingItem(
-                text = stringResource(R.string.use_dynamic_colors_material_you),
-                isChecked = useDynamicColors ?: true,
-                onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+        horizontalAlignment = Alignment.Start
+    ) {
+        // Theme settings
+        SettingSubheader(text = stringResource(R.string.theme))
+        theme?.let {
+            ThemeSettingItem(
+                text = stringResource(R.string.dark_mode),
+                selectedTheme = it,
+                onThemeChange = { newTheme -> mainViewModel.changeTheme(newTheme) }
             )
+        }
+        SettingItem(
+            text = stringResource(R.string.use_dynamic_colors_material_you),
+            isChecked = useDynamicColors ?: true,
+            onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
+        )
 
             // Other settings
             SettingSubheader(text = stringResource(R.string.other))
@@ -96,20 +96,23 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
                 )
             }
 
-            // Version information
-            Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom
-            AboutItem(
-                text = stringResource(R.string.about_app),
-                isChecked = false,
-                onCheckedChange = { showAboutDialog = true }
-            )
-            if (showAboutDialog) {
-                AboutScreen(onDismiss = { showAboutDialog = false })
-            }
+        // Version information
+        Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom
+        AboutItem(
+            text = stringResource(R.string.about_app),
+            isChecked = false,
+            onCheckedChange = { showAboutDialog = true }
+        )
+        if (showAboutDialog) {
+            AboutScreen(onDismiss = { showAboutDialog = false })
         }
     }
 }
 
+/**
+ * Composable for the about screen.
+ * @param text Sub-heading text.
+ */
 @Composable
 fun SettingSubheader(text: String) {
     Text(
@@ -119,6 +122,12 @@ fun SettingSubheader(text: String) {
     )
 }
 
+/**
+ * Composable for a setting item.
+ * @param text Setting text.
+ * @param isChecked Whether the setting is checked.
+ * @param onCheckedChange Callback for when the setting is checked/unchecked.
+ */
 @Composable
 fun SettingItem(
     text: String,
@@ -141,6 +150,12 @@ fun SettingItem(
     }
 }
 
+/**
+ * Composable for about screen items.
+ * @param text About text.
+ * @param isChecked Whether the item is checked.
+ * @param onCheckedChange Callback for when the item is checked/unchecked.
+ */
 @Composable
 fun SettingIntervalInput(
     onOptionSelected: (Intervals) -> Unit,
@@ -223,6 +238,12 @@ fun AboutItem(
     }
 }
 
+/**
+ * Composable for theme setting items.
+ * @param text Text to display.
+ * @param selectedTheme Selected theme.
+ * @param onThemeChange Callback for when the theme is changed.
+ */
 @Composable
 fun ThemeSettingItem(
     text: String,
@@ -241,6 +262,11 @@ fun ThemeSettingItem(
     }
 }
 
+/**
+ * Composable for theme radio buttons.
+ * @param selectedTheme Selected theme.
+ * @param onThemeChange Callback for when the theme is changed.
+ */
 @Composable
 fun ThemeRadioGroup(
     selectedTheme: Theme,
@@ -268,6 +294,12 @@ fun ThemeRadioGroup(
     }
 }
 
+/**
+ * Composable for a theme radio button.
+ * @param text Text to display.
+ * @param theme Theme to display.
+ * @param selectedTheme Selected theme.
+ */
 @Composable
 fun ThemeRadioButton(
     text: String,
