@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,11 +26,18 @@ import xyz.philei.ddnsupdater.util.DnsRecordJson
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.UpdateService
 import xyz.philei.ddnsupdater.util.resolveIpAddress
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import kotlin.collections.get
 import kotlin.text.get
 
+private const val A = "A"
+private const val AAAA = "AAAA"
+private const val TXT = "TXT"
+
+/**
+ * MainViewModel is the main view model for the app.
+ * @param hostRepository The repository for host data.
+ * @param userPreferencesRepository The repository for user preferences.
+ */
 class MainViewModel(
     private val hostRepository: HostRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
@@ -105,12 +111,9 @@ class MainViewModel(
             false
         )
 
-    /**
-     * Validates the input fields based on the selected provider.
-     */
-        /*
+    /*
         Periodic update worker
-         */
+     */
     val workerEnabled: StateFlow<Boolean?> =
         workerEnabled().stateIn(
             viewModelScope,
@@ -125,6 +128,9 @@ class MainViewModel(
             15
         )
 
+    /**
+     * Validates the input fields based on the selected provider.
+     */
     fun validateInput() {
         val provider = Providers.valueOf(_inputState.value.name) // Get the selected provider
 
@@ -233,16 +239,30 @@ class MainViewModel(
         }
     }
 
+    /**
+     * Retrieves the current worker setting of the application.
+     */
     private fun workerEnabled(): Flow<Boolean?> = userPreferencesRepository.workerEnabled
 
+    /**
+     * Changes the worker setting of the application.
+     * @param newValue
+     */
     fun toggleWorker(newValue: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.toggleWorker(newValue)
         }
     }
 
+    /**
+     * Retrieves the current worker interval setting of the application.
+     */
     private fun getUpdateWorkerInterval(): Flow<Long?> = userPreferencesRepository.updateWorkerInterval
 
+    /**
+     * Changes the worker interval setting of the application.
+     * @param newInterval
+     */
     fun setUpdateWorkerInterval(newInterval: Long) {
         viewModelScope.launch {
             userPreferencesRepository.setUpdateWorkerInterval(newInterval)
@@ -254,9 +274,6 @@ class MainViewModel(
             try {
                 getCurrentDeviceIp()
                 loadHostStatusData()
-                hostRepository.observeAllHostStatus().collect { hostStatusList ->
-                    _hostStatusById.value = hostStatusList.associateBy { it.id }
-                }
                 Log.d("MainViewModel", "Initialization successful")
             } catch (e: Exception) {
                 Log.e("MainViewModel", "Error during initialization: ${e.message}")
@@ -384,6 +401,7 @@ class MainViewModel(
                 _updateState.value.toMutableMap().apply {
                     this[host.id] = UpdateState(loading = true, id = host.id)
                 }
+
             updateService.updateIp(listOf(host)) { result, hostId ->
                 viewModelScope.launch {
                     _updateState.value =
@@ -412,113 +430,32 @@ class MainViewModel(
         }
     }
 
+    /**
+     * Updates the IP address of all configured hosts.
+     */
     fun updateAllHosts() {
         viewModelScope.launch {
             try {
                 val hosts = getAllHosts.first()
-                _updateState.value =
-                    _updateState.value.toMutableMap().apply {
-                        hosts.forEach { host ->
-                            this[host.id] = UpdateState(loading = true, id = host.id)
-                        }
-
-            try {
-                var status = hostRepository.getHostStatusById(host.id).firstOrNull()
-                val reply = RetrofitClient.create(host).updateIp(buildUrl(host))
-
-                // parse IP address from reply
-                val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
-                val ip = ipRegex.find(reply)?.value
-
-                Log.d("MainViewModel", "Reply: $reply")
-
-                if (status == null) {
-                    addHostStatus(
-                        HostStatus(
-                            id = host.id,
-                            lastResponse = reply,
-                            currentIP = ip,
-                            lastUpdate =
-                                LocalDateTime
-                                    .now()
-                                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-                        )
-                    )
-                    status = hostRepository.getHostStatusById(host.id).first()
-                    updateHost(host.copy(status = status.id))
-                } else {
-                    updateHostStatus(
-                        host.id,
-                        status.copy(
-                            lastResponse = reply,
-                            currentIP = ip,
-                            lastUpdate =
-                                LocalDateTime
-                                    .now()
-                                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-                        )
-                    )
+                hosts.forEach { host ->
+                    updateIp(host = host)
                 }
-
-                if (loggingEnabled.value == true) {
-                    logHostStatus(
-                        HostStatusLog(
-                            id = 0L,
-                            hostId = host.id,
-                            log = reply,
-                            date =
-                                LocalDateTime
-                                    .now()
-                                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-                        )
-                    )
-                }
-
-                // getCurrentIp(host)
-
-                _updateState.value =
-                    _updateState.value.toMutableMap().apply {
-                        this[host.id] =
-                            UpdateState(
-                                loading = false,
-                                id = host.id,
-                                error = null,
-                                response = reply
-                            )
-                    }
-                updateService.updateIp(hosts) { result, hostId ->
-                    viewModelScope.launch {
-                        _updateState.value =
-                            _updateState.value.toMutableMap().apply {
-                                this[hostId] =
-                                    when (result.isSuccess) {
-                                        true ->
-                                            UpdateState(
-                                                loading = false,
-                                                id = hostId,
-                                                response = result.getOrNull()
-                                            )
-
-                                        false ->
-                                            UpdateState(
-                                                loading = false,
-                                                id = hostId,
-                                                error =
-                                                    result.exceptionOrNull()?.message
-                                                        ?: "Unknown error"
-                                            )
-                                    }
-                            }
-                    }
+            } catch (e: Exception) {
+                Log.e("MainViewModel", "Error updating all hosts: ${e.message}")
             }
         }
     }
 
-    private fun getCurrentIp(host: HostSettings) {
+    /**
+     * Retrieves the current IP address of a host.
+     * @param host The host to retrieve the IP address for.
+     */
+    fun getCurrentIp(host: HostSettings) {
         viewModelScope.launch {
             try {
                 val reply = resolveIpAddress(host.domain).first()
-                val status = hostRepository.getHostStatusById(host.id).first()
+                val status = hostStatusById.value[host.id] ?: HostStatus(id = host.id)
+                Log.d("MainViewModel", "Before updateHostStatus: ${status.copy(currentIP = reply)}")
                 updateHostStatus(
                     host.id,
                     status.copy(
@@ -591,10 +528,7 @@ class MainViewModel(
                 // Fetch records concurrently using async
                 val aRecordsDeferred =
                     async {
-                        val response =
-                            RetrofitClient
-                                .createDnsRecordApiService()
-                                .getDnsRecords(hostname, "A")
+                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, A)
                         if (response.answer != null) {
                             response.answer.filter { it.type == 1 }.map { it.toDnsRecord() }
                         } else {
@@ -603,10 +537,7 @@ class MainViewModel(
                     }
                 val aaaaRecordsDeferred =
                     async {
-                        val response =
-                            RetrofitClient
-                                .createDnsRecordApiService()
-                                .getDnsRecords(hostname, "AAAA")
+                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, AAAA)
                         if (response.answer != null) {
                             response.answer.filter { it.type == 28 }.map { it.toDnsRecord() }
                         } else {
@@ -615,10 +546,7 @@ class MainViewModel(
                     }
                 val txtRecordsDeferred =
                     async {
-                        val response =
-                            RetrofitClient
-                                .createDnsRecordApiService()
-                                .getDnsRecords(hostname, "TXT")
+                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, TXT)
                         if (response.answer != null) {
                             response.answer.filter { it.type == 16 }.map { it.toDnsRecord() }
                         } else {
@@ -640,22 +568,6 @@ class MainViewModel(
             } catch (e: Exception) {
                 // Handle error
                 Log.e("MainViewModel", "Error getting DNS records: ${e.message}")
-            }
-        }
-    }
-
-    /**
-     * Updates the IP address of all configured hosts.
-     */
-    fun updateAllHosts() {
-        viewModelScope.launch {
-            try {
-                val hosts = getAllHosts.first()
-                hosts.forEach { host ->
-                    updateIp(host = host)
-                }
-            } catch (e: Exception) {
-                Log.e("MainViewModel", "Error updating all hosts: ${e.message}")
             }
         }
     }

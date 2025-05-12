@@ -8,7 +8,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import xyz.philei.ddnsupdater.data.repository.HostRepository
-import kotlin.getValue
 
 class UpdateWorker(
     context: Context,
@@ -23,8 +22,10 @@ class UpdateWorker(
                 val hosts = hostRepository.getAllHosts().first()
                 updateService.updateIp(hosts) { result, hostId ->
                     when (result.isSuccess) {
-                        true -> Log.d("UpdateWorker", "Successfully updated IP for host $hostId: ${result.getOrNull()}")
-                        false -> Log.e("UpdateWorker", "Error updating IP for host $hostId: ${result.exceptionOrNull()?.message}")
+                        true -> Log.d("UpdateWorker",
+                            "Successfully updated IP for host $hostId: ${result.getOrNull()}")
+                        false -> Log.e("UpdateWorker",
+                            "Error updating IP for host $hostId: ${result.exceptionOrNull()?.message}")
                     }
                 }
                 Log.d("UpdateWorker", "Background IP update completed")

@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +47,9 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
     val useDynamicColors by mainViewModel.dynamicColor.collectAsState()
     var showAboutDialog by remember { mutableStateOf(false) }
     val loggingEnabled by mainViewModel.loggingEnabled.collectAsState()
+    val workerEnabled by mainViewModel.workerEnabled.collectAsState()
+    val updateWorkerInterval by mainViewModel.workerInterval.collectAsState()
+    val context = LocalContext.current
 
     Column(
         modifier =
@@ -71,30 +73,30 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
             onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
         )
 
-            // Other settings
-            SettingSubheader(text = stringResource(R.string.other))
-            SettingItem(
-                text = stringResource(R.string.enable_logging),
-                isChecked = loggingEnabled ?: false,
-                onCheckedChange = { newValue -> mainViewModel.toggleLogging(newValue) }
-            )
-            SettingItem(
-                text = stringResource(R.string.enable_worker),
-                isChecked = workerEnabled ?: false,
-                onCheckedChange = { newValue ->
-                    mainViewModel.toggleWorker(newValue)
-                    scheduleIpUpdateWorker(context = context)
-                }
-            )
-            if (workerEnabled == true) {
-                SettingIntervalInput(
-                    onOptionSelected = { interval ->
-                        mainViewModel.setUpdateWorkerInterval(interval.minutes)
-                        scheduleIpUpdateWorker(context = context)
-                    },
-                    interval = updateWorkerInterval ?: 15
-                )
+        // Other settings
+        SettingSubheader(text = stringResource(R.string.other))
+        SettingItem(
+            text = stringResource(R.string.enable_logging),
+            isChecked = loggingEnabled ?: false,
+            onCheckedChange = { newValue -> mainViewModel.toggleLogging(newValue) }
+        )
+        SettingItem(
+            text = stringResource(R.string.enable_worker),
+            isChecked = workerEnabled ?: false,
+            onCheckedChange = { newValue ->
+                mainViewModel.toggleWorker(newValue)
+                scheduleIpUpdateWorker(context = context)
             }
+        )
+        if (workerEnabled == true) {
+            SettingIntervalInput(
+                onOptionSelected = { interval ->
+                    mainViewModel.setUpdateWorkerInterval(interval.minutes)
+                    scheduleIpUpdateWorker(context = context)
+                },
+                interval = updateWorkerInterval ?: 15
+            )
+        }
 
         // Version information
         Spacer(modifier = Modifier.weight(1f)) // Push version info to bottom

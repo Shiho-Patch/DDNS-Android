@@ -37,6 +37,7 @@ fun buildUrl(provider: HostSettings): String {
 }
 
 fun scheduleIpUpdateWorker(context: Context) {
+
     val userPreferencesRepository = UserPreferencesRepository(context)
 
     CoroutineScope(Dispatchers.IO).launch {

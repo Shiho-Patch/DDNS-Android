@@ -5,6 +5,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.data.model.HostSettings
+import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
@@ -25,10 +26,30 @@ class UpdateService(
             hosts.forEach { host ->
                 launch {
                     try {
-                        val client = RetrofitClient.create()
+                        val client = RetrofitClient.create(host)
                         val url = buildUrl(host)
                         val response = client.updateIp(url)
-                        val status = hostRepository.getHostStatusById(host.id).first()
+                        var status = hostRepository.getHostStatusById(host.id).first()
+
+                        // parse IP address from reply
+                        val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
+                        val ip = ipRegex.find(response)?.value
+
+                        if (status == null) {
+                            hostRepository.addHostStatus(
+                                HostStatus(
+                                    id = host.id,
+                                    lastResponse = response,
+                                    currentIP = ip,
+                                    lastUpdate =
+                                        LocalDateTime
+                                            .now()
+                                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                                )
+                            )
+                            status = hostRepository.getHostStatusById(host.id).first()
+                            hostRepository.updateHost(host.copy(status = status.id))
+                        } else {
                         hostRepository.updateHostStatus(
                             status.copy(
                                 lastUpdate =
@@ -36,9 +57,10 @@ class UpdateService(
                                         .now()
                                         .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
                                 lastResponse = response,
-                                currentIP = resolveIpAddress(host.domain).first()
+                                currentIP = ip
                             )
                         )
+                        }
 
                         if (loggingEnabled.first() == true) {
                             logHostStatus(
