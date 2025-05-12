@@ -11,4 +11,5 @@ object Constants {
     const val PREFERENCES_LOGGING_ENABLED = "logging_enabled"
     const val PREFERENCES_WORKER_ENABLED = "worker_enabled"
     const val PREFERENCES_WORKER_INTERVAL = "worker_interval"
+    const val PREFERENCES_BATTERY_DIALOG = "show_battery_optimization_dialog"
 }

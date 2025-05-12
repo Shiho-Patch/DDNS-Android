@@ -26,8 +26,6 @@ import xyz.philei.ddnsupdater.util.DnsRecordJson
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.UpdateService
 import xyz.philei.ddnsupdater.util.resolveIpAddress
-import kotlin.collections.get
-import kotlin.text.get
 
 private const val A = "A"
 private const val AAAA = "AAAA"
@@ -127,6 +125,12 @@ class MainViewModel(
             SharingStarted.Eagerly,
             15
         )
+
+    val ignoreBatteryOptimizationDialog: StateFlow<Boolean?> =
+        userPreferencesRepository.ignoreBatteryOptimizationDialog.stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            false)
 
     /**
      * Validates the input fields based on the selected provider.
@@ -269,6 +273,12 @@ class MainViewModel(
         }
     }
 
+    fun toggleIgnoreBatteryOptimizationDialog(newValue: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.toggleIgnoreBatteryOptimizationDialog(newValue)
+        }
+    }
+
     init {
         viewModelScope.launch {
             try {
@@ -403,29 +413,27 @@ class MainViewModel(
                 }
 
             updateService.updateIp(listOf(host)) { result, hostId ->
-                viewModelScope.launch {
-                    _updateState.value =
-                        _updateState.value.toMutableMap().apply {
-                            this[hostId] =
-                                when (result.isSuccess) {
-                                    true ->
-                                        UpdateState(
-                                            loading = false,
-                                            id = hostId,
-                                            response = result.getOrNull()
-                                        )
+                _updateState.value =
+                    _updateState.value.toMutableMap().apply {
+                        this[hostId] =
+                            when (result.isSuccess) {
+                                true ->
+                                    UpdateState(
+                                        loading = false,
+                                        id = hostId,
+                                        response = result.getOrNull()
+                                    )
 
-                                    false ->
-                                        UpdateState(
-                                            loading = false,
-                                            id = hostId,
-                                            error =
-                                                result.exceptionOrNull()?.message
-                                                    ?: "Unknown error"
-                                        )
-                                }
-                        }
-                }
+                                false ->
+                                    UpdateState(
+                                        loading = false,
+                                        id = hostId,
+                                        error =
+                                            result.exceptionOrNull()?.message
+                                                ?: "Unknown error"
+                                    )
+                            }
+                    }
             }
         }
     }

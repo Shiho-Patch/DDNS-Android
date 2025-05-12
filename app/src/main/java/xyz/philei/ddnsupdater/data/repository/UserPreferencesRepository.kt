@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import xyz.philei.ddnsupdater.data.model.Theme
+import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_BATTERY_DIALOG
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_KEY_COLOR_SCHEME
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_KEY_THEME
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_LOGGING_ENABLED
@@ -26,7 +27,7 @@ import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_WORKER_INTERVAL
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = PREFERENCES_NAME)
 
 class UserPreferencesRepository(
-    private val context: Context,
+    context: Context,
 ) {
     private object Keys {
         val theme = stringPreferencesKey(PREFERENCES_KEY_THEME)
@@ -34,6 +35,7 @@ class UserPreferencesRepository(
         val loggingEnabled = booleanPreferencesKey(PREFERENCES_LOGGING_ENABLED)
         val workerEnabled = booleanPreferencesKey(PREFERENCES_WORKER_ENABLED)
         val workerInterval = longPreferencesKey(PREFERENCES_WORKER_INTERVAL)
+        val showBatteryOptimizationDialog = booleanPreferencesKey(PREFERENCES_BATTERY_DIALOG)
     }
 
     private val dataStore = context.dataStore
@@ -140,5 +142,25 @@ class UserPreferencesRepository(
             preferences[Keys.workerInterval] = newInterval
         }
         Log.d("UserPreferencesRepo", "updateWorkerInterval $newInterval")
+    }
+
+    val ignoreBatteryOptimizationDialog: Flow<Boolean?> =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    Log.e("UserPreferencesRepo", "Error reading preferences.", exception)
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }.map { preferences ->
+                preferences[Keys.showBatteryOptimizationDialog]
+            }.distinctUntilChanged()
+
+    suspend fun toggleIgnoreBatteryOptimizationDialog(newValue: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[Keys.showBatteryOptimizationDialog] = newValue
+        }
+        Log.d("UserPreferencesRepo", "toggleLogging $newValue")
     }
 }
