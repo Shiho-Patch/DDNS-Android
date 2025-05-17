@@ -1,8 +1,12 @@
 package xyz.philei.ddnsupdater.ui.home
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.getSystemService
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.async
@@ -130,7 +134,8 @@ class MainViewModel(
         userPreferencesRepository.ignoreBatteryOptimizationDialog.stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            false)
+            false
+        )
 
     /**
      * Validates the input fields based on the selected provider.
@@ -573,9 +578,31 @@ class MainViewModel(
                         hostDnsRecords = dnsRecordState.value.hostDnsRecords + (hostId to hostDnsRecords)
                     )
                 _dnsUpdateState.value = false
+            } catch (uhe: java.net.UnknownHostException) {
+                Log.e("MainViewModel", "Network error - Unable to resolve host: ${uhe.message}", uhe)
+                // Option 1: Clear records for this host to avoid displaying stale data
+                _dnsRecordState.value =
+                    dnsRecordState.value.copy(
+                        hostDnsRecords = dnsRecordState.value.hostDnsRecords - hostId
+                    )
+                // Option 2: Or, add an error placeholder/flag to HostDnsRecords if your model supports it
+                // For example, an empty HostDnsRecords or one with an error flag.
+                // val errorHostDnsRecords = HostDnsRecords(hostId, emptyList(), emptyList(), emptyList(), error = "Network Error")
+                // _dnsRecordState.value = DnsRecordState(
+                //     hostDnsRecords = dnsRecordState.value.hostDnsRecords + (hostId to errorHostDnsRecords)
+                // )
+
+                // Consider emitting a specific error event via another StateFlow/SharedFlow
+                // _dnsFetchErrorEvent.value = "Unable to resolve host. Check connection."
             } catch (e: Exception) {
-                // Handle error
-                Log.e("MainViewModel", "Error getting DNS records: ${e.message}")
+                Log.e("MainViewModel", "Error getting DNS records: ${e.message}", e)
+
+//                val hostDnsRecords = HostDnsRecords(hostId)
+                _dnsRecordState.value =
+                    DnsRecordState()
+                // _dnsFetchErrorEvent.value = "An unexpected error occurred."
+            } finally {
+                _dnsUpdateState.value = false // Ensure loading state is always reset
             }
         }
     }
@@ -595,6 +622,23 @@ class MainViewModel(
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Function to check whether network is available
+     */
+    fun isNetworkAvailable(context: Context): Boolean {
+        val connectivityManager =
+            context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivityManager.activeNetwork ?: return false
+        val activeNetwork =
+            connectivityManager.getNetworkCapabilities(network) ?: return false
+        return when {
+            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> true
+            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> true
+            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> true
+            else -> false
         }
     }
 

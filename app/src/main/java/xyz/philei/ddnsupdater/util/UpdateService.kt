@@ -79,6 +79,21 @@ class UpdateService(
                         callback(Result.success(response), host.id)
                     } catch (e: Exception) {
                         Log.e("UpdateService", "Error updating IP: ${e.message}")
+                        // Check if the error message indicates "No address associated with hostname"
+                        if (e.message?.contains("No address associated with hostname", ignoreCase = true) == true &&
+                            loggingEnabled.first() == true) {
+                                logHostStatus(
+                                HostStatusLog(
+                                    id = 0L,
+                                    hostId = host.id,
+                                    log = "Error updating IP: ${e.message}",
+                                    date =
+                                        LocalDateTime
+                                            .now()
+                                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                                )
+                            )
+                        }
                         callback(Result.failure(e), host.id)
                     }
                 }

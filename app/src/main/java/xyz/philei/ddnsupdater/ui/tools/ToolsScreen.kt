@@ -1,5 +1,6 @@
 package xyz.philei.ddnsupdater.ui.tools
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntSize
@@ -65,43 +66,60 @@ import xyz.philei.ddnsupdater.ui.home.MainViewModel
 @Composable
 fun ToolsScreen(mainViewModel: MainViewModel) {
     val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
-    var selectedHost by remember { mutableStateOf<HostSettings?>(null) }
-    var selectedTool by remember { mutableStateOf(Tools.DNS_RECORDS) }
+    var selectedHostState by remember { mutableStateOf<HostSettings?>(null) }
+    var selectedToolState by remember { mutableStateOf(Tools.DNS_RECORDS) }
+    val context = LocalContext.current
 
-    // Handle empty state
-    if (configuredHosts.value.isNotEmpty()) {
-        selectedHost = selectedHost ?: configuredHosts.value.first()
-
-        // Trigger DNS record fetch when selectedHost changes or initially
-        LaunchedEffect(selectedHost) {
-            if (selectedHost != null && selectedTool == Tools.DNS_RECORDS) {
-                mainViewModel.getDnsRecords(selectedHost!!.domain, selectedHost!!.id)
-            }
+    // Effect to initialize selectedHostState when configuredHosts load
+    LaunchedEffect(configuredHosts.value) {
+        if (configuredHosts.value.isNotEmpty() && selectedHostState == null) {
+            selectedHostState = configuredHosts.value.first()
         }
+    }
+    val currentSelectedHost = selectedHostState
 
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            HostSelectionButton(
-                viewModel = mainViewModel,
-                selectedHost = selectedHost,
-                onHostSelected = { host ->
-                    selectedHost = host
-                }
-            )
-            ToolSelectionButton(
-                selectedTool = selectedTool,
-                onToolSelected = { tool ->
-                    selectedTool = tool
-                }
-            )
+    if (configuredHosts.value.isEmpty()) {
+        Text("No hosts configured yet.")
+        return
+    }
 
-            if (selectedTool == Tools.DNS_RECORDS) {
+    // Trigger DNS record fetch when selectedHostState changes or selectedTool changes to DNS_RECORDS
+    LaunchedEffect(currentSelectedHost, selectedToolState) {
+        // check network state before attempting
+        if (!mainViewModel.isNetworkAvailable(context)) {
+            Log.e("ToolsScreen", "Network is not available")
+            return@LaunchedEffect
+        }
+        if (currentSelectedHost != null && selectedToolState == Tools.DNS_RECORDS) {
+            mainViewModel.getDnsRecords(currentSelectedHost.domain, currentSelectedHost.id)
+        }
+    }
+
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        HostSelectionButton(
+            viewModel = mainViewModel,
+            selectedHost = currentSelectedHost,
+            onHostSelected = { host ->
+                selectedHostState = host
+            }
+        )
+        ToolSelectionButton(
+            selectedTool = selectedToolState,
+            onToolSelected = { tool ->
+                selectedToolState = tool
+            }
+        )
+
+        // Ensure selectedHost is not null before rendering content that depends on it
+        currentSelectedHost?.let { host ->
+            if (selectedToolState == Tools.DNS_RECORDS) {
                 if (mainViewModel.dnsUpdateState.value) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
@@ -113,18 +131,18 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
                         onDeleteClicked = { },
                         onUpdateClicked = {
                             mainViewModel.getDnsRecords(
-                                selectedHost!!.domain,
-                                selectedHost!!.id
+                                host.domain,
+                                host.id
                             )
                         },
-                        provider = Providers.valueOf(selectedHost!!.name),
-                        selectedHost = selectedHost
+                        provider = Providers.valueOf(currentSelectedHost.name),
+                        selectedHost = currentSelectedHost
                     )
                 }
-            } else if (selectedTool == Tools.LOG) {
+            } else if (selectedToolState == Tools.LOG) {
                 LogView(
                     mainViewModel = mainViewModel,
-                    selectedHost = selectedHost
+                    selectedHost = host
                 )
                 DisposableEffect(Unit) {
                     onDispose {
@@ -133,8 +151,6 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
                 }
             }
         }
-    } else {
-        Text("No hosts configured yet.")
     }
 }
 
@@ -259,13 +275,13 @@ fun ToolSelectionButton(
 fun RecordListItem(
     provider: Providers,
     mainViewModel: MainViewModel,
-    selectedHost: HostSettings?,
+    selectedHost: HostSettings,
     onEditClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
     onUpdateClicked: () -> Unit,
 ) {
     val dnsRecordState by mainViewModel.dnsRecordState.collectAsState() // Observe state changes
-    val dnsRecord = dnsRecordState.hostDnsRecords[selectedHost!!.id] // Access records
+    val dnsRecord = dnsRecordState.hostDnsRecords[selectedHost.id] // Access records
 
     val aRecordState = dnsRecord?.aRecords?.firstOrNull()?.record ?: "No A Record"
     val aaaaRecordState = dnsRecord?.aaaaRecords?.firstOrNull()?.record ?: "No AAAA Record"
