@@ -224,7 +224,9 @@ fun ProviderListItem(
                                 hostStatus.lastResponse!!.lowercase().contains("timeout") ||
                                 hostStatus.lastResponse!!.lowercase().contains("refused") ||
                                 hostStatus.lastResponse!!.lowercase().contains("deny") ||
-                                hostStatus.lastResponse!!.lowercase().contains("unauthorized")
+                                hostStatus.lastResponse!!.lowercase().contains("unauthorized") ||
+                                hostStatus.lastResponse!!.lowercase().contains("unable to resolve host")
+
                             ) {
                                 stringResource(R.string.host_error)
                             } else if (hostStatus.lastResponse!!.lowercase().contains("nochg") ||

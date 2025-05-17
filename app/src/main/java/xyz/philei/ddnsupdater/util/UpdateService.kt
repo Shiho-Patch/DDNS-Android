@@ -35,32 +35,7 @@ class UpdateService(
                         val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
                         val ip = ipRegex.find(response)?.value
 
-                        if (status == null) {
-                            hostRepository.addHostStatus(
-                                HostStatus(
-                                    id = host.id,
-                                    lastResponse = response,
-                                    currentIP = ip,
-                                    lastUpdate =
-                                        LocalDateTime
-                                            .now()
-                                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-                                )
-                            )
-                            status = hostRepository.getHostStatusById(host.id).first()
-                            hostRepository.updateHost(host.copy(status = status.id))
-                        } else {
-                        hostRepository.updateHostStatus(
-                            status.copy(
-                                lastUpdate =
-                                    LocalDateTime
-                                        .now()
-                                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
-                                lastResponse = response,
-                                currentIP = ip
-                            )
-                        )
-                        }
+                        addOrUpdateStatus(status, host, response, ip)
 
                         if (loggingEnabled.first() == true) {
                             logHostStatus(
@@ -80,24 +55,96 @@ class UpdateService(
                     } catch (e: Exception) {
                         Log.e("UpdateService", "Error updating IP: ${e.message}")
                         // Check if the error message indicates "No address associated with hostname"
-                        if (e.message?.contains("No address associated with hostname", ignoreCase = true) == true &&
-                            loggingEnabled.first() == true) {
+                        if (e.message?.contains("No address associated with hostname", ignoreCase = true) == true
+                        ) {
+                            var status = hostRepository.getHostStatusById(host.id).first()
+                            addOrUpdateStatus(status, host, e.message!!)
+
+                            if (loggingEnabled.first() == true) {
                                 logHostStatus(
-                                HostStatusLog(
-                                    id = 0L,
-                                    hostId = host.id,
-                                    log = "Error updating IP: ${e.message}",
-                                    date =
-                                        LocalDateTime
-                                            .now()
-                                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                                    HostStatusLog(
+                                        id = 0L,
+                                        hostId = host.id,
+                                        log = "Error updating IP: ${e.message}",
+                                        date =
+                                            LocalDateTime
+                                                .now()
+                                                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                                    )
                                 )
-                            )
+                            }
                         }
                         callback(Result.failure(e), host.id)
                     }
                 }
             }
+        }
+    }
+
+    private suspend fun addOrUpdateStatus(
+        status: HostStatus,
+        host: HostSettings,
+        response: String,
+    ) {
+        if (status == null) {
+            hostRepository.addHostStatus(
+                HostStatus(
+                    id = host.id,
+                    lastResponse = response,
+                    lastUpdate =
+                        LocalDateTime
+                            .now()
+                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                )
+            )
+            hostRepository.updateHost(
+                host.copy(status = hostRepository.getHostStatusById(host.id).first().id)
+            )
+        } else {
+            hostRepository.updateHostStatus(
+                status.copy(
+                    lastUpdate =
+                        LocalDateTime
+                            .now()
+                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                    lastResponse = response
+                )
+            )
+        }
+    }
+
+    private suspend fun addOrUpdateStatus(
+        status: HostStatus,
+        host: HostSettings,
+        response: String,
+        ip: String?,
+    ) {
+        if (status == null) {
+            hostRepository.addHostStatus(
+                HostStatus(
+                    id = host.id,
+                    lastResponse = response,
+                    currentIP = ip,
+                    lastUpdate =
+                        LocalDateTime
+                            .now()
+                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                )
+            )
+            hostRepository.updateHost(
+                host.copy(status = hostRepository.getHostStatusById(host.id).first().id)
+            )
+        } else {
+            hostRepository.updateHostStatus(
+                status.copy(
+                    lastUpdate =
+                        LocalDateTime
+                            .now()
+                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                    lastResponse = response,
+                    currentIP = ip
+                )
+            )
         }
     }
 
