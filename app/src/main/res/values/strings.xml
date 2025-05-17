@@ -48,4 +48,5 @@
     <string name="clear">Clear\n</string>
     <string name="cancel">Cancel\n</string>
     <string name="load_more">Load more</string>
+    <string name="battery_optimization_prompt">For the periodic update of hosts to function reliably in the background, please exempt this app from battery optimization. Feel free to ignore this, if you do not need the schedule be followed exactly.</string>
 </resources>

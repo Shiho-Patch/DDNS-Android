@@ -2,7 +2,9 @@ package xyz.philei.ddnsupdater.ui.settings
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.os.PowerManager
+import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -37,14 +40,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.util.scheduleIpUpdateWorker
-import android.content.Intent
-import android.provider.Settings
-import androidx.compose.material3.Checkbox
-import androidx.core.net.toUri
 
 /**
  * Composable for the settings screen.
@@ -99,9 +99,8 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
                 if (newValue && !isIgnoringBatteryOptimizations(context) && ignoreBatteryOptimizationDialog != true) {
                     showBatteryOptimizationDialog = true
                 }
-                    mainViewModel.toggleWorker(newValue)
-                    scheduleIpUpdateWorker(context = context)
-
+                mainViewModel.toggleWorker(newValue)
+                scheduleIpUpdateWorker(context = context)
             }
         )
         if (workerEnabled == true) {
@@ -359,7 +358,7 @@ fun ThemeRadioButton(
 fun BatteryOptimizationDialog(
     onDismiss: () -> Unit,
     onGoToSettings: () -> Unit,
-    onDoNotShowAgain: (Boolean) -> Unit
+    onDoNotShowAgain: (Boolean) -> Unit,
 ) {
     var doNotShowAgainChecked by remember { mutableStateOf(false) }
 
@@ -370,9 +369,7 @@ fun BatteryOptimizationDialog(
         },
         text = {
             Column {
-                Text(text = "For the background update to function reliably, " +
-                        "please exempt this app from battery optimization. " +
-                        "This allows the app to run in the background without restrictions.")
+                Text(text = stringResource(R.string.battery_optimization_prompt))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
                         checked = doNotShowAgainChecked,
