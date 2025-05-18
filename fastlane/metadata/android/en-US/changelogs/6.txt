@@ -1,0 +1,1 @@
+<ul><li>Added option to update hosts periodically in the background</li></ul>

@@ -13,22 +13,22 @@ android {
         applicationId = "xyz.philei.ddnsupdater"
         minSdk = 30
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.1.6"
+        versionCode = 6
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
 
-        ksp {
-            arg("room.schemaLocation", "$projectDir/schemas")
-        }
-
         dependenciesInfo {
             includeInApk = false
             includeInBundle = false
         }
+    }
+
+    ksp {
+        arg("room.schemaLocation", "$projectDir/schemas")
     }
 
     buildTypes {
