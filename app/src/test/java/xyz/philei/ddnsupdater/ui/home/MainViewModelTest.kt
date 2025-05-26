@@ -13,6 +13,7 @@ import org.mockito.InjectMocks
 import org.mockito.kotlin.mock
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
+import xyz.philei.ddnsupdater.util.UpdateService
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
@@ -20,7 +21,8 @@ class MainViewModelTest {
 
     @InjectMocks
     private lateinit var hostRepository: HostRepository
-    protected lateinit var userPreferencesRepository: UserPreferencesRepository
+    private lateinit var userPreferencesRepository: UserPreferencesRepository
+    private lateinit var updateService: UpdateService
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
@@ -28,7 +30,8 @@ class MainViewModelTest {
         Dispatchers.setMain(testDispatcher)
         hostRepository = mock()
         userPreferencesRepository = mock()
-        viewModel = MainViewModel(hostRepository, userPreferencesRepository)
+        updateService = mock()
+        viewModel = MainViewModel(hostRepository, userPreferencesRepository, updateService)
     }
 
     @After
