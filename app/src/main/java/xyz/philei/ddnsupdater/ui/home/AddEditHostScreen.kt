@@ -6,15 +6,18 @@ import android.widget.Toast
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -174,6 +177,26 @@ fun AddEditHostScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "Use IPv4")
+                Checkbox(
+                    checked = inputState.value.ipv4,
+                    onCheckedChange = { viewModel.setUseIPv4(it) }
+                )
+
+                Spacer(modifier = Modifier.width(10.dp))
+
+                Text(text = "Use IPv6")
+                Checkbox(
+                    checked = inputState.value.ipv6,
+                    onCheckedChange = { viewModel.setUseIPv6(it) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
             AddHostButton(
                 viewModel = viewModel,
                 id = id,
@@ -257,8 +280,8 @@ fun AddHostButton(
                         name =
                             viewModel.inputState.value.name
                                 .trim(),
+                        // check if entered hosts includes the providers domain and, if not, add it ad the end, only for duckdns
                         domain =
-                            // check if entered hosts includes the providers domain and, if not, add it ad the end, only for duckdns
                             if (viewModel.inputState.value.name == Providers.DUCKDNS.name &&
                                 !viewModel.inputState.value.domain
                                     .contains(Providers.DUCKDNS.domain)
@@ -277,7 +300,9 @@ fun AddHostButton(
                                 .trim(),
                         url =
                             viewModel.inputState.value.url
-                                .trim()
+                                .trim(),
+                        useIpv4 = viewModel.inputState.value.ipv4,
+                        useIpv6 = viewModel.inputState.value.ipv6
                     )
                 )
             } else {
@@ -287,8 +312,8 @@ fun AddHostButton(
                         name =
                             viewModel.inputState.value.name
                                 .trim(),
+                        // check if entered hosts includes the providers domain and, if not, add it ad the end, only for duckdns
                         domain =
-                            // check if entered hosts includes the providers domain and, if not, add it ad the end, only for duckdns
                             if (viewModel.inputState.value.name == Providers.DUCKDNS.name &&
                                 !viewModel.inputState.value.domain
                                     .contains(Providers.DUCKDNS.domain)
@@ -307,7 +332,9 @@ fun AddHostButton(
                                 .trim(),
                         url =
                             viewModel.inputState.value.url
-                                .trim()
+                                .trim(),
+                        useIpv4 = viewModel.inputState.value.ipv4,
+                        useIpv6 = viewModel.inputState.value.ipv6
                     )
                 )
             }

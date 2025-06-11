@@ -202,6 +202,14 @@ class MainViewModel(
         _inputState.value = inputState.value.copy(url = newUrl)
     }
 
+    fun setUseIPv4(newValue: Boolean) {
+        _inputState.value = inputState.value.copy(ipv4 = newValue)
+    }
+
+    fun setUseIPv6(newValue: Boolean) {
+        _inputState.value = inputState.value.copy(ipv6 = newValue)
+    }
+
     /**
      * Changes the theme of the application.
      * @param newTheme The new theme to set.
@@ -680,6 +688,8 @@ data class InputState(
     val secret: String = "",
     val username: String = "",
     val url: String = "",
+    val ipv4: Boolean = true,
+    val ipv6: Boolean = false,
 )
 
 data class ValidationState(
