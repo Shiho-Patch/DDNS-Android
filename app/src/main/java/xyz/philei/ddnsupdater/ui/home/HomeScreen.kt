@@ -471,12 +471,10 @@ fun MultiFab(
                 is PressInteraction.Release -> {
                     pressJob?.cancel()
                     pressJob = null
-                    if (!isLongClick) {
-                        if (!isFabExpanded) {
-                            onAddNewHost()
-                        } else {
-                            isFabExpanded = false
-                        }
+                    if (!isLongClick && !isFabExpanded) {
+                        onAddNewHost()
+                    } else if (!isLongClick) {
+                        isFabExpanded = false
                     }
                     isLongClick = false
                 }

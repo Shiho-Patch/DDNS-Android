@@ -138,7 +138,7 @@ fun AddEditHostScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             if (provider.usernameRequired) {
-                UserNameField(
+                HostTextField(
                     label = stringResource(R.string.username),
                     value = inputState.value.username,
                     onValueChanged = {
@@ -366,32 +366,6 @@ fun AddHostButton(
  */
 @Composable
 fun HostTextField(
-    label: String,
-    value: String,
-    onValueChanged: (String) -> Unit,
-    isError: Boolean,
-) {
-    val labelColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChanged,
-        label = { Text(text = label, color = labelColor) },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(all = 8.dp),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-        colors = OutlinedTextFieldDefaults.colors(),
-        isError = isError
-    )
-}
-
-/**
- * UserNameField is a text input field for adding or editing hosts.
- */
-@Composable
-fun UserNameField(
     label: String,
     value: String,
     onValueChanged: (String) -> Unit,
