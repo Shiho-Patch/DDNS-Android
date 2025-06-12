@@ -508,13 +508,15 @@ class MainViewModel(
         viewModelScope.launch {
             try {
                 val ip = RetrofitClient.create().getIp("https://api.ipify.org")
+                val ipv6 = RetrofitClient.create().getIp("https://api6.ipify.org")
                 _updateState.value =
                     _updateState.value.toMutableMap().apply {
                         this[0] =
                             UpdateState(
                                 loading = false,
                                 id = 0,
-                                ip = ip
+                                ip = ip,
+                                ipv6 = ipv6
                             )
                     }
             } catch (e: Exception) {
@@ -679,6 +681,7 @@ data class UpdateState(
     val error: String? = null,
     val response: String? = null,
     val ip: String? = null,
+    val ipv6: String? = null,
     val id: Long = 0,
 )
 

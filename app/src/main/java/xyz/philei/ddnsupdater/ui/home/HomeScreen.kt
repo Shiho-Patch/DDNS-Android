@@ -91,16 +91,26 @@ fun HomeScreen(
                     .padding(20.dp)
                     .fillMaxWidth()
         ) {
-            Row {
-                Text(
-                    if (viewState[0]?.ip != null) {
-                        stringResource(R.string.current_ip) + viewState[0]?.ip
-                    } else {
-                        stringResource(R.string.tap_to_get_current_ip)
-                    },
-                    modifier = Modifier.padding(20.dp),
-                    style = MaterialTheme.typography.titleMedium
-                )
+            Column {
+                Row {
+                    Text(
+                        if (viewState[0]?.ip != null) {
+                            stringResource(R.string.current_ip) + viewState[0]?.ip
+                        } else {
+                            stringResource(R.string.tap_to_get_current_ip)
+                        },
+                        modifier = Modifier.padding(top = 20.dp, start = 20.dp, end = 20.dp),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                Row {
+                    Text(
+                        stringResource(R.string.current_ipv6) + viewState[0]?.ipv6,
+                        modifier = Modifier.padding(bottom = 20.dp, start = 20.dp, end = 20.dp),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
             }
         }
 
