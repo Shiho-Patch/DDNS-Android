@@ -3,6 +3,7 @@ package xyz.philei.ddnsupdater.util
 import android.util.Log
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
@@ -14,7 +15,7 @@ import java.time.format.DateTimeFormatter
 
 class UpdateService(
     private val hostRepository: HostRepository,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    userPreferencesRepository: UserPreferencesRepository,
 ) {
     private val loggingEnabled = userPreferencesRepository.loggingEnabled
 
@@ -29,7 +30,7 @@ class UpdateService(
                         val client = RetrofitClient.create(host)
                         val url = buildUrl(host)
                         val response = client.updateIp(url)
-                        var status = hostRepository.getHostStatusById(host.id).first()
+                        val status = hostRepository.getHostStatusById(host.id).firstOrNull()
 
                         // parse IP address from reply
                         val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
@@ -53,11 +54,10 @@ class UpdateService(
 
                         callback(Result.success(response), host.id)
                     } catch (e: Exception) {
-                        Log.e("UpdateService", "Error updating IP: ${e.message}")
+                        Log.e("UpdateService", "Error updating IP: ${e.message}", e)
                         // Check if the error message indicates "No address associated with hostname"
-                        if (e.message?.contains("No address associated with hostname", ignoreCase = true) == true
-                        ) {
-                            var status = hostRepository.getHostStatusById(host.id).first()
+                        if (e.message?.contains("No address associated with hostname", ignoreCase = true) == true) {
+                            var status = hostRepository.getHostStatusById(host.id).firstOrNull()
                             addOrUpdateStatus(status, host, e.message!!)
 
                             if (loggingEnabled.first() == true) {
@@ -82,7 +82,7 @@ class UpdateService(
     }
 
     private suspend fun addOrUpdateStatus(
-        status: HostStatus,
+        status: HostStatus?,
         host: HostSettings,
         response: String,
     ) {
@@ -97,9 +97,11 @@ class UpdateService(
                             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
                 )
             )
-            hostRepository.updateHost(
-                host.copy(status = hostRepository.getHostStatusById(host.id).first().id)
-            )
+            hostRepository.getHostStatusById(host.id).first()?.let {
+                hostRepository.updateHost(
+                    host.copy(status = it.id)
+                )
+            }
         } else {
             hostRepository.updateHostStatus(
                 status.copy(
@@ -114,7 +116,7 @@ class UpdateService(
     }
 
     private suspend fun addOrUpdateStatus(
-        status: HostStatus,
+        status: HostStatus?,
         host: HostSettings,
         response: String,
         ip: String?,
@@ -131,9 +133,11 @@ class UpdateService(
                             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
                 )
             )
-            hostRepository.updateHost(
-                host.copy(status = hostRepository.getHostStatusById(host.id).first().id)
-            )
+            hostRepository.getHostStatusById(host.id).first()?.let {
+                hostRepository.updateHost(
+                    host.copy(status = it.id)
+                )
+            }
         } else {
             hostRepository.updateHostStatus(
                 status.copy(

@@ -609,7 +609,6 @@ class MainViewModel(
             } catch (e: Exception) {
                 Log.e("MainViewModel", "Error getting DNS records: ${e.message}", e)
 
-//                val hostDnsRecords = HostDnsRecords(hostId)
                 _dnsRecordState.value =
                     DnsRecordState()
                 // _dnsFetchErrorEvent.value = "An unexpected error occurred."

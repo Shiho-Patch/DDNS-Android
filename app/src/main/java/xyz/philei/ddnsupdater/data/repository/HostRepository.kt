@@ -29,8 +29,6 @@ class HostRepository(
 
     fun getHostById(id: Long): Flow<HostSettings> = hostSettingsDao.getHostById(id)
 
-    fun getHostByName(name: String): Flow<HostSettings> = hostSettingsDao.getHostByName(name)
-
     /**
      * HostStatus
      * this section is for the host status table
@@ -41,7 +39,7 @@ class HostRepository(
 
     fun getAllHostStatus(): Flow<List<HostStatus>> = hostStatusDao.getAllHostStatus()
 
-    fun getHostStatusById(id: Long): Flow<HostStatus> = hostStatusDao.getHostStatusById(id)
+    fun getHostStatusById(id: Long): Flow<HostStatus?> = hostStatusDao.getHostStatusById(id)
 
     suspend fun updateHostStatus(hostStatus: HostStatus) {
         hostStatusDao.updateHostStatus(hostStatus)
@@ -50,8 +48,6 @@ class HostRepository(
     suspend fun deleteHostStatus(hostStatus: HostStatus) {
         hostStatusDao.deleteHostStatus(hostStatus)
     }
-
-    fun observeAllHostStatus(): Flow<List<HostStatus>> = hostStatusDao.getAllHostStatus()
 
     /** HostStatusLog
      * this section is for the host status log table

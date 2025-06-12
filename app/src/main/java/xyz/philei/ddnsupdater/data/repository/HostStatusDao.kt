@@ -14,7 +14,7 @@ interface HostStatusDao {
     suspend fun addHostStatus(hostStatus: HostStatus)
 
     @Query("SELECT * FROM host_status WHERE id = :id")
-    fun getHostStatusById(id: Long): Flow<HostStatus>
+    fun getHostStatusById(id: Long): Flow<HostStatus?>
 
     @Query("SELECT * FROM host_status")
     fun getAllHostStatus(): Flow<List<HostStatus>>

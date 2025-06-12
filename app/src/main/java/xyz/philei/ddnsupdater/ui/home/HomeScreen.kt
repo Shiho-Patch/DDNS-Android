@@ -195,8 +195,7 @@ fun ProviderListItem(
                     )
                     HostActions(
                         onEditClick = onEditClick,
-                        onDeleteClick = onDeleteClick,
-                        host = host
+                        onDeleteClick = onDeleteClick
                     )
                 }
 
@@ -227,26 +226,7 @@ fun ProviderListItem(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text =
-                            if (hostStatus.lastResponse == null) {
-                                ""
-                            } else if (hostStatus.lastResponse!!.lowercase().contains("error") ||
-                                hostStatus.lastResponse!!.lowercase().contains("timeout") ||
-                                hostStatus.lastResponse!!.lowercase().contains("refused") ||
-                                hostStatus.lastResponse!!.lowercase().contains("deny") ||
-                                hostStatus.lastResponse!!.lowercase().contains("unauthorized") ||
-                                hostStatus.lastResponse!!.lowercase().contains("unable to resolve host")
-
-                            ) {
-                                stringResource(R.string.host_error)
-                            } else if (hostStatus.lastResponse!!.lowercase().contains("nochg") ||
-                                hostStatus.lastResponse!!.lowercase().contains("nochange") ||
-                                hostStatus.lastResponse!!.lowercase().contains("no change")
-                            ) {
-                                stringResource(R.string.host_no_change)
-                            } else {
-                                stringResource(R.string.host_ok)
-                            },
+                        text = parseResponse(hostStatus),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -307,6 +287,35 @@ fun ProviderListItem(
     }
 }
 
+@Composable
+private fun parseResponse(hostStatus: HostStatus): String =
+    when {
+        hostStatus.lastResponse == null -> {
+            ""
+        }
+
+        hostStatus.lastResponse!!.lowercase().contains("error") ||
+            hostStatus.lastResponse!!.lowercase().contains("timeout") ||
+            hostStatus.lastResponse!!.lowercase().contains("refused") ||
+            hostStatus.lastResponse!!.lowercase().contains("deny") ||
+            hostStatus.lastResponse!!.lowercase().contains("unauthorized") ||
+            hostStatus.lastResponse!!.lowercase().contains("unable to resolve host")
+        -> {
+            stringResource(R.string.host_error)
+        }
+
+        hostStatus.lastResponse!!.lowercase().contains("nochg") ||
+            hostStatus.lastResponse!!.lowercase().contains("nochange") ||
+            hostStatus.lastResponse!!.lowercase().contains("no change")
+        -> {
+            stringResource(R.string.host_no_change)
+        }
+
+        else -> {
+            stringResource(R.string.host_ok)
+        }
+    }
+
 /**
  * HostActions is a row of buttons that allows the user to edit and delete a host.
  * @param onEditClick The callback to be invoked when the edit button is clicked.
@@ -314,7 +323,6 @@ fun ProviderListItem(
  */
 @Composable
 fun HostActions(
-    host: HostSettings,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
