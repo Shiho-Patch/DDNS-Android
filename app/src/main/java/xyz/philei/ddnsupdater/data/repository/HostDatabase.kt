@@ -1,5 +1,6 @@
 package xyz.philei.ddnsupdater.data.repository
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import xyz.philei.ddnsupdater.data.model.HostSettings
@@ -8,10 +9,11 @@ import xyz.philei.ddnsupdater.data.model.HostStatusLog
 
 @Database(
     entities = [HostSettings::class, HostStatus::class, HostStatusLog::class],
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations = [
-        androidx.room.AutoMigration(from = 7, to = 8)
+        AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9)
     ]
 )
 abstract class HostDatabase : RoomDatabase() {

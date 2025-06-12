@@ -14,4 +14,6 @@ data class HostStatus(
     var currentIP: String? = null,
     @ColumnInfo(name = "last_update")
     var lastUpdate: String? = null,
+    @ColumnInfo(name = "ipv6")
+    var currentIPv6: String? = null,
 )

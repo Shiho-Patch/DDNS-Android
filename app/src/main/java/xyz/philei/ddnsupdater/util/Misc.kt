@@ -16,12 +16,16 @@ import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
 import java.util.concurrent.TimeUnit
 
-fun buildUrl(provider: HostSettings): String {
+fun buildUrl(
+    provider: HostSettings,
+    ipv4: String?,
+    ipv6: String?,
+): String {
     var url = ""
 
     when (provider.name) {
         Providers.DUCKDNS.toString() -> {
-            url = "https://duckdns.org/update?domains=${provider.domain}&token=${provider.secret}&verbose=true&ip="
+            url = "https://duckdns.org/update?domains=${provider.domain}&token=${provider.secret}&verbose=true&ip=$ipv4&ipv6=$ipv6"
         }
         Providers.NSUPDATE.toString() -> {
             url = "https://${provider.domain}:${provider.secret}@ipv4.nsupdate.info/nic/update"
@@ -37,7 +41,6 @@ fun buildUrl(provider: HostSettings): String {
 }
 
 fun scheduleIpUpdateWorker(context: Context) {
-
     val userPreferencesRepository = UserPreferencesRepository(context)
 
     CoroutineScope(Dispatchers.IO).launch {

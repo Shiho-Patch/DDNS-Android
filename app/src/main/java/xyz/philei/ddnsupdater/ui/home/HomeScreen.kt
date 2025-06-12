@@ -264,6 +264,19 @@ fun ProviderListItem(
                     )
                 }
 
+                Row(modifier = Modifier.padding(start = 8.dp)) {
+                    Text(
+                        text = stringResource(R.string.current_ipv6),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = hostStatus.currentIPv6 ?: stringResource(R.string.n_a),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
                 Row(
                     modifier =
                         Modifier.padding(
