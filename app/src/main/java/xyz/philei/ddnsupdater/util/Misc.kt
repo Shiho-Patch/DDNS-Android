@@ -40,6 +40,25 @@ fun buildUrl(
     return url
 }
 
+fun buildUrl(
+    provider: HostSettings,
+    ipv4: String?,
+): String = buildUrl(provider, ipv4, null)
+
+fun buildUrl(provider: HostSettings): String {
+    var url =
+        when (provider.name) {
+            Providers.DUCKDNS.toString() -> {
+                "https://duckdns.org/update?domains=${provider.domain}&token=${provider.secret}&verbose=true&ip="
+            }
+
+            else -> {
+                buildUrl(provider, null, null)
+            }
+        }
+    return url
+}
+
 fun scheduleIpUpdateWorker(context: Context) {
     val userPreferencesRepository = UserPreferencesRepository(context)
 
