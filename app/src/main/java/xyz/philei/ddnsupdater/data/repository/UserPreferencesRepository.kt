@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_BATTERY_DIALOG
+import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_IP_V4_API
+import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_IP_V6_API
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_KEY_COLOR_SCHEME
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_KEY_THEME
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_LOGGING_ENABLED
@@ -25,6 +27,8 @@ import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_WORKER_ENABLED
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_WORKER_INTERVAL
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = PREFERENCES_NAME)
+
+private const val ERROR_READING_PREFERENCES = "Error reading preferences."
 
 class UserPreferencesRepository(
     context: Context,
@@ -36,6 +40,8 @@ class UserPreferencesRepository(
         val workerEnabled = booleanPreferencesKey(PREFERENCES_WORKER_ENABLED)
         val workerInterval = longPreferencesKey(PREFERENCES_WORKER_INTERVAL)
         val showBatteryOptimizationDialog = booleanPreferencesKey(PREFERENCES_BATTERY_DIALOG)
+        val ipV4Api = longPreferencesKey(PREFERENCES_IP_V4_API)
+        val ipV6Api = longPreferencesKey(PREFERENCES_IP_V6_API)
     }
 
     private val dataStore = context.dataStore
@@ -44,7 +50,7 @@ class UserPreferencesRepository(
         dataStore.data
             .catch { exception ->
                 if (exception is IOException) {
-                    Log.e("UserPreferencesRepo", "Error reading preferences.", exception)
+                    Log.e("UserPreferencesRepo", ERROR_READING_PREFERENCES, exception)
                     emit(emptyPreferences())
                 } else {
                     throw exception
@@ -68,7 +74,7 @@ class UserPreferencesRepository(
         dataStore.data
             .catch { exception ->
                 if (exception is IOException) {
-                    Log.e("UserPreferencesRepo", "Error reading preferences.", exception)
+                    Log.e("UserPreferencesRepo", ERROR_READING_PREFERENCES, exception)
                     emit(emptyPreferences())
                 } else {
                     throw exception
@@ -88,7 +94,7 @@ class UserPreferencesRepository(
         dataStore.data
             .catch { exception ->
                 if (exception is IOException) {
-                    Log.e("UserPreferencesRepo", "Error reading preferences.", exception)
+                    Log.e("UserPreferencesRepo", ERROR_READING_PREFERENCES, exception)
                     emit(emptyPreferences())
                 } else {
                     throw exception
@@ -108,7 +114,7 @@ class UserPreferencesRepository(
         dataStore.data
             .catch { exception ->
                 if (exception is IOException) {
-                    Log.e("UserPreferencesRepo", "Error reading preferences.", exception)
+                    Log.e("UserPreferencesRepo", ERROR_READING_PREFERENCES, exception)
                     emit(emptyPreferences())
                 } else {
                     throw exception
@@ -128,7 +134,7 @@ class UserPreferencesRepository(
         dataStore.data
             .catch { exception ->
                 if (exception is IOException) {
-                    Log.e("UserPreferencesRepo", "Error reading preferences.", exception)
+                    Log.e("UserPreferencesRepo", ERROR_READING_PREFERENCES, exception)
                     emit(emptyPreferences())
                 } else {
                     throw exception
@@ -148,7 +154,7 @@ class UserPreferencesRepository(
         dataStore.data
             .catch { exception ->
                 if (exception is IOException) {
-                    Log.e("UserPreferencesRepo", "Error reading preferences.", exception)
+                    Log.e("UserPreferencesRepo", ERROR_READING_PREFERENCES, exception)
                     emit(emptyPreferences())
                 } else {
                     throw exception
@@ -160,6 +166,46 @@ class UserPreferencesRepository(
     suspend fun toggleIgnoreBatteryOptimizationDialog(newValue: Boolean) {
         dataStore.edit { preferences ->
             preferences[Keys.showBatteryOptimizationDialog] = newValue
+        }
+        Log.d("UserPreferencesRepo", "toggleLogging $newValue")
+    }
+
+    val ipV4Api: Flow<Long?> =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    Log.e("UserPreferencesRepo", ERROR_READING_PREFERENCES, exception)
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }.map { preferences ->
+                preferences[Keys.ipV4Api]
+            }.distinctUntilChanged()
+
+    val ipV6Api: Flow<Long?> =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    Log.e("UserPreferencesRepo", ERROR_READING_PREFERENCES, exception)
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }.map { preferences ->
+                preferences[Keys.ipV6Api]
+            }.distinctUntilChanged()
+
+    suspend fun setIpV4Api(newValue: Long) {
+        dataStore.edit { preferences ->
+            preferences[Keys.ipV4Api] = newValue
+        }
+        Log.d("UserPreferencesRepo", "toggleLogging $newValue")
+    }
+
+    suspend fun setIpV6Api(newValue: Long) {
+        dataStore.edit { preferences ->
+            preferences[Keys.ipV6Api] = newValue
         }
         Log.d("UserPreferencesRepo", "toggleLogging $newValue")
     }

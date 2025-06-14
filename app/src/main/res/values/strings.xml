@@ -51,4 +51,8 @@
     <string name="battery_optimization_prompt">For the periodic update of hosts to function reliably in the background, please exempt this app from battery optimization. Feel free to ignore this, if you do not need the schedule be followed exactly.</string>
     <string name="current_ipv6">"IPv6: "</string>
     <string name="custom_url_placeholders">You can use the placeholders {ipv4} and {ipv6} in the URL.</string>
+    <string name="ip_and_dns">IP/DNS Lookup</string>
+    <string name="please_choose">Please choose</string>
+    <string name="ipv4_api">IPv4 API</string>
+    <string name="ipv6_api">IPv6 API</string>
 </resources>

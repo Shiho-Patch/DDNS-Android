@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -36,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -45,6 +45,16 @@ import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.ui.home.MainViewModel
 import xyz.philei.ddnsupdater.util.scheduleIpUpdateWorker
+
+interface DropdownOption {
+    val displayName: String
+    val value: Any
+}
+
+data class IntervalOption(
+    override val displayName: String,
+    override val value: Long,
+) : DropdownOption
 
 /**
  * Composable for the settings screen.
@@ -62,6 +72,8 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
     val context = LocalContext.current
     var showBatteryOptimizationDialog by remember { mutableStateOf(false) }
     val ignoreBatteryOptimizationDialog by mainViewModel.ignoreBatteryOptimizationDialog.collectAsState()
+    val ipv4Api by mainViewModel.ipv4Api.collectAsState()
+    val ipv6Api by mainViewModel.ipv6Api.collectAsState()
 
     Column(
         modifier =
@@ -79,20 +91,43 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
                 onThemeChange = { newTheme -> mainViewModel.changeTheme(newTheme) }
             )
         }
-        SettingItem(
+        ToggleItem(
             text = stringResource(R.string.use_dynamic_colors_material_you),
             isChecked = useDynamicColors ?: true,
             onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
         )
 
+        // IP and DNS lookup settings
+        SettingSubheader(text = stringResource(R.string.ip_and_dns))
+        val ipv4LookupOptions = IpLookup.entries.map { IntervalOption(it.displayName, it.id) }
+        SettingSelectionInput(
+            onOptionSelected = { interval ->
+                mainViewModel.setIpV4Api(interval.value)
+            },
+            currentValue = ipv4Api ?: 1,
+            label = R.string.ipv4_api,
+            options = ipv4LookupOptions,
+            valueSelector = { it.value }
+        )
+        val ipv6LookupOptions = Ipv6Lookup.entries.map { IntervalOption(it.displayName, it.id) }
+        SettingSelectionInput(
+            onOptionSelected = { interval ->
+                mainViewModel.setIpV6Api(interval.value)
+            },
+            currentValue = ipv6Api ?: 1,
+            label = R.string.ipv6_api,
+            options = ipv6LookupOptions,
+            valueSelector = { it.value }
+        )
+
         // Other settings
         SettingSubheader(text = stringResource(R.string.other))
-        SettingItem(
+        ToggleItem(
             text = stringResource(R.string.enable_logging),
             isChecked = loggingEnabled ?: false,
             onCheckedChange = { newValue -> mainViewModel.toggleLogging(newValue) }
         )
-        SettingItem(
+        ToggleItem(
             text = stringResource(R.string.enable_worker),
             isChecked = workerEnabled ?: false,
             onCheckedChange = { newValue ->
@@ -104,12 +139,16 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
             }
         )
         if (workerEnabled == true) {
-            SettingIntervalInput(
+            val intervalOptions = Intervals.entries.map { IntervalOption(it.displayName, it.minutes) }
+            SettingSelectionInput(
                 onOptionSelected = { interval ->
-                    mainViewModel.setUpdateWorkerInterval(interval.minutes)
+                    mainViewModel.setUpdateWorkerInterval(interval.value)
                     scheduleIpUpdateWorker(context = context)
                 },
-                interval = updateWorkerInterval ?: 15
+                currentValue = updateWorkerInterval ?: 15,
+                label = R.string.worker_interval,
+                options = intervalOptions,
+                valueSelector = { it.value }
             )
         }
 
@@ -162,7 +201,7 @@ fun SettingSubheader(text: String) {
  * @param onCheckedChange Callback for when the setting is checked/unchecked.
  */
 @Composable
-fun SettingItem(
+fun ToggleItem(
     text: String,
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -184,17 +223,22 @@ fun SettingItem(
 }
 
 /**
- * Composable for the update interval setting item.
- * @param onOptionSelected
- * @param interval
+ * Composable for a generic setting item with a dropdown selection.
+ * @param onOptionSelected Callback when an option is selected.
+ * @param currentValue The currently selected value.
+ * @param label The resource ID for the label of the setting.
+ * @param options A list of options to display in the dropdown.
+ * @param valueSelector A function to extract the value to compare against `currentValue`.
  */
 @Composable
-fun SettingIntervalInput(
-    onOptionSelected: (Intervals) -> Unit,
-    interval: Long,
+fun <T : DropdownOption> SettingSelectionInput(
+    onOptionSelected: (T) -> Unit,
+    currentValue: Any,
+    label: Int,
+    options: List<T>,
+    valueSelector: (T) -> Any,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val options = Intervals.entries.toTypedArray()
     Row(
         modifier =
             Modifier
@@ -203,20 +247,25 @@ fun SettingIntervalInput(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = stringResource(R.string.worker_interval),
+            text = stringResource(label),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge
         )
         OutlinedButton(
             onClick = { expanded = true },
-            modifier =
-                Modifier.padding(all = 8.dp),
             shape = RoundedCornerShape(4.dp),
-            border = BorderStroke(1.dp, Color.Gray)
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.surface)
         ) {
             Text(
-                text = options.find { it.minutes == interval }?.displayName ?: "Please choose",
-                style = MaterialTheme.typography.bodyLarge
+                text =
+                    options.find { valueSelector(it) == currentValue }?.displayName
+                        ?: stringResource(R.string.please_choose),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Icon(
+                Icons.Filled.ArrowDropDown,
+                "Select"
             )
             DropdownMenu(
                 expanded = expanded,

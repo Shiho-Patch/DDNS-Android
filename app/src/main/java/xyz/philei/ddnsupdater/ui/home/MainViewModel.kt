@@ -25,6 +25,8 @@ import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
+import xyz.philei.ddnsupdater.ui.settings.IpLookup
+import xyz.philei.ddnsupdater.ui.settings.Ipv6Lookup
 import xyz.philei.ddnsupdater.util.DnsRecordJson
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.UpdateService
@@ -134,6 +136,20 @@ class MainViewModel(
             viewModelScope,
             SharingStarted.Eagerly,
             false
+        )
+
+    val ipv4Api: StateFlow<Long?> =
+        userPreferencesRepository.ipV4Api.stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            1
+        )
+
+    val ipv6Api: StateFlow<Long?> =
+        userPreferencesRepository.ipV6Api.stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            1
         )
 
     /**
@@ -285,9 +301,25 @@ class MainViewModel(
         }
     }
 
+    /**
+     * Changes the ignore battery optimization dialog setting of the application.
+     * @param newValue
+     */
     fun toggleIgnoreBatteryOptimizationDialog(newValue: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.toggleIgnoreBatteryOptimizationDialog(newValue)
+        }
+    }
+
+    fun setIpV4Api(newValue: Long) {
+        viewModelScope.launch {
+            userPreferencesRepository.setIpV4Api(newValue)
+        }
+    }
+
+    fun setIpV6Api(newValue: Long) {
+        viewModelScope.launch {
+            userPreferencesRepository.setIpV6Api(newValue)
         }
     }
 
@@ -510,8 +542,15 @@ class MainViewModel(
     fun getCurrentDeviceIp() {
         viewModelScope.launch {
             try {
-                val ip = RetrofitClient.create().getIp("https://api.ipify.org")
-                val ipv6 = RetrofitClient.create().getIp("https://api6.ipify.org")
+                // Wait for preferences to load
+                val currentIpv4ApiId = ipv4Api.first() ?: IpLookup.IPINFOv4.id
+                val currentIpv6ApiId = ipv6Api.first() ?: Ipv6Lookup.IPINFOv6.id
+
+                val ipv4Api = IpLookup.entries.find { it.id == currentIpv4ApiId }?.url
+                val ipv6Api = Ipv6Lookup.entries.find { it.id == currentIpv6ApiId }?.url
+
+                val ip = RetrofitClient.create().getIp(ipv4Api.toString())
+                val ipv6 = RetrofitClient.create().getIp(ipv6Api.toString())
                 _updateState.value =
                     _updateState.value.toMutableMap().apply {
                         this[0] =
