@@ -595,20 +595,10 @@ class MainViewModel(
                 _dnsUpdateState.value = false
             } catch (uhe: java.net.UnknownHostException) {
                 Log.e("MainViewModel", "Network error - Unable to resolve host: ${uhe.message}", uhe)
-                // Option 1: Clear records for this host to avoid displaying stale data
                 _dnsRecordState.value =
                     dnsRecordState.value.copy(
                         hostDnsRecords = dnsRecordState.value.hostDnsRecords - hostId
                     )
-                // Option 2: Or, add an error placeholder/flag to HostDnsRecords if your model supports it
-                // For example, an empty HostDnsRecords or one with an error flag.
-                // val errorHostDnsRecords = HostDnsRecords(hostId, emptyList(), emptyList(), emptyList(), error = "Network Error")
-                // _dnsRecordState.value = DnsRecordState(
-                //     hostDnsRecords = dnsRecordState.value.hostDnsRecords + (hostId to errorHostDnsRecords)
-                // )
-
-                // Consider emitting a specific error event via another StateFlow/SharedFlow
-                // _dnsFetchErrorEvent.value = "Unable to resolve host. Check connection."
             } catch (e: Exception) {
                 Log.e("MainViewModel", "Error getting DNS records: ${e.message}", e)
 

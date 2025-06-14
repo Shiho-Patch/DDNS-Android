@@ -35,7 +35,6 @@ import xyz.philei.ddnsupdater.ui.home.MainViewModel
 fun ProviderSelectionButton(
     viewModel: MainViewModel,
     selectedProvider: Providers,
-    providersToShow: List<Providers>,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -84,7 +83,7 @@ fun ProviderSelectionButton(
                     .background(MaterialTheme.colorScheme.background)
                     .align(Alignment.TopEnd)
         ) {
-            providersToShow.forEach { provider ->
+            Providers.entries.forEach { provider ->
                 DropdownMenuItem(
                     text = { Text(provider.displayName) },
                     onClick = {

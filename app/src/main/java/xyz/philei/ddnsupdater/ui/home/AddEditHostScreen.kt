@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -86,13 +87,6 @@ fun AddEditHostScreen(
 
     val provider by remember { derivedStateOf { Providers.valueOf(inputState.value.name) } } // Get the selected provider
 
-    // Filter out OpenDNS while it is not yet fully implemented
-    val availableProviders =
-        remember {
-            Providers.entries
-//            Providers.entries.filter { it != Providers.OPENDNS }
-        }
-
     Surface(
         modifier =
             Modifier
@@ -119,8 +113,7 @@ fun AddEditHostScreen(
         ) {
             ProviderSelectionButton(
                 viewModel = viewModel,
-                selectedProvider = provider,
-                providersToShow = availableProviders
+                selectedProvider = provider
             )
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -180,6 +173,16 @@ fun AddEditHostScreen(
                     Text(
                         text = "URL is required",
                         style = TextStyle(color = MaterialTheme.colorScheme.error)
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.custom_url_placeholders),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp),
+                        textAlign = TextAlign.Center
                     )
                 }
             }

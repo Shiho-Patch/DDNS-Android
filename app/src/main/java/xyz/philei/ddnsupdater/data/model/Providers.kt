@@ -20,5 +20,5 @@ enum class Providers(
     NSUPDATE("nsupdate.info", false, true, true, false, "", IpUpdateCapability.IPV4_AND_IPV6_SEPARATE),
     OPENDNS("OpenDNS", true, true, true, false, "", IpUpdateCapability.IPV4_ONLY),
     NOIP("No-IP", true, true, true, false, "", IpUpdateCapability.IPV4_AND_IPV6_SEPARATE),
-    CUSTOM("Custom", false, true, false, true, "", IpUpdateCapability.IPV4_ONLY),
+    CUSTOM("Custom", false, true, false, true, "", IpUpdateCapability.IPV4_AND_IPV6_COMBINED),
 }
