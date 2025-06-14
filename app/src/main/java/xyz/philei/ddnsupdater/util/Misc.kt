@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit
 fun buildUpdateUrls(
     host: HostSettings,
     ipv4: String?,
-    ipv6: String?
+    ipv6: String?,
 ): List<String> {
     val urls = mutableListOf<String>()
 
@@ -67,14 +67,19 @@ fun buildUpdateUrls(
 /**
  * Helper function to construct a single URL.
  * The `ipType` parameter can be used for providers that require different subdomains/paths for IPv4 vs IPv6.
+ * @param host The host settings.
+ * @param ipv4 The IPv4 address to update. Can be null if not updating IPv4.
+ * @param ipv6 The IPv6 address to update. Can be null if not updating IPv6.
+ * @param ipType Optional parameter to specify the type of IP being updated.
+ * @return A constructed URL or null if the URL is invalid.
  */
 private fun buildSingleUrl(
     host: HostSettings,
     ipv4: String?,
     ipv6: String?,
-    ipType: String? = null // "ipv4", "ipv6", or null if not applicable
-): String? {
-    return when (host.name) {
+    ipType: String? = null,
+): String? =
+    when (host.name) {
         Providers.DUCKDNS.name -> {
             // DuckDNS can take both, or one if the other is null
             val ipParam = ipv4 ?: "" // DuckDNS expects an 'ip' param even if empty for IPv6 only
@@ -92,7 +97,7 @@ private fun buildSingleUrl(
             }
         }
         Providers.NOIP.name -> {
-            if (ipv4 != null) { // Assuming No-IP URL is primarily for IPv4 based on your original code
+            if (ipv4 != null) {
                 "https://${host.username}:${host.secret}@dynupdate.no-ip.com/nic/update?hostname=${host.domain}&myip=$ipv4"
             } else {
                 null
@@ -116,76 +121,11 @@ private fun buildSingleUrl(
         }
         else -> null
     }
-}
 
-
-fun buildUrl(
-    provider: HostSettings,
-    ipv4: String?,
-    ipv6: String?,
-): String {
-    var url = ""
-
-    when (provider.name) {
-        Providers.DUCKDNS.toString() -> {
-            url = "https://duckdns.org/update?domains=${provider.domain}&token=${provider.secret}&verbose=true&ip=$ipv4&ipv6=$ipv6"
-        }
-        Providers.NSUPDATE.toString() -> {
-            url = "https://${provider.domain}:${provider.secret}@ipv4.nsupdate.info/nic/update"
-        }
-        Providers.NOIP.toString() -> {
-            url = "https://${provider.username}:${provider.secret}@dynupdate.no-ip.com/nic/update?hostname=${provider.domain}"
-        }
-        Providers.CUSTOM.toString() -> {
-            url = provider.url ?: ""
-        }
-    }
-    return url
-}
-
-fun buildUrlIpv6(
-    provider: HostSettings,
-    ipv4: String?,
-    ipv6: String?,
-): String {
-    var url = ""
-
-    when (provider.name) {
-        Providers.DUCKDNS.toString() -> {
-            url = "https://duckdns.org/update?domains=${provider.domain}&token=${provider.secret}&verbose=true&ip=$ipv4&ipv6=$ipv6"
-        }
-        Providers.NSUPDATE.toString() -> {
-            url = "https://${provider.domain}:${provider.secret}@ipv6.nsupdate.info/nic/update"
-        }
-        Providers.NOIP.toString() -> {
-            url = "https://${provider.username}:${provider.secret}@dynupdate.no-ip.com/nic/update?hostname=${provider.domain}"
-        }
-        Providers.CUSTOM.toString() -> {
-            url = provider.url ?: ""
-        }
-    }
-    return url
-}
-
-fun buildUrl(
-    provider: HostSettings,
-    ipv4: String?,
-): String = buildUrl(provider, ipv4, null)
-
-fun buildUrl(provider: HostSettings): String {
-    var url =
-        when (provider.name) {
-            Providers.DUCKDNS.toString() -> {
-                "https://duckdns.org/update?domains=${provider.domain}&token=${provider.secret}&verbose=true&ip="
-            }
-
-            else -> {
-                buildUrl(provider, null, null)
-            }
-        }
-    return url
-}
-
+/**
+ * Schedules the IP update worker.
+ * @param context The application context.
+ */
 fun scheduleIpUpdateWorker(context: Context) {
     val userPreferencesRepository = UserPreferencesRepository(context)
 
