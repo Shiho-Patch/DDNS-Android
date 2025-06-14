@@ -101,6 +101,10 @@ private fun buildSingleUrl(
                 else -> null
             }
         }
+        Providers.OPENDNS.name -> {
+            val ipParam = ipv4 ?: ""
+            "https://${host.username}:${host.secret}@updates.opendns.com/nic/update?hostname=${host.domain}&myip=$ipParam"
+        }
         Providers.CUSTOM.name -> {
             // For custom, replace placeholders like {ipv4} and {ipv6}
             var customUrl = host.url
