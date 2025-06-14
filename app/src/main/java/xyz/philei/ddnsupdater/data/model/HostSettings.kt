@@ -22,6 +22,6 @@ data class HostSettings(
     val url: String? = null,
     @ColumnInfo(name = "use_ipv4", defaultValue = "true")
     val useIpv4: Boolean = true,
-    @ColumnInfo(name = "use_ipv6", defaultValue = "false")
-    val useIpv6: Boolean = false,
+    @ColumnInfo(name = "use_ipv6", defaultValue = "true")
+    val useIpv6: Boolean = true,
 )

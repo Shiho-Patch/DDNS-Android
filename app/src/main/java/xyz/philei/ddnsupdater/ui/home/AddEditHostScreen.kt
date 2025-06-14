@@ -44,6 +44,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
+import xyz.philei.ddnsupdater.data.model.IpUpdateCapability
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.ui.common.ProviderSelectionButton
 
@@ -177,22 +178,34 @@ fun AddEditHostScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+            if (provider.capability != IpUpdateCapability.IPV4_ONLY &&
+                provider.capability != IpUpdateCapability.IPV6_ONLY
             ) {
-                Text(text = "Use IPv4")
-                Checkbox(
-                    checked = inputState.value.ipv4,
-                    onCheckedChange = { viewModel.setUseIPv4(it) }
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (provider.capability == IpUpdateCapability.IPV4_AND_IPV6_COMBINED ||
+                        provider.capability == IpUpdateCapability.IPV4_AND_IPV6_SEPARATE
+                    ) {
+                        Text(text = "Use IPv4")
+                        Checkbox(
+                            checked = inputState.value.ipv4,
+                            onCheckedChange = { viewModel.setUseIPv4(it) }
+                        )
+                    }
 
-                Spacer(modifier = Modifier.width(10.dp))
+                    if (provider.capability == IpUpdateCapability.IPV4_AND_IPV6_COMBINED ||
+                        provider.capability == IpUpdateCapability.IPV4_AND_IPV6_SEPARATE
+                    ) {
+                        Spacer(modifier = Modifier.width(10.dp))
 
-                Text(text = "Use IPv6")
-                Checkbox(
-                    checked = inputState.value.ipv6,
-                    onCheckedChange = { viewModel.setUseIPv6(it) }
-                )
+                        Text(text = "Use IPv6")
+                        Checkbox(
+                            checked = inputState.value.ipv6,
+                            onCheckedChange = { viewModel.setUseIPv6(it) }
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
