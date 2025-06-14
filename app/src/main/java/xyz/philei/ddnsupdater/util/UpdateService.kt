@@ -64,7 +64,7 @@ class UpdateService(
                                         HostStatusLog(
                                             id = 0L,
                                             hostId = host.id,
-                                            log = "URL: $url, Response: $response",
+                                            log = response,
                                             date =
                                                 LocalDateTime
                                                     .now()
@@ -101,7 +101,8 @@ class UpdateService(
                         } else {
                             callback(host.id, Result.success(collectedResponses))
                         }
-                    } catch (e: Exception) { // Catch errors from getCurrentDeviceIp, buildUpdateUrls
+                    } catch (e: Exception) {
+                        // Catch errors from getCurrentDeviceIp, buildUpdateUrls
                         Log.e("UpdateService", "Overall error updating IP for host ${host.id}: ${e.message}", e)
                         val status = hostRepository.getHostStatusById(host.id).firstOrNull()
                         // Log the overarching error
@@ -128,17 +129,18 @@ class UpdateService(
         host: HostSettings,
         combinedResponse: String,
         currentIp: String?,
-        currentIpv6: String?
+        currentIpv6: String?,
     ) {
         val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DATETIME_FORMAT))
         if (status == null) {
-            val newStatus = HostStatus(
-                id = host.id,
-                lastResponse = combinedResponse,
-                currentIP = currentIp,
-                currentIPv6 = currentIpv6,
-                lastUpdate = now
-            )
+            val newStatus =
+                HostStatus(
+                    id = host.id,
+                    lastResponse = combinedResponse,
+                    currentIP = currentIp,
+                    currentIPv6 = currentIpv6,
+                    lastUpdate = now
+                )
             hostRepository.addHostStatus(newStatus)
         } else {
             hostRepository.updateHostStatus(
@@ -165,7 +167,6 @@ class UpdateService(
     suspend fun getCurrentDeviceIpv6(host: HostSettings): String =
         coroutineScope {
             try {
-
                 RetrofitClient.create().getIp("https://api6.ipify.org")
             } catch (e: Exception) {
                 Log.e("UpdateService", "Error getting IP for host ${host.id}: ${e.message}", e)
