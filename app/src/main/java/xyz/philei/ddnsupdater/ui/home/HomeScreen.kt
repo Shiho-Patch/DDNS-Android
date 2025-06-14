@@ -60,6 +60,7 @@ import kotlinx.coroutines.launch
 import xyz.philei.ddnsupdater.R
 import xyz.philei.ddnsupdater.data.model.HostSettings
 import xyz.philei.ddnsupdater.data.model.HostStatus
+import xyz.philei.ddnsupdater.data.model.IpUpdateCapability
 import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.navigation.Screens
 
@@ -120,7 +121,7 @@ fun HomeScreen(
                     .fillMaxSize()
         ) {
             items(hostList.value, key = { it.id }) { host ->
-                ProviderListItem(
+                HostListItem(
                     mainViewModel = mainViewModel,
                     host = host,
                     onUpdateClick = {
@@ -147,7 +148,7 @@ fun HomeScreen(
  * @param onDeleteClick The callback to be invoked when the delete button is clicked.
  */
 @Composable
-fun ProviderListItem(
+fun HostListItem(
     mainViewModel: MainViewModel,
     host: HostSettings,
     onUpdateClick: () -> Unit,
@@ -251,30 +252,34 @@ fun ProviderListItem(
                     }
                 }
 
-                Row(modifier = Modifier.padding(start = 8.dp)) {
-                    Text(
-                        text = stringResource(R.string.current_ip),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = hostStatus.currentIP ?: stringResource(R.string.n_a),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                if (host.useIpv4 && Providers.valueOf(host.name).capability != IpUpdateCapability.IPV6_ONLY) {
+                    Row(modifier = Modifier.padding(start = 8.dp)) {
+                        Text(
+                            text = stringResource(R.string.current_ip),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = hostStatus.currentIP ?: stringResource(R.string.n_a),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
-                Row(modifier = Modifier.padding(start = 8.dp)) {
-                    Text(
-                        text = stringResource(R.string.current_ipv6),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = hostStatus.currentIPv6 ?: stringResource(R.string.n_a),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                if (host.useIpv6 && Providers.valueOf(host.name).capability != IpUpdateCapability.IPV4_ONLY) {
+                    Row(modifier = Modifier.padding(start = 8.dp)) {
+                        Text(
+                            text = stringResource(R.string.current_ipv6),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = hostStatus.currentIPv6 ?: stringResource(R.string.n_a),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
                 Row(
@@ -315,8 +320,27 @@ private fun parseResponse(hostStatus: HostStatus): String {
     // Split the combined response string into individual responses
     val individualResponses = response.lowercase().split("\n").filter { it.isNotBlank() }
 
-    val errorKeywords = listOf("error", "timeout", "refused", "deny", "unauthorized", "unable to resolve host")
-    val okKeywords = listOf("ok", "good", "success", "updated")
+    val errorKeywords =
+        listOf(
+            "error",
+            "timeout",
+            "refused",
+            "deny",
+            "unauthorized",
+            "unable to resolve host",
+            "badauth",
+            "notfqdn",
+            "nohost",
+            "numhost",
+            "abuse"
+        )
+    val okKeywords =
+        listOf(
+            "ok",
+            "good",
+            "success",
+            "updated"
+        )
 
     var hasError = false
     var hasOk = false
