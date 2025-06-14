@@ -18,8 +18,7 @@ enum class Providers(
 ) {
     DUCKDNS("Duck DNS", false, true, true, false, "duckdns.org", IpUpdateCapability.IPV4_AND_IPV6_COMBINED),
     NSUPDATE("nsupdate.info", false, true, true, false, "", IpUpdateCapability.IPV4_AND_IPV6_SEPARATE),
-
-//    OPENDNS("OpenDNS", true, true, true, false, "", IpUpdateCapability.IPV4_ONLY),
+    OPENDNS("OpenDNS", true, true, true, false, "", IpUpdateCapability.IPV4_ONLY),
     NOIP("No-IP", true, true, true, false, "", IpUpdateCapability.IPV4_AND_IPV6_SEPARATE),
     CUSTOM("Custom", false, true, false, true, "", IpUpdateCapability.IPV4_ONLY),
 }

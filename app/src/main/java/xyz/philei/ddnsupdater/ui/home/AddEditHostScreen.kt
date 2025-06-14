@@ -86,6 +86,12 @@ fun AddEditHostScreen(
 
     val provider by remember { derivedStateOf { Providers.valueOf(inputState.value.name) } } // Get the selected provider
 
+    // Filter out OpenDNS while it is not yet fully implemented
+    val availableProviders =
+        remember {
+            Providers.entries.filter { it != Providers.OPENDNS }
+        }
+
     Surface(
         modifier =
             Modifier
@@ -112,7 +118,8 @@ fun AddEditHostScreen(
         ) {
             ProviderSelectionButton(
                 viewModel = viewModel,
-                selectedProvider = provider
+                selectedProvider = provider,
+                providersToShow = availableProviders
             )
             Spacer(modifier = Modifier.height(10.dp))
 
