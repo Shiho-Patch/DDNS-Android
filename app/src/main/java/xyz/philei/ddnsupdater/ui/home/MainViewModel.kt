@@ -424,29 +424,32 @@ class MainViewModel(
                     this[host.id] = UpdateState(loading = true, id = host.id)
                 }
 
-            updateService.updateIp(listOf(host)) { result, hostId ->
+            updateService.updateIp(listOf(host)) { hostId, overallResult ->
                 _updateState.value =
                     _updateState.value.toMutableMap().apply {
                         this[hostId] =
-                            when (result.isSuccess) {
-                                true ->
+                            when {
+                                overallResult.isSuccess -> {
+                                    val responses = overallResult.getOrNull() ?: emptyList()
                                     UpdateState(
                                         loading = false,
                                         id = hostId,
-                                        response = result.getOrNull()
+                                        // Join responses
+                                        response = responses.joinToString(separator = " | "),
+                                        error = null // Clear previous errors
                                     )
-
-                                false ->
+                                }
+                                overallResult.isFailure -> {
+                                    val exception = overallResult.exceptionOrNull()
                                     UpdateState(
                                         loading = false,
                                         id = hostId,
-                                        response =
-                                            result.exceptionOrNull()?.message
-                                                ?: "Unknown error",
-                                        error =
-                                            result.exceptionOrNull()?.message
-                                                ?: "Unknown error"
+                                        response = exception?.message ?: "Unknown error",
+                                        error = exception?.message ?: "Unknown error"
                                     )
+                                }
+                                // Should not happen with Result type, but as a fallback:
+                                else -> UpdateState(loading = false, id = hostId, error = "Unexpected state")
                             }
                     }
             }

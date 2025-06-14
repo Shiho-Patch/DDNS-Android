@@ -20,12 +20,12 @@ class UpdateWorker(
             Log.d("UpdateWorker", "Starting background IP update")
             try {
                 val hosts = hostRepository.getAllHosts().first()
-                updateService.updateIp(hosts) { result, hostId ->
-                    when (result.isSuccess) {
+                updateService.updateIp(hosts) { hostId, overallResult ->
+                    when (overallResult.isSuccess) {
                         true -> Log.d("UpdateWorker",
-                            "Successfully updated IP for host $hostId: ${result.getOrNull()}")
+                            "Successfully updated IP for host $hostId: ${overallResult.getOrNull()}")
                         false -> Log.e("UpdateWorker",
-                            "Error updating IP for host $hostId: ${result.exceptionOrNull()?.message}")
+                            "Error updating IP for host $hostId: ${overallResult.exceptionOrNull()?.message}")
                     }
                 }
                 Log.d("UpdateWorker", "Background IP update completed")

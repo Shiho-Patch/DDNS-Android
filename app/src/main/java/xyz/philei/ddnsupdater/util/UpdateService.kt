@@ -23,64 +23,100 @@ class UpdateService(
 
     suspend fun updateIp(
         hosts: List<HostSettings>,
-        callback: (Result<String>, Long) -> Unit,
+        callback: (hostId: Long, overallResult: Result<List<String>>) -> Unit,
     ) {
         coroutineScope {
             hosts.forEach { host ->
                 launch {
+                    var finalIpv4: String? = null // Store the latest successfully parsed IPv4
+                    var finalIpv6: String? = null // Store the latest successfully parsed IPv6
+                    val collectedResponses = mutableListOf<String>()
+                    var anyRequestFailed = false
+                    var lastError: Exception? = null
+
                     try {
-                        var ipv4 = getCurrentDeviceIp(host)
-                        var ipv6 = getCurrentDeviceIpv6(host)
+                        val initialDeviceIpv4 = if (host.useIpv4) getCurrentDeviceIp(host) else null
+                        val initialDeviceIpv6 = if (host.useIpv6) getCurrentDeviceIpv6(host) else null
+
                         val client = RetrofitClient.create(host)
-                        val url = buildUrl(host, ipv4, ipv6)
-                        val response = client.updateIp(url)
+                        val urls = buildUpdateUrls(host, initialDeviceIpv4, initialDeviceIpv6)
+
+                        if (urls.isEmpty() && (host.useIpv4 || host.useIpv6)) {
+                            Log.w("UpdateService", "No URLs generated for host ${host.id} but IP update was expected.")
+                            lastError = IllegalStateException("No update URLs generated for host ${host.name}")
+                            anyRequestFailed = true
+                        }
+
+                        urls.forEach { url ->
+                            try {
+                                val response = client.updateIp(url)
+                                collectedResponses.add(response)
+                                val status = hostRepository.getHostStatusById(host.id).firstOrNull()
+
+                                // parse IP address from reply
+                                val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
+                                val ipv6Regex = Regex("""(\w{1,4}:\w{1,4}:\w{1,4}:\w{1,4})""")
+                                ipRegex.find(response)?.value?.let { finalIpv4 = it }
+                                ipv6Regex.find(response)?.value?.let { finalIpv6 = it }
+
+                                if (loggingEnabled.first() == true) {
+                                    logHostStatus(
+                                        HostStatusLog(
+                                            id = 0L,
+                                            hostId = host.id,
+                                            log = "URL: $url, Response: $response",
+                                            date =
+                                                LocalDateTime
+                                                    .now()
+                                                    .format(DateTimeFormatter.ofPattern(DATETIME_FORMAT))
+                                        )
+                                    )
+                                }
+                            } catch (e: Exception) {
+                                Log.e("UpdateService", "Error updating IP for URL $url: ${e.message}", e)
+                                collectedResponses.add("Error for $url: ${e.message}") // Add error to responses
+                                anyRequestFailed = true
+                                lastError = e // Keep the last error
+
+                                // Log individual error
+                                if (loggingEnabled.first() == true) {
+                                    logHostStatus(
+                                        HostStatusLog(
+                                            id = 0L,
+                                            hostId = host.id,
+                                            log = "Error for $url: ${e.message}",
+                                            date = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DATETIME_FORMAT))
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                        // Update status once after all URL calls for the host
                         val status = hostRepository.getHostStatusById(host.id).firstOrNull()
+                        val combinedResponseString = collectedResponses.joinToString(separator = "\n")
+                        addOrUpdateStatus(status, host, combinedResponseString, finalIpv4, finalIpv6)
 
-                        // parse IP address from reply
-                        val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
-                        val ipv6Regex = Regex("""(\w{1,4}:\w{1,4}:\w{1,4}:\w{1,4})""")
-                        ipv4 = ipRegex.find(response)?.value ?: ""
-                        ipv6 = ipv6Regex.find(response)?.value ?: ""
-
-                        addOrUpdateStatus(status, host, response, ipv4, ipv6)
-
+                        if (anyRequestFailed) {
+                            callback(host.id, Result.failure(lastError ?: Exception("Unknown error during multi-URL update")))
+                        } else {
+                            callback(host.id, Result.success(collectedResponses))
+                        }
+                    } catch (e: Exception) { // Catch errors from getCurrentDeviceIp, buildUpdateUrls
+                        Log.e("UpdateService", "Overall error updating IP for host ${host.id}: ${e.message}", e)
+                        val status = hostRepository.getHostStatusById(host.id).firstOrNull()
+                        // Log the overarching error
+                        addOrUpdateStatus(status, host, "Error: ${e.message}", null, null)
                         if (loggingEnabled.first() == true) {
                             logHostStatus(
                                 HostStatusLog(
                                     id = 0L,
                                     hostId = host.id,
-                                    log = response,
-                                    date =
-                                        LocalDateTime
-                                            .now()
-                                            .format(DateTimeFormatter.ofPattern(DATETIME_FORMAT))
+                                    log = "Overall error: ${e.message}",
+                                    date = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DATETIME_FORMAT))
                                 )
                             )
                         }
-
-                        callback(Result.success(response), host.id)
-                    } catch (e: Exception) {
-                        Log.e("UpdateService", "Error updating IP: ${e.message}", e)
-                        // Check if the error message indicates "No address associated with hostname"
-                        if (e.message?.contains("No address associated with hostname", ignoreCase = true) == true) {
-                            var status = hostRepository.getHostStatusById(host.id).firstOrNull()
-                            addOrUpdateStatus(status, host, e.message!!)
-
-                            if (loggingEnabled.first() == true) {
-                                logHostStatus(
-                                    HostStatusLog(
-                                        id = 0L,
-                                        hostId = host.id,
-                                        log = "Error updating IP: ${e.message}",
-                                        date =
-                                            LocalDateTime
-                                                .now()
-                                                .format(DateTimeFormatter.ofPattern(DATETIME_FORMAT))
-                                    )
-                                )
-                            }
-                        }
-                        callback(Result.failure(e), host.id)
+                        callback(host.id, Result.failure(e))
                     }
                 }
             }
@@ -90,72 +126,27 @@ class UpdateService(
     private suspend fun addOrUpdateStatus(
         status: HostStatus?,
         host: HostSettings,
-        response: String,
+        combinedResponse: String,
+        currentIp: String?,
+        currentIpv6: String?
     ) {
+        val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DATETIME_FORMAT))
         if (status == null) {
-            hostRepository.addHostStatus(
-                HostStatus(
-                    id = host.id,
-                    lastResponse = response,
-                    lastUpdate =
-                        LocalDateTime
-                            .now()
-                            .format(DateTimeFormatter.ofPattern(DATETIME_FORMAT))
-                )
+            val newStatus = HostStatus(
+                id = host.id,
+                lastResponse = combinedResponse,
+                currentIP = currentIp,
+                currentIPv6 = currentIpv6,
+                lastUpdate = now
             )
-            hostRepository.getHostStatusById(host.id).first()?.let {
-                hostRepository.updateHost(
-                    host.copy(status = it.id)
-                )
-            }
+            hostRepository.addHostStatus(newStatus)
         } else {
             hostRepository.updateHostStatus(
                 status.copy(
-                    lastUpdate =
-                        LocalDateTime
-                            .now()
-                            .format(DateTimeFormatter.ofPattern(DATETIME_FORMAT)),
-                    lastResponse = response
-                )
-            )
-        }
-    }
-
-    private suspend fun addOrUpdateStatus(
-        status: HostStatus?,
-        host: HostSettings,
-        response: String,
-        ip: String?,
-        ipv6: String?,
-    ) {
-        if (status == null) {
-            hostRepository.addHostStatus(
-                HostStatus(
-                    id = host.id,
-                    lastResponse = response,
-                    currentIP = ip,
-                    currentIPv6 = ipv6,
-                    lastUpdate =
-                        LocalDateTime
-                            .now()
-                            .format(DateTimeFormatter.ofPattern(DATETIME_FORMAT))
-                )
-            )
-            hostRepository.getHostStatusById(host.id).first()?.let {
-                hostRepository.updateHost(
-                    host.copy(status = it.id)
-                )
-            }
-        } else {
-            hostRepository.updateHostStatus(
-                status.copy(
-                    lastUpdate =
-                        LocalDateTime
-                            .now()
-                            .format(DateTimeFormatter.ofPattern(DATETIME_FORMAT)),
-                    lastResponse = response,
-                    currentIP = ip,
-                    currentIPv6 = ipv6
+                    lastUpdate = now,
+                    lastResponse = combinedResponse,
+                    currentIP = currentIp ?: status.currentIP,
+                    currentIPv6 = currentIpv6 ?: status.currentIPv6
                 )
             )
         }
@@ -164,24 +155,21 @@ class UpdateService(
     suspend fun getCurrentDeviceIp(host: HostSettings): String =
         coroutineScope {
             try {
-                // Consider using a specific dispatcher if this is a blocking IO call
-                // launch(Dispatchers.IO) { ... }
                 RetrofitClient.create().getIp("https://api.ipify.org")
             } catch (e: Exception) {
                 Log.e("UpdateService", "Error getting IP for host ${host.id}: ${e.message}", e)
-                throw e // Re-throw the exception to be caught by the caller
+                throw e
             }
         }
 
     suspend fun getCurrentDeviceIpv6(host: HostSettings): String =
         coroutineScope {
             try {
-                // Consider using a specific dispatcher if this is a blocking IO call
-                // launch(Dispatchers.IO) { ... }
+
                 RetrofitClient.create().getIp("https://api6.ipify.org")
             } catch (e: Exception) {
                 Log.e("UpdateService", "Error getting IP for host ${host.id}: ${e.message}", e)
-                throw e // Re-throw the exception to be caught by the caller
+                throw e
             }
         }
 
