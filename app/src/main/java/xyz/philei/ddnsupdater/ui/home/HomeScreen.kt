@@ -300,34 +300,45 @@ fun ProviderListItem(
     }
 }
 
+/**
+ * Parses the last response of a host and returns a string indicating the status.
+ * @param hostStatus The status of the host.
+ * @return A string indicating the status.
+ */
 @Composable
-private fun parseResponse(hostStatus: HostStatus): String =
-    when {
-        hostStatus.lastResponse == null -> {
-            ""
-        }
+private fun parseResponse(hostStatus: HostStatus): String {
+    val response = hostStatus.lastResponse
+    if (response.isNullOrBlank()) {
+        return ""
+    }
 
-        hostStatus.lastResponse!!.lowercase().contains("error") ||
-            hostStatus.lastResponse!!.lowercase().contains("timeout") ||
-            hostStatus.lastResponse!!.lowercase().contains("refused") ||
-            hostStatus.lastResponse!!.lowercase().contains("deny") ||
-            hostStatus.lastResponse!!.lowercase().contains("unauthorized") ||
-            hostStatus.lastResponse!!.lowercase().contains("unable to resolve host")
-        -> {
-            stringResource(R.string.host_error)
-        }
+    // Split the combined response string into individual responses
+    val individualResponses = response.lowercase().split("\n").filter { it.isNotBlank() }
 
-        hostStatus.lastResponse!!.lowercase().contains("nochg") ||
-            hostStatus.lastResponse!!.lowercase().contains("nochange") ||
-            hostStatus.lastResponse!!.lowercase().contains("no change")
-        -> {
-            stringResource(R.string.host_no_change)
-        }
+    val errorKeywords = listOf("error", "timeout", "refused", "deny", "unauthorized", "unable to resolve host")
+    val okKeywords = listOf("ok", "good", "success", "updated")
 
-        else -> {
-            stringResource(R.string.host_ok)
+    var hasError = false
+    var hasOk = false
+    var allNoChange = individualResponses.isNotEmpty() // Assume true until proven otherwise
+
+    individualResponses.forEach { res ->
+        if (errorKeywords.any { keyword -> res.contains(keyword) }) {
+            hasError = true
+            allNoChange = false
+        } else if (okKeywords.any { keyword -> res.contains(keyword) }) {
+            hasOk = true
+            allNoChange = false
         }
     }
+
+    return when {
+        hasError -> stringResource(R.string.host_error)
+        hasOk -> stringResource(R.string.host_ok)
+        allNoChange -> stringResource(R.string.host_no_change)
+        else -> ""
+    }
+}
 
 /**
  * HostActions is a row of buttons that allows the user to edit and delete a host.
