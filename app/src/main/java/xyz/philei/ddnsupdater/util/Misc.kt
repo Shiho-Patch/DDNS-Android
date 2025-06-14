@@ -52,11 +52,9 @@ fun buildUpdateUrls(
         }
         IpUpdateCapability.IPV4_AND_IPV6_SEPARATE -> {
             if (ipv4 != null) {
-                // You might need a way to distinguish IPv4 URL for NSUPDATE here
                 buildSingleUrl(host, ipv4, null, ipType = "ipv4")?.let { urls.add(it) }
             }
             if (ipv6 != null) {
-                // And IPv6 URL for NSUPDATE
                 buildSingleUrl(host, null, ipv6, ipType = "ipv6")?.let { urls.add(it) }
             }
         }
@@ -97,10 +95,10 @@ private fun buildSingleUrl(
             }
         }
         Providers.NOIP.name -> {
-            if (ipv4 != null) {
-                "https://${host.username}:${host.secret}@dynupdate.no-ip.com/nic/update?hostname=${host.domain}&myip=$ipv4"
-            } else {
-                null
+            when (ipType) {
+                "ipv4" -> "https://${host.username}:${host.secret}@dynupdate.no-ip.com/nic/update?hostname=${host.domain}&myip=$ipv4"
+                "ipv6" -> "https://${host.username}:${host.secret}@dynupdate.no-ip.com/nic/update?hostname=${host.domain}&myip=$ipv6"
+                else -> null
             }
         }
         Providers.CUSTOM.name -> {
