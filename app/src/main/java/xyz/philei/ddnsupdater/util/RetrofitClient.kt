@@ -38,38 +38,55 @@ object RetrofitClient {
         /*
          * Add authentication if required
          */
-        if (host.name == Providers.NSUPDATE.toString()) {
-            // basic auth domain/secret
-            Log.d("RetrofitClient", "NSUPDATE")
-            val authenticator =
-                Authenticator { route, response ->
-                    val credential =
-                        Credentials.basic(
-                            host.domain,
-                            host.secret
-                        )
-                    response.request
-                        .newBuilder()
-                        .header("Authorization", credential)
-                        .build()
+        when (host.name) {
+            Providers.NSUPDATE.toString() -> {
+                // basic auth domain/secret
+                Log.d("RetrofitClient", "NSUPDATE")
+                val authenticator =
+                    Authenticator { _, response ->
+                        val credential =
+                            Credentials.basic(
+                                host.domain,
+                                host.secret
+                            )
+                        response.request
+                            .newBuilder()
+                            .header("Authorization", credential)
+                            .build()
+                    }
+                httpClient.authenticator(authenticator)
+            }
+            Providers.NOIP.toString() -> {
+                // basic auth username/secret
+                Log.d("RetrofitClient", "NOIP")
+                val authenticator =
+                    Authenticator { _, response ->
+                        val credential =
+                            Credentials.basic(
+                                host.username ?: "",
+                                host.secret
+                            )
+                        response.request
+                            .newBuilder()
+                            .header("Authorization", credential)
+                            .build()
+                    }
+                httpClient.authenticator(authenticator)
+            }
+            Providers.OPENDNS.toString() -> {
+                // basic auth username/secret
+                Log.d("RetrofitClient", "OPENDNS")
+                val credential = Credentials.basic(host.username ?: "", host.secret)
+                httpClient.addInterceptor { chain ->
+                    val original = chain.request()
+                    val requestBuilder =
+                        original
+                            .newBuilder()
+                            .header("Authorization", credential)
+                    val request = requestBuilder.build()
+                    chain.proceed(request)
                 }
-            httpClient.authenticator(authenticator)
-        } else if (host.name == Providers.NOIP.toString()) {
-            // basic auth username/secret
-            Log.d("RetrofitClient", "NOIP")
-            val authenticator =
-                Authenticator { route, response ->
-                    val credential =
-                        Credentials.basic(
-                            host.username ?: "",
-                            host.secret
-                        )
-                    response.request
-                        .newBuilder()
-                        .header("Authorization", credential)
-                        .build()
-                }
-            httpClient.authenticator(authenticator)
+            }
         }
 
         val retrofit =

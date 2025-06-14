@@ -89,7 +89,8 @@ fun AddEditHostScreen(
     // Filter out OpenDNS while it is not yet fully implemented
     val availableProviders =
         remember {
-            Providers.entries.filter { it != Providers.OPENDNS }
+            Providers.entries
+//            Providers.entries.filter { it != Providers.OPENDNS }
         }
 
     Surface(
