@@ -123,4 +123,74 @@ class UrlBuilderTest {
         val actualUrls = buildUpdateUrls(hostSettings, ipv4, ipv6)
         assertEquals(expectedUrls, actualUrls)
     }
+
+    @Test
+    fun `buildUpdateUrls for no-ip returns correct URL`() {
+        val hostSettings =
+            HostSettings(
+                id = 2,
+                name = Providers.NOIP.toString(),
+                domain = "test.ddns.net",
+                secret = "testsecret",
+                username = "testuser",
+                status = 0,
+                useIpv4 = true,
+                useIpv6 = true,
+            )
+        val ipv4 = "192.168.0.1"
+        val ipv6 = "2001:db8::1"
+        val expectedUrls =
+            listOf(
+                "https://${hostSettings.username}:${hostSettings.secret}@dynupdate.no-ip.com/nic/update?hostname=${hostSettings.domain}&myip=$ipv4",
+                "https://${hostSettings.username}:${hostSettings.secret}@dynupdate.no-ip.com/nic/update?hostname=${hostSettings.domain}&myip=$ipv6",
+            )
+        val actualUrls = buildUpdateUrls(hostSettings, ipv4, ipv6)
+        assertEquals(expectedUrls, actualUrls)
+    }
+
+    @Test
+    fun `buildUpdateUrls for no-ip returns correct URL ipv4 only`() {
+        val hostSettings =
+            HostSettings(
+                id = 2,
+                name = Providers.NOIP.toString(),
+                domain = "test.ddns.net",
+                secret = "testsecret",
+                username = "testuser",
+                status = 0,
+                useIpv4 = true,
+                useIpv6 = false,
+            )
+        val ipv4 = "192.168.0.1"
+        val ipv6 = null
+        val expectedUrls =
+            listOf(
+                "https://${hostSettings.username}:${hostSettings.secret}@dynupdate.no-ip.com/nic/update?hostname=${hostSettings.domain}&myip=$ipv4",
+            )
+        val actualUrls = buildUpdateUrls(hostSettings, ipv4, ipv6)
+        assertEquals(expectedUrls, actualUrls)
+    }
+
+    @Test
+    fun `buildUpdateUrls for no-ip returns correct URL ipv6 only`() {
+        val hostSettings =
+            HostSettings(
+                id = 2,
+                name = Providers.NOIP.toString(),
+                domain = "test.ddns.net",
+                secret = "testsecret",
+                username = "testuser",
+                status = 0,
+                useIpv4 = false,
+                useIpv6 = true,
+            )
+        val ipv4 = null
+        val ipv6 = "2001:db8::1"
+        val expectedUrls =
+            listOf(
+                "https://${hostSettings.username}:${hostSettings.secret}@dynupdate.no-ip.com/nic/update?hostname=${hostSettings.domain}&myip=$ipv6",
+            )
+        val actualUrls = buildUpdateUrls(hostSettings, ipv4, ipv6)
+        assertEquals(expectedUrls, actualUrls)
+    }
 }
