@@ -9,6 +9,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
@@ -85,36 +87,65 @@ fun HomeScreen(
             .padding(8.dp)
             .fillMaxSize()
     ) {
+        var isLoading by remember { mutableStateOf(viewState[0]?.ip == null) }
         ElevatedCard(
-            onClick = { mainViewModel.getCurrentDeviceIp() },
+            onClick = {
+                mainViewModel.getCurrentDeviceIp()
+            },
             modifier =
                 Modifier
                     .padding(20.dp)
                     .fillMaxWidth()
         ) {
-            Column {
-                Row {
-                    Text(
+            LaunchedEffect(viewState[0]?.ip) {
+                if (viewState[0]?.ip != null) {
+                    isLoading = false
+                } else {
+                    // Periodically re-check if IP has been fetched
+                    while (isLoading) {
+                        mainViewModel.getCurrentDeviceIp()
+                        delay(1000)
                         if (viewState[0]?.ip != null) {
-                            stringResource(R.string.current_ip) + viewState[0]?.ip
-                        } else {
-                            stringResource(R.string.tap_to_get_current_ip)
-                        },
-                        modifier = Modifier.padding(top = 20.dp, start = 20.dp, end = 20.dp),
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                            isLoading = false
+                        }
+                    }
                 }
+            }
 
-                Row {
-                    Text(
-                        stringResource(R.string.current_ipv6) + viewState[0]?.ipv6,
-                        modifier = Modifier.padding(bottom = 20.dp, start = 20.dp, end = 20.dp),
-                        style = MaterialTheme.typography.titleMedium
-                    )
+            if (isLoading) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp)
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                Column {
+                    Row {
+                        Text(
+                            if (viewState[0]?.ip != null) {
+                                stringResource(R.string.current_ip) + viewState[0]?.ip
+                            } else {
+                                stringResource(R.string.tap_to_get_current_ip)
+                            },
+                            modifier = Modifier.padding(top = 20.dp, start = 20.dp, end = 20.dp),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    Row {
+                        Text(
+                            stringResource(R.string.current_ipv6) + viewState[0]?.ipv6,
+                            modifier = Modifier.padding(bottom = 20.dp, start = 20.dp, end = 20.dp),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
                 }
             }
         }
-
         LazyColumn(
             modifier =
                 Modifier
@@ -126,7 +157,6 @@ fun HomeScreen(
                     host = host,
                     onUpdateClick = {
                         mainViewModel.updateIp(host = host)
-                        // mainViewModel.getCurrentIp(host = host)
                     },
                     onEditClick = {
                         val id = host.id

@@ -549,8 +549,15 @@ class MainViewModel(
                 val ipv4Api = IpLookup.entries.find { it.id == currentIpv4ApiId }?.url
                 val ipv6Api = Ipv6Lookup.entries.find { it.id == currentIpv6ApiId }?.url
 
-                val ip = RetrofitClient.create().getIp(ipv4Api.toString())
-                val ipv6 = RetrofitClient.create().getIp(ipv6Api.toString())
+                val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
+                val ipv6Regex = Regex("""(\w{1,4}:\w{1,4}:\w{1,4}:\w{1,4})""")
+
+                var ip = RetrofitClient.create().getIp(ipv4Api.toString())
+                var ipv6 = RetrofitClient.create().getIp(ipv6Api.toString())
+
+                ipRegex.find(ip)?.value?.let { ip = it }
+                ipv6Regex.find(ipv6)?.value?.let { ipv6 = it }
+
                 _updateState.value =
                     _updateState.value.toMutableMap().apply {
                         this[0] =
