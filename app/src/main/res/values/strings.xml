@@ -55,4 +55,5 @@
     <string name="please_choose">Please choose</string>
     <string name="ipv4_api">IPv4 API</string>
     <string name="ipv6_api">IPv6 API</string>
+    <string name="dns_api">DNS API</string>
 </resources>

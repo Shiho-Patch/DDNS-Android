@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_BATTERY_DIALOG
+import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_DNS_API
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_IP_V4_API
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_IP_V6_API
 import xyz.philei.ddnsupdater.util.Constants.PREFERENCES_KEY_COLOR_SCHEME
@@ -42,6 +43,7 @@ class UserPreferencesRepository(
         val showBatteryOptimizationDialog = booleanPreferencesKey(PREFERENCES_BATTERY_DIALOG)
         val ipV4Api = longPreferencesKey(PREFERENCES_IP_V4_API)
         val ipV6Api = longPreferencesKey(PREFERENCES_IP_V6_API)
+        val dnsApi = longPreferencesKey(PREFERENCES_DNS_API)
     }
 
     private val dataStore = context.dataStore
@@ -209,4 +211,24 @@ class UserPreferencesRepository(
         }
         Log.d("UserPreferencesRepo", "toggleLogging $newValue")
     }
+
+    suspend fun setDnsApi(newValue: Long) {
+        dataStore.edit { preferences ->
+            preferences[Keys.dnsApi] = newValue
+        }
+        Log.d("UserPreferencesRepo", "toggleLogging $newValue")
+    }
+
+    val dnsApi: Flow<Long?> =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    Log.e("UserPreferencesRepo", ERROR_READING_PREFERENCES, exception)
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }.map { preferences ->
+                preferences[Keys.dnsApi]
+            }.distinctUntilChanged()
 }

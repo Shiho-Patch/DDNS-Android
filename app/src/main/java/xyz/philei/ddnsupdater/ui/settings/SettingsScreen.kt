@@ -6,12 +6,14 @@ import android.content.Intent
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -74,6 +76,7 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
     val ignoreBatteryOptimizationDialog by mainViewModel.ignoreBatteryOptimizationDialog.collectAsState()
     val ipv4Api by mainViewModel.ipv4Api.collectAsState()
     val ipv6Api by mainViewModel.ipv6Api.collectAsState()
+    val dnsApi by mainViewModel.dnsApi.collectAsState()
 
     Column(
         modifier =
@@ -97,6 +100,7 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
             onCheckedChange = { newValue -> mainViewModel.toggleDynamicColor(newValue) }
         )
 
+        Spacer(modifier = Modifier.padding(8.dp))
         // IP and DNS lookup settings
         SettingSubheader(text = stringResource(R.string.ip_and_dns))
         val ipv4LookupOptions = IpLookup.entries.map { IntervalOption(it.displayName, it.id) }
@@ -120,6 +124,18 @@ fun SettingsScreen(mainViewModel: MainViewModel) {
             valueSelector = { it.value }
         )
 
+        val dnsLookupOptions = DnsLookup.entries.map { IntervalOption(it.displayName, it.id) }
+        SettingSelectionInput(
+            onOptionSelected = { interval ->
+                mainViewModel.setDnsApi(interval.value)
+            },
+            currentValue = dnsApi ?: 1,
+            label = R.string.dns_api,
+            options = dnsLookupOptions,
+            valueSelector = { it.value }
+        )
+
+        Spacer(modifier = Modifier.padding(8.dp))
         // Other settings
         SettingSubheader(text = stringResource(R.string.other))
         ToggleItem(
@@ -243,12 +259,16 @@ fun <T : DropdownOption> SettingSelectionInput(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 2.dp)
+                .height(36.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = stringResource(label),
-            modifier = Modifier.weight(1f),
+            modifier =
+                Modifier
+                    .weight(1f),
+            // Temporary border for Text,
             style = MaterialTheme.typography.bodyLarge
         )
         OutlinedButton(

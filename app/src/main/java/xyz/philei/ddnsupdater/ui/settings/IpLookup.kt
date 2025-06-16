@@ -19,3 +19,14 @@ enum class Ipv6Lookup(
     IPIFYv6(2, "https://api6.ipify.org", "ipify.org"),
     IPINFOv6(4, "https://v6.ipinfo.io/ip", "ipinfo.io"),
 }
+
+enum class DnsLookup(
+    val id: Long,
+    val url: String,
+    val displayName: String,
+) {
+    CLOUDFLARE(1, "https://cloudflare-dns.com/dns-query", "Cloudflare"),
+    GOOGLE(2, "https://dns.google/resolve", "Google"),
+    DNSPOD(3, "https://doh.pub/dns-query", "DNSPod (Tencent)"),
+    NEXTDNS(4, "https://dns.nextdns.io/dns-query", "NextDNS"),
+}

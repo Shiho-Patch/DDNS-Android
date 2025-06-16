@@ -25,6 +25,7 @@ import xyz.philei.ddnsupdater.data.model.Providers
 import xyz.philei.ddnsupdater.data.model.Theme
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
+import xyz.philei.ddnsupdater.ui.settings.DnsLookup
 import xyz.philei.ddnsupdater.ui.settings.IpLookup
 import xyz.philei.ddnsupdater.ui.settings.Ipv6Lookup
 import xyz.philei.ddnsupdater.util.DnsRecordJson
@@ -147,6 +148,13 @@ class MainViewModel(
 
     val ipv6Api: StateFlow<Long?> =
         userPreferencesRepository.ipV6Api.stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            1
+        )
+
+    val dnsApi: StateFlow<Long?> =
+        userPreferencesRepository.dnsApi.stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
             1
@@ -320,6 +328,12 @@ class MainViewModel(
     fun setIpV6Api(newValue: Long) {
         viewModelScope.launch {
             userPreferencesRepository.setIpV6Api(newValue)
+        }
+    }
+
+    fun setDnsApi(newValue: Long) {
+        viewModelScope.launch {
+            userPreferencesRepository.setDnsApi(newValue)
         }
     }
 
@@ -599,10 +613,13 @@ class MainViewModel(
         viewModelScope.launch {
             try {
                 _dnsUpdateState.value = true
+                val currentDnsApi = dnsApi.first()
+                val dnsApiUrl = DnsLookup.entries.find { it.id == currentDnsApi }?.url ?: DnsLookup.CLOUDFLARE.url
+
                 // Fetch records concurrently using async
                 val aRecordsDeferred =
                     async {
-                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, A)
+                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(dnsApiUrl, hostname, A)
                         if (response.answer != null) {
                             response.answer.filter { it.type == 1 }.map { it.toDnsRecord() }
                         } else {
@@ -611,7 +628,7 @@ class MainViewModel(
                     }
                 val aaaaRecordsDeferred =
                     async {
-                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, AAAA)
+                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(dnsApiUrl, hostname, AAAA)
                         if (response.answer != null) {
                             response.answer.filter { it.type == 28 }.map { it.toDnsRecord() }
                         } else {
@@ -620,7 +637,7 @@ class MainViewModel(
                     }
                 val txtRecordsDeferred =
                     async {
-                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(hostname, TXT)
+                        val response = RetrofitClient.createDnsRecordApiService().getDnsRecords(dnsApiUrl, hostname, TXT)
                         if (response.answer != null) {
                             response.answer.filter { it.type == 16 }.map { it.toDnsRecord() }
                         } else {
