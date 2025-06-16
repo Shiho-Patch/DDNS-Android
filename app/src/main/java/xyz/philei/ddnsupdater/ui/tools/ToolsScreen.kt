@@ -67,7 +67,7 @@ import xyz.philei.ddnsupdater.ui.home.MainViewModel
 fun ToolsScreen(mainViewModel: MainViewModel) {
     val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
     var selectedHostState by remember { mutableStateOf<HostSettings?>(null) }
-    var selectedToolState by remember { mutableStateOf(Tools.DNS_RECORDS) }
+    var selectedToolState by remember { mutableStateOf(Tools.LOG) }
     val context = LocalContext.current
 
     // Effect to initialize selectedHostState when configuredHosts load
@@ -299,6 +299,10 @@ fun RecordListItem(
         ) {
             Text(
                 text = provider.displayName,
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = selectedHost.domain,
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
