@@ -121,6 +121,13 @@ private fun buildSingleUrl(
                 null
             }
         }
+        Providers.HE_DNS.name -> {
+            when (ipType) {
+                "ipv4" -> "https://dyn.dns.he.net/nic/update?hostname=${host.domain}&password=${host.secret}&myip=$ipv4"
+                "ipv6" -> "https://dyn.dns.he.net/nic/update?hostname=${host.domain}&password=${host.secret}&myip=$ipv6"
+                else -> null
+            }
+        }
         else -> null
     }
 
