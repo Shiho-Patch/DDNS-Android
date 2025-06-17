@@ -41,8 +41,9 @@ More may be added in the future.
 
 ## Screenshots
 
-<img width="300" alt="screenshot of main screen" src="screenshots/img.png"/> &nbsp;&nbsp;&nbsp;
-<img width="300" alt="screenshot of tools screen" src="screenshots/img_1.png"/>
+<img width="300" alt="screenshot of main screen" src="screenshots/Screenshot_20250617_215526.png"/> &nbsp;&nbsp;&nbsp;
+<img width="300" alt="screenshot of tools screen" src="screenshots/Screenshot_20250617_215629.png"/>
+<img width="300" alt="screenshot of tools screen" src="screenshots/Screenshot_20250617_215700.png"/>
 
 
 ## Building and Running

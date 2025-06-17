@@ -1,0 +1,1 @@
+<b>New features:<b><br><ul><li>IPv6 support</li><li>New providers: OpenDNS, HE-DNS</li><li>Change IP and DNS lookup APIs in settings</li><li>UI improvements and bug fixes</li></ul>
