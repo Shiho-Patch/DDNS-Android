@@ -53,6 +53,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.Job
@@ -140,7 +141,9 @@ fun HomeScreen(
                         Text(
                             stringResource(R.string.current_ipv6) + viewState[0]?.ipv6,
                             modifier = Modifier.padding(bottom = 20.dp, start = 20.dp, end = 20.dp),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -299,11 +302,6 @@ fun HostListItem(
 
                 if (host.useIpv6 && Providers.valueOf(host.name).capability != IpUpdateCapability.IPV4_ONLY) {
                     Row(modifier = Modifier.padding(start = 8.dp)) {
-                        Text(
-                            text = stringResource(R.string.current_ipv6),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
                         Text(
                             text = hostStatus.currentIPv6 ?: stringResource(R.string.n_a),
                             style = MaterialTheme.typography.bodyMedium,
