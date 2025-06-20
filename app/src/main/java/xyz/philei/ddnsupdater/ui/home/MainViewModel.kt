@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.forEach
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -341,6 +342,9 @@ class MainViewModel(
             try {
                 getCurrentDeviceIp()
                 loadHostStatusData()
+                getAllHosts.first().forEach {
+                    getCurrentIp(it)
+                }
                 Log.d("MainViewModel", "Initialization successful")
             } catch (e: Exception) {
                 Log.e("MainViewModel", "Error during initialization: ${e.message}")
