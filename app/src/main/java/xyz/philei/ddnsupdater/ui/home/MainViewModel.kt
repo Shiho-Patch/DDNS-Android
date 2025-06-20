@@ -31,7 +31,6 @@ import xyz.philei.ddnsupdater.ui.settings.Ipv6Lookup
 import xyz.philei.ddnsupdater.util.DnsRecordJson
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.UpdateService
-import xyz.philei.ddnsupdater.util.resolveIpAddress
 
 private const val A = "A"
 private const val AAAA = "AAAA"
@@ -525,13 +524,24 @@ class MainViewModel(
     fun getCurrentIp(host: HostSettings) {
         viewModelScope.launch {
             try {
-                val reply = resolveIpAddress(host.domain).first()
+                getDnsRecords(host.domain, host.id)
+                val ipv4 =
+                    dnsRecordState.value.hostDnsRecords[host.id]
+                        ?.aRecords
+                        ?.first()
+                        ?.record
+                val ipv6 =
+                    dnsRecordState.value.hostDnsRecords[host.id]
+                        ?.aaaaRecords
+                        ?.first()
+                        ?.record
+
                 val status = hostStatusById.value[host.id] ?: HostStatus(id = host.id)
-                Log.d("MainViewModel", "Before updateHostStatus: ${status.copy(currentIP = reply)}")
                 updateHostStatus(
                     host.id,
                     status.copy(
-                        currentIP = reply
+                        currentIP = ipv4,
+                        currentIPv6 = ipv6
                     )
                 )
                 val updatedStatus = hostStatusById.value[host.id]
