@@ -8,21 +8,24 @@ I am releasing this app in the hope that others might find it useful, even thoug
 
 ## Features
 
-* Update IP address for supported Dynamic DNS providers.
-* Manage multiple hosts.
+* Update IP address for supported Dynamic DNS providers
+* Manage multiple hosts
+* IPv4 & IPv6
+* Update IP peridocally in background
+* Optional logging
 
 Planned features:
-* Add periodic update option
 * Add option to update on network change
-* Add IPv6 support
-* Optional response logging
 * Add ability to directly modify DNS records (e.g. TXT) on Tools screen. Currently, this only displays existing records.
+* Cloudflare support
 
 ## Supported Providers
 
 * DuckDNS
 * nsupdate.info
 * No-IP
+* OpenDNS
+* dns.he.net
 * Any provider that can be updated via URL
 
 More may be added in the future.
