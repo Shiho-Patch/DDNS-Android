@@ -10,6 +10,8 @@ import xyz.philei.ddnsupdater.data.model.HostStatus
 import xyz.philei.ddnsupdater.data.model.HostStatusLog
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
+import xyz.philei.ddnsupdater.ui.settings.IpLookup
+import xyz.philei.ddnsupdater.ui.settings.Ipv6Lookup
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -20,6 +22,8 @@ class UpdateService(
     userPreferencesRepository: UserPreferencesRepository,
 ) {
     private val loggingEnabled = userPreferencesRepository.loggingEnabled
+    private val ipV4ApiPref = userPreferencesRepository.ipV4Api
+    private val ipV6ApiPref = userPreferencesRepository.ipV6Api
 
     suspend fun updateIp(
         hosts: List<HostSettings>,
@@ -35,8 +39,10 @@ class UpdateService(
                     var lastError: Exception? = null
 
                     try {
-                        val initialDeviceIpv4 = if (host.useIpv4) getCurrentDeviceIp(host) else null
-                        val initialDeviceIpv6 = if (host.useIpv6) getCurrentDeviceIpv6(host) else null
+                        val ipv4Api = ipV4ApiPref.first() ?: 1
+                        val ipv6Api = ipV6ApiPref.first() ?: 1
+                        val initialDeviceIpv4 = if (host.useIpv4) getCurrentDeviceIp(ipv4Api) else null
+                        val initialDeviceIpv6 = if (host.useIpv6) getCurrentDeviceIpv6(ipv6Api) else null
 
                         val client = RetrofitClient.create(host)
                         val urls = buildUpdateUrls(host, initialDeviceIpv4, initialDeviceIpv6)
@@ -51,7 +57,6 @@ class UpdateService(
                             try {
                                 val response = client.updateIp(url)
                                 collectedResponses.add(response)
-                                val status = hostRepository.getHostStatusById(host.id).firstOrNull()
 
                                 // parse IP address from reply
                                 val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
@@ -154,22 +159,24 @@ class UpdateService(
         }
     }
 
-    suspend fun getCurrentDeviceIp(host: HostSettings): String =
+    suspend fun getCurrentDeviceIp(ipv4Api: Long): String =
         coroutineScope {
             try {
-                RetrofitClient.create().getIp("https://api.ipify.org")
+                val url = IpLookup.entries.find { it.id == ipv4Api }?.url ?: ""
+                RetrofitClient.create().getIp(url)
             } catch (e: Exception) {
-                Log.e("UpdateService", "Error getting IP for host ${host.id}: ${e.message}", e)
+                Log.e("UpdateService", "Error device IP: ${e.message}", e)
                 throw e
             }
         }
 
-    suspend fun getCurrentDeviceIpv6(host: HostSettings): String =
+    suspend fun getCurrentDeviceIpv6(ipv6Api: Long): String =
         coroutineScope {
             try {
-                RetrofitClient.create().getIp("https://api6.ipify.org")
+                val url = Ipv6Lookup.entries.find { it.id == ipv6Api }?.url ?: ""
+                RetrofitClient.create().getIp(url)
             } catch (e: Exception) {
-                Log.e("UpdateService", "Error getting IP for host ${host.id}: ${e.message}", e)
+                Log.e("UpdateService", "Error device IP: ${e.message}", e)
                 throw e
             }
         }
