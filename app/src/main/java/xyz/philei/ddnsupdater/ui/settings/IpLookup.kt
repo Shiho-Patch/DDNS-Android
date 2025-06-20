@@ -9,6 +9,7 @@ enum class IpLookup(
     IPINFOv4(2, "https://ipinfo.io/ip", "ipinfo.io"),
     ORAY(3, "https://ddns.oray.com/checkip", "oray.com"),
     IPIP(4, "https://myip.ipip.net/", "ipip.net"),
+    IDENTME(5, "https://4.ident.me/", "ident.me"),
 }
 
 enum class Ipv6Lookup(
@@ -18,6 +19,7 @@ enum class Ipv6Lookup(
 ) {
     IPIFYv6(1, "https://api6.ipify.org", "ipify.org"),
     IPINFOv6(2, "https://v6.ipinfo.io/ip", "ipinfo.io"),
+    IDENTME(3, "https://6.ident.me/", "ident.me"),
 }
 
 enum class DnsLookup(
