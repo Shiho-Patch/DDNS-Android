@@ -10,9 +10,9 @@ class HostRepository(
     private val hostStatusDao: HostStatusDao,
     private val hostStatusLogDao: HostStatusLogDao,
 ) {
-    /** HostSettings
+    /* HostSettings
      * this section is for the host settings table
-     * **/
+     * */
     suspend fun addHost(hostSettings: HostSettings) {
         hostSettingsDao.addHost(hostSettings)
     }
@@ -29,10 +29,10 @@ class HostRepository(
 
     fun getHostById(id: Long): Flow<HostSettings> = hostSettingsDao.getHostById(id)
 
-    /**
+    /*
      * HostStatus
      * this section is for the host status table
-     * **/
+     * */
     suspend fun addHostStatus(hostStatus: HostStatus) {
         hostStatusDao.addHostStatus(hostStatus)
     }
@@ -49,9 +49,9 @@ class HostRepository(
         hostStatusDao.deleteHostStatus(hostStatus)
     }
 
-    /** HostStatusLog
+    /* HostStatusLog
      * this section is for the host status log table
-     * **/
+     * */
     suspend fun addHostStatusLog(hostStatusLog: HostStatusLog) {
         hostStatusLogDao.addHostStatusLog(hostStatusLog)
     }
