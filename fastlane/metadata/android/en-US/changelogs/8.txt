@@ -1,0 +1,1 @@
+<b>New features:<b><br><ul><li>Added ident.me to IP lookup APIs</li></ul><b>Bug fixes:<b><br><ul><li>Fixed fallback to ipify.io, even if other API is chosen</li><li>Fixed wrong current IP displaying in host list</li></ul>
