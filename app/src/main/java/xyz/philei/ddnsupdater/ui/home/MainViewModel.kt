@@ -567,8 +567,8 @@ class MainViewModel(
         viewModelScope.launch {
             try {
                 // Wait for preferences to load
-                val currentIpv4ApiId = ipv4Api.first() ?: IpLookup.IPINFOv4.id
-                val currentIpv6ApiId = ipv6Api.first() ?: Ipv6Lookup.IPINFOv6.id
+                val currentIpv4ApiId = ipv4Api.first() ?: IpLookup.IPIFYv4.id
+                val currentIpv6ApiId = ipv6Api.first() ?: Ipv6Lookup.IPIFYv6.id
 
                 val ipv4Api = IpLookup.entries.find { it.id == currentIpv4ApiId }?.url
                 val ipv6Api = Ipv6Lookup.entries.find { it.id == currentIpv6ApiId }?.url

@@ -16,8 +16,8 @@ enum class Ipv6Lookup(
     val url: String,
     val displayName: String,
 ) {
-    IPIFYv6(2, "https://api6.ipify.org", "ipify.org"),
-    IPINFOv6(4, "https://v6.ipinfo.io/ip", "ipinfo.io"),
+    IPIFYv6(1, "https://api6.ipify.org", "ipify.org"),
+    IPINFOv6(2, "https://v6.ipinfo.io/ip", "ipinfo.io"),
 }
 
 enum class DnsLookup(

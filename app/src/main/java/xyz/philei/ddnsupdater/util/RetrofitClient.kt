@@ -22,7 +22,7 @@ object RetrofitClient {
         val retrofit =
             Retrofit
                 .Builder()
-                .baseUrl("https://api.ipify.org")
+                .baseUrl("http://localhost")
                 .addConverterFactory(ScalarsConverterFactory.create())
                 .client(httpClient.build())
                 .build()
@@ -32,7 +32,7 @@ object RetrofitClient {
 
     // Retrofit client to update IP
     fun create(host: HostSettings): ApiService {
-        val baseUrl = "https://philei.xyz" // getBaseUrl(host)
+        val baseUrl = "http://localhost" // getBaseUrl(host)
         val httpClient = OkHttpClient.Builder().addInterceptor(logging)
 
         /*
