@@ -163,7 +163,8 @@ class UpdateService(
         coroutineScope {
             try {
                 val url = IpLookup.entries.find { it.id == ipv4Api }?.url ?: ""
-                RetrofitClient.create().getIp(url)
+                val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
+                ipRegex.find(RetrofitClient.create().getIp(url))?.value ?: ""
             } catch (e: Exception) {
                 Log.e("UpdateService", "Error device IP: ${e.message}", e)
                 throw e
