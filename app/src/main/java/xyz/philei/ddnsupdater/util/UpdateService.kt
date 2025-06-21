@@ -60,7 +60,7 @@ class UpdateService(
 
                                 // parse IP address from reply
                                 val ipRegex = Regex("""(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})""")
-                                val ipv6Regex = Regex("""(\w{1,4}:\w{1,4}:\w{1,4}:\w{1,4})""")
+                                val ipv6Regex = Regex("""((([0-9A-Fa-f]{1,4}:){1,6}:)|(([0-9A-Fa-f]{1,4}:){7}))([0-9A-Fa-f]{1,4})""")
                                 ipRegex.find(response)?.value?.let { finalIpv4 = it }
                                 ipv6Regex.find(response)?.value?.let { finalIpv6 = it }
 
@@ -175,7 +175,8 @@ class UpdateService(
         coroutineScope {
             try {
                 val url = Ipv6Lookup.entries.find { it.id == ipv6Api }?.url ?: ""
-                RetrofitClient.create().getIp(url)
+                val ipv6Regex = Regex("""((([0-9A-Fa-f]{1,4}:){1,6}:)|(([0-9A-Fa-f]{1,4}:){7}))([0-9A-Fa-f]{1,4})""")
+                ipv6Regex.find(RetrofitClient.create().getIp(url))?.value ?: ""
             } catch (e: Exception) {
                 Log.e("UpdateService", "Error device IP: ${e.message}", e)
                 throw e
