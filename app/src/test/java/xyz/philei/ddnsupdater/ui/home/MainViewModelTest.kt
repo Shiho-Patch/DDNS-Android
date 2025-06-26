@@ -13,6 +13,7 @@ import org.mockito.InjectMocks
 import org.mockito.kotlin.mock
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.data.repository.UserPreferencesRepository
+import xyz.philei.ddnsupdater.util.NetworkConnectivityObserver
 import xyz.philei.ddnsupdater.util.UpdateService
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -23,6 +24,7 @@ class MainViewModelTest {
     private lateinit var hostRepository: HostRepository
     private lateinit var userPreferencesRepository: UserPreferencesRepository
     private lateinit var updateService: UpdateService
+    private lateinit var networkConnectivityObserver: NetworkConnectivityObserver
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
@@ -31,7 +33,8 @@ class MainViewModelTest {
         hostRepository = mock()
         userPreferencesRepository = mock()
         updateService = mock()
-        viewModel = MainViewModel(hostRepository, userPreferencesRepository, updateService)
+        networkConnectivityObserver = mock()
+        viewModel = MainViewModel(hostRepository, userPreferencesRepository, updateService, networkConnectivityObserver)
     }
 
     @After

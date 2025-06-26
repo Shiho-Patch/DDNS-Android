@@ -12,6 +12,7 @@ object ViewModelModule {
                 MainViewModel(
                     instance(),
                     instance(),
+                    instance(),
                     instance()
                 )
             }
