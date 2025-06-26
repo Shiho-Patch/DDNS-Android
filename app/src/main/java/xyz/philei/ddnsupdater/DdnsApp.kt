@@ -9,6 +9,7 @@ import org.kodein.di.bindSingleton
 import org.kodein.di.instance
 import xyz.philei.ddnsupdater.data.repository.HostRepository
 import xyz.philei.ddnsupdater.di.DatabaseModule
+import xyz.philei.ddnsupdater.di.NetworkConnectivityModule
 import xyz.philei.ddnsupdater.di.RepositoryModule
 import xyz.philei.ddnsupdater.di.UpdateServiceModule
 import xyz.philei.ddnsupdater.di.ViewModelModule
@@ -24,6 +25,7 @@ class DdnsApp :
         bindSingleton<Context> { this@DdnsApp }
         import(DatabaseModule.module)
         import(RepositoryModule.module)
+        import(NetworkConnectivityModule().module)
         import(ViewModelModule.module)
         import(UpdateServiceModule.module)
     }

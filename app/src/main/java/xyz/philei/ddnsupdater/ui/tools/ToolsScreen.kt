@@ -44,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntSize
@@ -68,7 +67,6 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
     val configuredHosts = mainViewModel.getAllHosts.collectAsState(initial = emptyList())
     var selectedHostState by remember { mutableStateOf<HostSettings?>(null) }
     var selectedToolState by remember { mutableStateOf(Tools.LOG) }
-    val context = LocalContext.current
 
     // Effect to initialize selectedHostState when configuredHosts load
     LaunchedEffect(configuredHosts.value) {
@@ -86,7 +84,7 @@ fun ToolsScreen(mainViewModel: MainViewModel) {
     // Trigger DNS record fetch when selectedHostState changes or selectedTool changes to DNS_RECORDS
     LaunchedEffect(currentSelectedHost, selectedToolState) {
         // check network state before attempting
-        if (!mainViewModel.isNetworkAvailable(context)) {
+        if (!mainViewModel.isNetworkAvailable.value) {
             Log.e("ToolsScreen", "Network is not available")
             return@LaunchedEffect
         }
@@ -292,7 +290,11 @@ fun RecordListItem(
             Modifier
                 .padding(8.dp)
                 .fillMaxSize(),
-        onClick = onUpdateClicked
+        onClick = {
+            if (mainViewModel.isNetworkAvailable.value) {
+                onUpdateClicked
+            }
+        }
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -442,9 +444,6 @@ fun LogContent(
                     }
                 }
             }
-//            InfiniteListHandler(listState = lazyListState) {
-//                onLoadMore()
-//            }
         },
         modifier = modifier
     ) { measurables, constraints ->

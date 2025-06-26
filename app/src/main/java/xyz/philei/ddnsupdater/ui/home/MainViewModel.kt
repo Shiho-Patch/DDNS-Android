@@ -1,8 +1,5 @@
 package xyz.philei.ddnsupdater.ui.home
 
-import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -14,7 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.forEach
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -30,6 +26,7 @@ import xyz.philei.ddnsupdater.ui.settings.DnsLookup
 import xyz.philei.ddnsupdater.ui.settings.IpLookup
 import xyz.philei.ddnsupdater.ui.settings.Ipv6Lookup
 import xyz.philei.ddnsupdater.util.DnsRecordJson
+import xyz.philei.ddnsupdater.util.NetworkConnectivityObserver
 import xyz.philei.ddnsupdater.util.RetrofitClient
 import xyz.philei.ddnsupdater.util.UpdateService
 
@@ -46,6 +43,7 @@ class MainViewModel(
     private val hostRepository: HostRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val updateService: UpdateService,
+    private val networkConnectivityObserver: NetworkConnectivityObserver,
 ) : ViewModel() {
     /*
      * Update State
@@ -159,6 +157,15 @@ class MainViewModel(
             SharingStarted.Eagerly,
             1
         )
+
+    val isNetworkAvailable: StateFlow<Boolean> =
+        networkConnectivityObserver
+            .observe()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = false
+            )
 
     /**
      * Validates the input fields based on the selected provider.
@@ -440,18 +447,6 @@ class MainViewModel(
         }
     }
 
-    // ---------------------------------------------------------
-    // Host status logging
-    // ---------------------------------------------------------
-
-    /**
-     * Adds a new host status log to the repository.
-     * @param hostStatusLog The host status log to add.
-     */
-    private suspend fun logHostStatus(hostStatusLog: HostStatusLog) {
-        hostRepository.addHostStatusLog(hostStatusLog)
-    }
-
     /**
      * Retrieves all host status logs for a specific host.
      * @param id The ID of the host to retrieve logs for.
@@ -528,28 +523,28 @@ class MainViewModel(
     fun getCurrentIp(host: HostSettings) {
         viewModelScope.launch {
             try {
-                getDnsRecords(host.domain, host.id)
-                val ipv4 =
-                    dnsRecordState.value.hostDnsRecords[host.id]
-                        ?.aRecords
-                        ?.first()
-                        ?.record
-                val ipv6 =
-                    dnsRecordState.value.hostDnsRecords[host.id]
-                        ?.aaaaRecords
-                        ?.first()
-                        ?.record
+                if (isNetworkAvailable.value) {
+                    getDnsRecords(host.domain, host.id)
+                    val ipv4 =
+                        dnsRecordState.value.hostDnsRecords[host.id]
+                            ?.aRecords
+                            ?.first()
+                            ?.record
+                    val ipv6 =
+                        dnsRecordState.value.hostDnsRecords[host.id]
+                            ?.aaaaRecords
+                            ?.first()
+                            ?.record
 
-                val status = hostStatusById.value[host.id] ?: HostStatus(id = host.id)
-                updateHostStatus(
-                    host.id,
-                    status.copy(
-                        currentIP = ipv4,
-                        currentIPv6 = ipv6
+                    val status = hostStatusById.value[host.id] ?: HostStatus(id = host.id)
+                    updateHostStatus(
+                        host.id,
+                        status.copy(
+                            currentIP = ipv4,
+                            currentIPv6 = ipv6
+                        )
                     )
-                )
-                val updatedStatus = hostStatusById.value[host.id]
-                Log.d("MainViewModel", "After updateHostStatus: $updatedStatus")
+                }
             } catch (e: Exception) {
                 _updateState.value =
                     _updateState.value.toMutableMap().apply {
@@ -693,23 +688,6 @@ class MainViewModel(
                     }
                 }
             }
-        }
-    }
-
-    /**
-     * Function to check whether network is available
-     */
-    fun isNetworkAvailable(context: Context): Boolean {
-        val connectivityManager =
-            context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = connectivityManager.activeNetwork ?: return false
-        val activeNetwork =
-            connectivityManager.getNetworkCapabilities(network) ?: return false
-        return when {
-            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> true
-            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> true
-            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> true
-            else -> false
         }
     }
 
