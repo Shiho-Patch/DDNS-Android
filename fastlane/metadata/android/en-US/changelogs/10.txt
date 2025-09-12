@@ -1,0 +1,1 @@
+<b>Bug fixes:<b><br><ul><li>Fixed crash when no network is available</li></ul>
