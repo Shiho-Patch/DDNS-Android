@@ -2,19 +2,19 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.compose.compiler)
-    id("com.google.devtools.ksp") version "2.1.0-1.0.29"
+    id("com.google.devtools.ksp") version "2.2.10-2.0.2"
 }
 
 android {
     namespace = "xyz.philei.ddnsupdater"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "xyz.philei.ddnsupdater"
         minSdk = 30
-        targetSdk = 35
-        versionCode = 10
-        versionName = "0.3.3"
+        targetSdk = 36
+        versionCode = 11
+        versionName = "0.4.0-rc1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -80,6 +80,7 @@ dependencies {
     implementation(libs.androidx.ui.graphics) // Compose graphics
     implementation(libs.androidx.ui.tooling.preview) // Compose preview tooling
     implementation(libs.androidx.material3) // Material Design 3 for Compose
+    implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.navigation.compose) // Jetpack Compose Navigation
     implementation(libs.androidx.lifecycle.viewmodel.compose) // ViewModel integration with Compose
     implementation(libs.androidx.ui.text.google.fonts) // Google Fonts for Compose
