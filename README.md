@@ -11,7 +11,7 @@ I am releasing this app in the hope that others might find it useful, even thoug
 * Update IP address for supported Dynamic DNS providers
 * Manage multiple hosts
 * IPv4 & IPv6
-* Update IP peridocally in background
+* Update IP periodically in background
 * Optional logging
 
 Planned features:
