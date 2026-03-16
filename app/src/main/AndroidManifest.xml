@@ -35,7 +35,7 @@
         <service
             android:name=".util.UpdateTileService"
             android:exported="true"
-            android:label="Update all hosts"
+            android:label="DDNS Updater"
             android:icon="@drawable/refresh_24dp_e3e3e3_fill0_wght400_grad0_opsz24"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <meta-data android:name="android.service.quicksettings.ACTIVE_TILE"
