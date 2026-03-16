@@ -1,0 +1,2 @@
+New features:
+- Added quick settings tile to update the IPs of all configured hosts
